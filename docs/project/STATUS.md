@@ -1,5 +1,13 @@
 # Project status
 
+## Auth UI implementation — 30 November 2026
+
+- Added Figma-derived login, registration, and password-recovery screens in `feature/auth`, with Material 3 XML layouts, local Inter fonts, local icon assets, shared auth top bar/styles, and DayNight color resources. Welcome's login action now opens `LoginActivity`.
+- Form inputs are empty by default; email/password/name/confirmation/terms errors are local and inline. Guest entry remains explicit. Social providers and help actions show unavailable feedback. No login, registration, OTP, recovery request, session, or backend call is simulated.
+- Refined auth input layout after review on a Pixel_7 emulator: reduced the displayed email, lock, and password-eye glyphs with inset drawables; centered input text/hints vertically; and fixed the registration person icon tint. All three auth screens rendered and their input bounds/hints were inspected on device.
+- `assembleDebug` and `lintDebug` passed after these refinements. This verifies screen rendering only; form submission still has no backend/session implementation.
+- M0 auth remains **partial (UI only)**. The Figma mock's streak, sample credentials, and automatic sync claim were not imported as real user data. The recovery mock mixes OTP copy with a recovery-link CTA; backend behavior remains unresolved in `API_CONTRACT.md` and `DECISIONS.md`.
+
 ## Verified implementation guidance — 28 November 2026
 
 - Revised all nine `docs/patterns/` files as coding-agent procedures: each now directs when to reuse or create code, where it belongs, the implementation sequence, and the evidence to collect. Future examples remain explicitly uncompiled and absent from production source.

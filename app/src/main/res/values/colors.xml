@@ -14,4 +14,11 @@
     <color name="welcome_amber">#FBBF24</color>
     <color name="welcome_glow_outer">#644338CA</color>
     <color name="welcome_glow_inner">#96C3C0FF</color>
+    <color name="auth_muted">#464554</color>
+    <color name="auth_link">#2A14B4</color>
+    <color name="auth_success">#006C49</color>
+    <color name="auth_field">#FFFFFFFF</color>
+    <color name="auth_blue_tint">#D3E4FE</color>
+    <color name="auth_purple_tint">#E3DFFF</color>
+    <color name="auth_warm_tint">#FFDBB8</color>
 </resources>

@@ -18,10 +18,10 @@ import androidx.core.view.ViewCompat;
 import com.example.ltud.R;
 import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.ui.SystemBarInsets;
+import com.example.ltud.feature.auth.LoginActivity;
 import com.example.ltud.feature.home.MainActivity;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.snackbar.Snackbar;
 
 public class WelcomeActivity extends AppCompatActivity {
     public static final String EXTRA_FORCE_SHOW = "com.example.ltud.FORCE_SHOW_WELCOME";
@@ -107,7 +107,7 @@ public class WelcomeActivity extends AppCompatActivity {
             showStep();
         });
         findViewById(R.id.btnLogin).setOnClickListener(view ->
-                Snackbar.make(rootWelcome, R.string.welcome_login_unavailable, Snackbar.LENGTH_LONG).show());
+                startActivity(new Intent(this, LoginActivity.class)));
     }
 
     private void showStep() {
