@@ -1,6 +1,6 @@
 # REST / AI v1 contract (source design, backend unverified)
 
-This is the self-contained documented API contract. Base `/api/v1`; UTF-8 JSON, multipart only with a specific contract. Production Backend Gateway; direct Gemini in development returns structured data equivalent to `data`. See `docs/rules/SECURITY.md`. Do not invent endpoints, payloads, tokens, or model versions.
+This is the self-contained documented API contract. Base `/api/v1`; UTF-8 JSON, multipart only with a specific contract. Production Spring Boot Backend Gateway (single primary backend, backed by SQL Server as the backend database); direct Gemini in development returns structured data equivalent to `data`. See `docs/rules/SECURITY.md`. Do not invent endpoints, payloads, tokens, or model versions.
 
 ## Envelope and errors
 Success HTTP 200/201: `{success:true,message?,data:{...},meta?:{timestamp}}`. Error HTTP 4xx/5xx: `{success:false,error:{code,message,details?}}`. DTO nullability must follow the contract; validate data regardless of HTTP status. Use Authorization: Bearer access token when required; do not attach tokens to public requests.

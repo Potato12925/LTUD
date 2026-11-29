@@ -15,11 +15,13 @@
 | SDK | compile/target 37, min 24 in current `app/build.gradle.kts` |
 | Version | code 1, name 1.0 |
 | Reported libraries | AppCompat 1.8.0, Material 1.14.0, activity-ktx 1.13.0, ConstraintLayout 2.2.2, ViewPager2/RecyclerView per dependency tree, JUnit 4.13.2, AndroidX test ext 1.3.0, Espresso 3.7.0 |
-| Storage | SharedPreferences for explicit guest choice is implemented; SQLiteOpenHelper + DAO and internal/cache image storage are planned |
-| AI | Gemini multimodal structured JSON or equivalent; deployment model unresolved |
+| Storage | SharedPreferences for explicit guest choice is implemented; SQLiteOpenHelper + DAO and internal/cache image storage are planned (local-first on Android) |
+| Backend | Spring Boot (Java; single primary Backend Gateway for REST API, Auth/OTP, and Gemini AI proxy) |
+| Backend DB | SQL Server (backend database for cloud accounts, authentication, and server-side persistence) |
+| AI | Gemini multimodal structured JSON or equivalent proxied through the Spring Boot backend (direct Gemini in dev only) |
 | Network | Retrofit/OkHttp/Gson proposed, not confirmed installed |
 
-Inspect `app/build.gradle.kts`, `gradle/libs.versions.toml`, wrapper, Manifest, and actual theme. Do not change versions merely because they differ from the snapshot. FastAPI/Node/Firebase backend runtime options are proposals. Do not install every planned library by default.
+Inspect `app/build.gradle.kts`, `gradle/libs.versions.toml`, wrapper, Manifest, and actual theme. Do not change versions merely because they differ from the snapshot. Earlier FastAPI/Node/Firebase runtime options are superseded by Spring Boot (`ADR-008`). Do not install every planned library by default.
 
 ## Roadmap
 - P0: local data foundation, auth/guest, subject CRUD, scanner, basic graph.

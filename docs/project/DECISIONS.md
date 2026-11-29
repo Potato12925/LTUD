@@ -9,6 +9,8 @@
 | ADR-004 | Graph adjacency tables concept_nodes/concept_edges | Local queries and Java graph traversal |
 | ADR-005 | Multimodal LLM structured JSON + canonical key | Merge slides and avoid duplicate concepts |
 | ADR-006 | WebView Markdown/KaTeX; graph WebView or Canvas | Formula rendering and pan/zoom interaction |
+| ADR-007 | SQL Server as backend database | Confirmed by user (2026-11-29); stores cloud users, auth credentials/OTP, and server-side data while Android keeps SQLite (`ADR-002`) for local-first offline use |
+| ADR-008 | Spring Boot as single primary backend | Confirmed by user (2026-11-29); Java ecosystem alignment with Android (`ADR-001`), native `mssql-jdbc` support for SQL Server (`ADR-007`), and single Backend Gateway for Auth/OTP/JWT and Gemini AI proxy |
 
 ## Conflicts and decisions still needed
 | Issue | Agent handling until resolved |

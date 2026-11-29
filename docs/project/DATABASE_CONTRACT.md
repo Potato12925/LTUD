@@ -1,6 +1,6 @@
 # SQLite and storage contract — planned schema v1
 
-The self-contained schema below defines the documented DDL table/column names, defaults, and constraints; inspect the actual schema before use. Do not migrate without approval. Read `docs/rules/DATA.md` for implementation rules.
+The self-contained schema below defines the documented **local SQLite** DDL table/column names, defaults, and constraints on Android; inspect the actual schema before use. Do not migrate without approval. Backend/cloud persistence (e.g., user accounts, hashed passwords, OTPs, and server-side records) uses **SQL Server** behind the Spring Boot Backend Gateway (`docs/project/API_CONTRACT.md`). Read `docs/rules/DATA.md` for implementation rules.
 
 DB `learngraph.db`, DATABASE_VERSION = 1 per source. SQLite INTEGER IDs use long in Java; user IDs are TEXT; timestamps are epoch milliseconds; Booleans use 0/1. Enable foreign keys in onConfigure.
 
