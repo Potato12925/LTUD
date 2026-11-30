@@ -1,5 +1,21 @@
 # Project status
 
+## Verified Scan Slide & AI Extraction UI — 30 November 2026
+
+- Implemented the Figma Scan Slide & AI Extraction screen (`LearnGraph AI - Quét Slide & Trích xuất AI (Material 3)`, node `3:1138`) in `ScanSlideActivity` (`feature/scanner/ScanSlideActivity.java`, `activity_scan_slide.xml`, `item_scan_concept_node.xml`), registered in `AndroidManifest.xml` (`exported="false"`), and wired from `MainActivity` (`cardQuickScan` and `fabScanSlide`).
+- Includes fixed top header with back navigation and `NT` avatar, status banner (`AI đã nhận diện 98%`), simulated Bellman-Ford slide preview frame with 4 corner brackets and 3 action chips, extracted `ConceptNodes` list (4 nodes), `ConceptEdges` preview (2 edges), knowledge gap alert box, and fixed bottom CTA bar (`Chụp lại` / `Lưu vào Đồ thị Tri thức`).
+- All UI colors use light/dark tokens in `values/colors.xml` and `values-night/colors.xml`; all copy uses `values/strings.xml`.
+- Currently renders static preview slide and extraction data; camera/gallery capture, crop/rotate, and AI/graph persistence show a `Snackbar` until M3/M4 backend and storage layers are implemented.
+- `assembleDebug` and `lintDebug` passed via `GradleWrapperMain` after the final edit. Unit tests, instrumented tests, and device visual checks were not run.
+
+## Verified Home dashboard UI — 30 November 2026
+
+- Implemented the Figma Home dashboard (`LearnGraph AI - Trang chủ (Extended FAB Quét Slide)`, node `3:601`) in `MainActivity` (`feature/home/MainActivity.java`, `activity_main.xml`, `item_home_subject.xml`, `FocusGraphPreviewView.java`).
+- Includes top app bar (brand logo, search button, avatar menu with onboarding replay via `WelcomeActivity.EXTRA_FORCE_SHOW`), greeting + streak/goal pill, focus knowledge graph preview card, today's recommended study plan card, quick scan card, tracked subjects list, Extended FAB (`Quét Slide`), and 4-tab `BottomNavigationView`.
+- All UI colors use light/dark tokens in `values/colors.xml` and `values-night/colors.xml`, and all UI copy/labels use `values/strings.xml`.
+- Dashboard metrics, focus graph preview, and subject cards currently render static sample resources; search, scan, graph detail, study session, subject management, and the other 3 bottom tabs show an unavailable `Snackbar` until their modules are implemented.
+- `assembleDebug` and `lintDebug` passed via `GradleWrapperMain` (`gradlew.bat` fails in this workspace path due to Windows ANSI codepage encoding on non-ASCII directory names). Unit tests, instrumented tests, and emulator/device visual checks were not run.
+
 ## Verified implementation guidance — 28 November 2026
 
 - Revised all nine `docs/patterns/` files as coding-agent procedures: each now directs when to reuse or create code, where it belongs, the implementation sequence, and the evidence to collect. Future examples remain explicitly uncompiled and absent from production source.
