@@ -65,13 +65,9 @@ public class LoginActivity extends AppCompatActivity {
         String email = edtEmail.getText() == null ? "" : edtEmail.getText().toString().trim();
         String password = edtPassword.getText() == null ? "" : edtPassword.getText().toString();
 
-        if (TextUtils.isEmpty(email)) {
-            layoutEmail.setError(getString(R.string.auth_error_email_required));
-            edtEmail.requestFocus();
-            return;
-        }
-        if (!AuthFormValidator.isValidEmail(email)) {
-            layoutEmail.setError(getString(R.string.auth_error_email_invalid));
+        Integer emailError = AuthFormValidator.validateEmail(email);
+        if (emailError != null) {
+            layoutEmail.setError(getString(emailError));
             edtEmail.requestFocus();
             return;
         }

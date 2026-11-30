@@ -1,7 +1,6 @@
 package com.example.ltud.feature.auth;
 
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
@@ -46,13 +45,9 @@ public class ForgotPasswordActivity extends AppCompatActivity {
     private void submitRecovery() {
         layoutEmail.setError(null);
         String email = edtEmail.getText() == null ? "" : edtEmail.getText().toString().trim();
-        if (TextUtils.isEmpty(email)) {
-            layoutEmail.setError(getString(R.string.auth_error_email_required));
-            edtEmail.requestFocus();
-            return;
-        }
-        if (!AuthFormValidator.isValidEmail(email)) {
-            layoutEmail.setError(getString(R.string.auth_error_email_invalid));
+        Integer emailError = AuthFormValidator.validateEmail(email);
+        if (emailError != null) {
+            layoutEmail.setError(getString(emailError));
             edtEmail.requestFocus();
             return;
         }

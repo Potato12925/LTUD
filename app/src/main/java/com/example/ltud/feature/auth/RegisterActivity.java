@@ -125,13 +125,9 @@ public class RegisterActivity extends AppCompatActivity {
             edtName.requestFocus();
             return;
         }
-        if (TextUtils.isEmpty(email)) {
-            layoutEmail.setError(getString(R.string.auth_error_email_required));
-            edtEmail.requestFocus();
-            return;
-        }
-        if (!AuthFormValidator.isValidEmail(email)) {
-            layoutEmail.setError(getString(R.string.auth_error_email_invalid));
+        Integer emailError = AuthFormValidator.validateEmail(email);
+        if (emailError != null) {
+            layoutEmail.setError(getString(emailError));
             edtEmail.requestFocus();
             return;
         }
