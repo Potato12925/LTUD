@@ -23,10 +23,18 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_forgot_password);
+        initViews();
+        setupListeners();
+    }
+
+    private void initViews() {
         rootForgotPassword = findViewById(R.id.rootForgotPassword);
         SystemBarInsets.applyToPadding(rootForgotPassword);
         layoutEmail = findViewById(R.id.layoutRecoveryEmail);
         edtEmail = findViewById(R.id.edtRecoveryEmail);
+    }
+
+    private void setupListeners() {
         findViewById(R.id.btnAuthBack).setOnClickListener(view -> finish());
         findViewById(R.id.btnBackToLogin).setOnClickListener(view -> finish());
         findViewById(R.id.btnSubmitRecovery).setOnClickListener(view -> submitRecovery());

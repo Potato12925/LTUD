@@ -24,7 +24,7 @@ UI calls repositories/domain through clear interfaces when those layers exist; r
 - Keep `findViewById` consistent with existing code; do not migrate the entire project to View Binding without approval.
 - Register new Activities in Manifest; set `exported=false` for internal screens. Add launcher/deep links only when necessary.
 - Use explicit Intents, `EXTRA_*` keys in Constants or the owning screen, and pass IDs instead of large images/graphs via Bundle. Validate missing extras and invalid IDs.
-- Use ActivityResultLauncher for new camera/picker/permission flows. Retain legacy `startActivityForResult` only for lab compatibility; do not spread deprecated APIs.
+- Use ActivityResultLauncher for new camera/picker/permission flows. Preserve existing `startActivityForResult` calls until their owning flows are changed; do not add new uses.
 - Save IDs, current question, and selected answers in saved state; persist durable data through repositories/SQLite. Handle rotation, back stack, and process recreation.
 - Use EdgeToEdge and WindowInsets consistently; avoid double system padding. Fragments release view references, listeners, and callbacks when their views are destroyed.
 - Auth/logout must prevent back navigation into protected screens; replaying onboarding must not clear sessions or data.

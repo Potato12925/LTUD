@@ -2,7 +2,7 @@
 
 ## Product direction
 - LearnGraph AI, native Android, current namespace/applicationId `com.example.ltud`.
-- Mobile Application Development coursework project. Audience: university students and self-learners, especially subjects with prerequisite knowledge.
+- Target users study subjects with prerequisite knowledge.
 - Addresses fragmented materials, illusions of competence, and unfocused revision. Turns slides/notes into knowledge graphs, diagnoses gaps, traces root causes, and generates recovery sessions.
 - Journey: Onboarding → Login/Guest → create subject → capture/select image → AI extraction → preview/edit → save graph → quiz → heatmap → study session → reassessment.
 - Local-first: access saved materials, graphs, history, and questions offline; new AI requests and cloud authentication require networking.

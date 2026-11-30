@@ -28,13 +28,17 @@ public class LoginActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
+        initViews();
+        setupListeners();
+    }
+
+    private void initViews() {
         rootLogin = findViewById(R.id.rootLogin);
         SystemBarInsets.applyToPadding(rootLogin);
         layoutEmail = findViewById(R.id.layoutLoginEmail);
         layoutPassword = findViewById(R.id.layoutLoginPassword);
         edtEmail = findViewById(R.id.edtLoginEmail);
         edtPassword = findViewById(R.id.edtLoginPassword);
-        setupListeners();
     }
 
     private void setupListeners() {

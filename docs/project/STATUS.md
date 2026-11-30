@@ -1,5 +1,10 @@
 # Project status
 
+## Activity initialization structure — 30 November 2026
+
+- Reviewed all five production Activities. `WelcomeActivity` already separates view binding, text loading, listeners, and step rendering. Extracted `initViews()` and/or `setupListeners()` in `LoginActivity`, `RegisterActivity`, `ForgotPasswordActivity`, and `MainActivity` while preserving call order and behavior.
+- Added the Activity `onCreate` grouping convention to `docs/rules/CODING_STYLE.md`. `compileDebugJavaWithJavac --offline` and `git diff --check` passed; device behavior was not checked.
+
 ## Auth UI implementation — 30 November 2026
 
 - Added Figma-derived login, registration, and password-recovery screens in `feature/auth`, with Material 3 XML layouts, local Inter fonts, local icon assets, shared auth top bar/styles, and DayNight color resources. Welcome's login action now opens `LoginActivity`.

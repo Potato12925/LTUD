@@ -40,6 +40,12 @@ public class RegisterActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_register);
+        initViews();
+        setupListeners();
+        updatePasswordStrength();
+    }
+
+    private void initViews() {
         rootRegister = findViewById(R.id.rootRegister);
         SystemBarInsets.applyToPadding(rootRegister);
         layoutName = findViewById(R.id.layoutRegisterName);
@@ -59,8 +65,6 @@ public class RegisterActivity extends AppCompatActivity {
         };
         findViewById(R.id.ivAuthBrandIcon).setVisibility(View.GONE);
         ((TextView) findViewById(R.id.tvAuthBrand)).setText(R.string.welcome_brand);
-        setupListeners();
-        updatePasswordStrength();
     }
 
     private void setupListeners() {

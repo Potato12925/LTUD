@@ -1,6 +1,6 @@
 # Coding style — Java 11 / XML
 
-Sources: DEVELOPMENT_GUIDE and course topics 03, 04, 07. Preserve existing conventions; avoid mass renaming.
+Preserve existing conventions; avoid mass renaming.
 
 ## Java
 - Classes/interfaces: PascalCase; methods/variables: camelCase; constants: UPPER_SNAKE_CASE; packages: lowercase.
@@ -8,6 +8,7 @@ Sources: DEVELOPMENT_GUIDE and course topics 03, 04, 07. Preserve existing conve
 - View fields/IDs follow existing conventions: `btnLogin`, `tvTitle`, `edtEmail`, `ivAvatar`, `ibSearch`, `layoutDots`, `rootWelcome`, `lvGaps`, `gvSubjects`, `rvDocuments`, `viewPagerWelcome`.
 - POJOs use private fields, explicit constructors, necessary getters/setters, `long` for SQLite IDs/timestamps, String for user IDs, wrappers for nullable values. Compare strings with equals, not ==.
 - Separate methods by responsibility; prefer descriptive names, early returns, and centralized validation. Comments explain why, not what.
+- Keep Activity `onCreate` readable as an ordered sequence: perform required lifecycle/setup calls, then call focused methods such as `initViews()`, `setupData()`/`loadData()`, `setupListeners()`, and `render...()` where applicable. Put view binding, listeners, and rendering in their respective methods; preserve initialization order and avoid empty or one-line wrappers that add no clarity.
 - Avoid magic numbers/strings for contracts, enums, intents/preferences, and states. Keep `KEY_*`, `EXTRA_*` with their owner or `util/Constants.java` according to existing code; column names belong in the DB contract/helper.
 - No public mutable global state, static Activity references, empty catch blocks, or ignored nulls/errors. Do not introduce frameworks/abstractions merely to save a few lines.
 - Use explicit imports, four-space indentation, and avoid formatting unrelated files. Split large classes by responsibility; there is no hard line limit for Java source.
@@ -21,4 +22,4 @@ Sources: DEVELOPMENT_GUIDE and course topics 03, 04, 07. Preserve existing conve
 
 ## Review
 - Read similar files before creating new ones; check dead code, duplication, nulls, exceptions, lifecycle, and account data.
-- Prefer simple code suitable for learners, without unnecessary boilerplate. Add regression tests for bug fixes when feasible.
+- Prefer simple code without unnecessary boilerplate. Add regression tests for bug fixes when feasible.

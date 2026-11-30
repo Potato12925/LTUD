@@ -1,6 +1,7 @@
 # LearnGraph AI — Agent Instructions
 
 Applies to the entire repository. Read this file before each task. All required documentation is included in this standalone rule set. Paths below are relative to the repository root. Load only relevant documents. No earlier Markdown file, external rule set, or external workspace is required.
+Files under `docs/` are agent-facing implementation guidance. Keep them concise and actionable; omit unrelated background and reader-facing explanations.
 
 ## 1. Non-negotiable constraints
 - LearnGraph AI, namespace/applicationId `com.example.ltud`.
@@ -29,7 +30,6 @@ For implementation work, also read every matching row in the pattern table below
 | Scan, graph, diagnostic, study, review | `docs/rules/GRAPH_AND_LEARNING.md`, `docs/project/FEATURES.md`, `docs/project/DATABASE_CONTRACT.md`, `docs/project/API_CONTRACT.md` |
 | Architecture, stack, schema, or contract changes | `docs/project/DECISIONS.md`, and relevant files |
 | Build, Git, environment, testing | `docs/rules/TESTING.md`, `docs/project/DECISIONS.md` |
-| Course requirement alignment | `docs/project/COURSE_MAPPING.md` |
 | Any new or changed shared component | `docs/project/COMPONENT_CATALOG.md`, `docs/rules/COMPONENTS.md`, `docs/rules/CODING_STYLE.md` |
 | Refactoring or package moves | `docs/rules/ARCHITECTURE.md`, `docs/project/COMPONENT_CATALOG.md`, `docs/rules/TESTING.md` |
 
