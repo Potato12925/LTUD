@@ -6,6 +6,9 @@
     <color name="welcome_text">#EAF1FF</color>
     <color name="welcome_muted">#B4B2C4</color>
     <color name="welcome_mint">#6FFBBE</color>
+    <color name="welcome_graph_icon_background">#3E3765</color>
+    <color name="welcome_socratic_icon_background">#245940</color>
+    <color name="welcome_spaced_icon_background">#574329</color>
     <color name="welcome_hero_background">#0A0D1A</color>
     <color name="welcome_blue">#818CF8</color>
     <color name="welcome_cyan">#38BDF8</color>

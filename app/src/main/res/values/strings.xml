@@ -1,48 +1,81 @@
 <resources>
     <string name="app_name">LearnGraph AI</string>
     <string name="welcome_brand">LearnGraph</string>
-    <string name="welcome_logo_symbol">◎</string>
+    <string name="welcome_logo_symbol">LG</string>
     <string name="welcome_version_badge">AI 2.0</string>
     <string name="welcome_tagline">University Cognitive Engine</string>
     <string name="welcome_skip">Bỏ qua</string>
     <string name="welcome_hero_description">Minh họa mạng lưới tri thức</string>
     <string name="welcome_back">Quay lại</string>
     <string name="welcome_login">Đã có tài khoản? Đăng nhập</string>
-    <string name="welcome_continue_guest">Tiếp tục với tư cách khách  →</string>
+    <string name="welcome_continue_guest">Bắt đầu ngay  →</string>
     <string name="welcome_continue_step">Tiếp tục (%1$d/%2$d)  →</string>
     <string name="welcome_step_description">Bước %1$d trên %2$d</string>
     <string name="welcome_preview_text">text</string>
     <string-array name="welcome_titles">
         <item>Bản đồ hóa Tri thức, Cá nhân hóa Học tập cùng AI</item>
-        <item>Trợ giảng Socratic, Hiểu sâu từng vấn đề</item>
-        <item>Lộ trình Cá nhân hóa cho việc ôn tập</item>
+        <item>Trợ giảng Socratic AI, Hiểu Sâu Bản Chất</item>
+        <item>Lộ trình Cá nhân hóa, Bứt phá Điểm số</item>
     </string-array>
     <string-array name="welcome_descriptions">
-        <item>Khám phá lỗ hổng kiến thức, học tập tương tác với trợ giảng Socratic và xây dựng lộ trình ôn tập.</item>
-        <item>Đối thoại theo câu hỏi gợi mở để tự khám phá bản chất của công thức và giải thuật.</item>
-        <item>Ôn tập theo tiến độ và các kiến thức cần củng cố, ngay cả khi bạn học ngoại tuyến.</item>
+        <item>Khám phá lỗ hổng kiến thức, học tập tương tác với trợ giảng Socratic và bứt phá điểm số đại học.</item>
+        <item>AI không đưa đáp án sẵn mà gợi mở từng bước, giúp bạn tự khám phá lời giải và nhớ lâu hơn.</item>
+        <item>Tự động tổng hợp phiên học vi mô 5 phút và câu hỏi phản xạ tập trung 100% vào phần yếu.</item>
     </string-array>
     <string-array name="welcome_feature_titles">
-        <item>Đồ thị tri thức trực quan</item>
-        <item>Trợ giảng Socratic</item>
-        <item>Ôn tập ngắt quãng</item>
-        <item>Câu hỏi gợi mở</item>
-        <item>Giải thích công thức và code</item>
-        <item>Học chủ động</item>
-        <item>Lịch ôn tập cá nhân</item>
-        <item>Quét slide và bài giảng</item>
-        <item>Theo dõi kiến thức cần củng cố</item>
+        <item>Đồ thị tri thức chuẩn Obsidian</item>
+        <item>Trợ giảng Socratic 1-on-1</item>
+        <item>Lộ trình Spaced Repetition</item>
+        <item>Phát hiện lỗ hổng tiên quyết</item>
+        <item>Chẩn đoán bằng Heatmap</item>
+        <item>Giải thích theo ngữ cảnh slide</item>
+        <item>Phiên học vi mô 5 phút</item>
+        <item>Đồng bộ bài giảng tức thì</item>
+        <item>Hoạt động cả khi Offline</item>
     </string-array>
     <string-array name="welcome_feature_descriptions">
-        <item>Nhìn thấy mối liên hệ giữa các khái niệm</item>
-        <item>Hiểu vấn đề qua đối thoại</item>
-        <item>Nhắc lại kiến thức đúng thời điểm</item>
-        <item>Tự tìm lời giải thay vì học thuộc</item>
-        <item>Khám phá từng bước trong bài học</item>
-        <item>Luyện tập và kiểm tra mức độ hiểu</item>
-        <item>Sắp xếp nội dung cần học</item>
-        <item>Biến tài liệu thành nội dung có cấu trúc</item>
-        <item>Tập trung vào phần còn yếu</item>
+        <item>Hình dung mối liên hệ bài giảng trực quan</item>
+        <item>Hỏi đáp gợi mở, thấu suốt bản chất vấn đề</item>
+        <item>Ôn tập đúng điểm rơi trí nhớ trước kỳ thi</item>
+        <item>Truy vết chính xác mắt xích kiến thức bị hổng</item>
+        <item>Phân loại thành thạo theo 4 màu trực quan</item>
+        <item>Liên kết trực tiếp với bài giảng và vở ghi của bạn</item>
+        <item>Học nhanh mọi lúc, tối ưu cho lịch trình đại học</item>
+        <item>Chụp ảnh slide để AI tự động mở rộng đồ thị</item>
+        <item>Ôn tập đồ thị và flashcard không cần mạng</item>
+    </string-array>
+    <string name="welcome_chat_title">Trợ giảng Socratic</string>
+    <string name="welcome_chat_status">Đang hoạt động</string>
+    <string name="welcome_chat_time">Hôm nay 18:30</string>
+    <string name="welcome_chat_student">Nếu xóa Môn học mà chưa bật Foreign Key thì sao nhỉ?</string>
+    <string name="welcome_chat_tutor">Dữ liệu con sẽ bị mồ côi vì CASCADE không chạy ạ!</string>
+    <string name="welcome_chat_student_confirm">Chuẩn luôn! Đã cập nhật trạng thái: Đã nắm vững ✓</string>
+    <string name="welcome_chat_input">Nhắn tin...</string>
+    <string name="welcome_chat_send">Gửi tin nhắn</string>
+    <string name="welcome_chat_avatar">AI</string>
+    <string name="welcome_chat_send_arrow">↑</string>
+    <string name="welcome_route_title">Lộ trình ôn tập hôm nay</string>
+    <string name="welcome_route_completion">68% Hoàn thành</string>
+    <string name="welcome_route_mastered">Chuẩn hóa Bảng &amp; Khóa ngoại</string>
+    <string name="welcome_route_mastered_detail">Đã nắm vững • 4/4 câu đúng</string>
+    <string name="welcome_route_gap">Giao dịch ACID &amp; Transaction</string>
+    <string name="welcome_route_gap_detail">Lỗ hổng gốc • 3 phút ôn tập</string>
+    <string name="welcome_route_next">Tối ưu Truy vấn &amp; Index</string>
+    <string name="welcome_route_next_detail">Tiếp theo • Mở khóa sau bước 2</string>
+    <string name="welcome_route_priority">Ưu tiên lỗ hổng</string>
+    <string name="welcome_route_time">8 phút còn lại</string>
+    <string name="welcome_route_open">Mở nội dung ôn tập</string>
+    <string name="welcome_route_open_arrow">›</string>
+    <string name="welcome_route_first_step_number">1</string>
+    <string-array name="welcome_route_step_titles">
+        <item>Chuẩn hóa Bảng &amp; Khóa ngoại</item>
+        <item>Giao dịch ACID &amp; Transaction</item>
+        <item>Tối ưu Truy vấn &amp; Index</item>
+    </string-array>
+    <string-array name="welcome_route_step_descriptions">
+        <item>Đã nắm vững • 4/4 câu đúng</item>
+        <item>Lỗ hổng gốc • 3 phút ôn tập</item>
+        <item>Tiếp theo • Mở khóa sau bước 2</item>
     </string-array>
     <string name="home_welcome">Chào mừng đến LearnGraph AI</string>
     <string name="home_guest_placeholder">Bạn đang ở chế độ khách. Các tính năng học tập sẽ được bổ sung trong các bước phát triển tiếp theo.</string>

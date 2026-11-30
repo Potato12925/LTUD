@@ -1,5 +1,13 @@
 # Project status
 
+## Welcome onboarding alignment — 30 November 2026
+
+- Compared the three onboarding frames in the connected Figma file using Figma MCP metadata and rendered screenshots. Kept the step 1 3D orb section intact as requested.
+- Updated onboarding copy and feature rows to match the frames, added static Socratic chat and personalized-roadmap previews for steps 2 and 3, and aligned the shared header, indicators, and actions. Reused the existing local feature SVGs, theme colors, and Material controls.
+- The primary CTA uses the exported Figma star-in-circle icon and the 200dp visual button width shown by the centered button content in the 358dp action frame.
+- Feature icon backgrounds follow the requested lavender, mint, and peach palette in light mode, with darker DayNight variants.
+- `:app:compileDebugJavaWithJavac --offline` and `git diff --check` passed. Device visual review and automated tests were not run; the chat and roadmap are static onboarding illustrations.
+
 ## Welcome feature icons — 30 November 2026
 
 - Replaced welcome feature symbol glyphs with local SVG assets exported through the Figma edu MCP from the three onboarding frames. `WelcomeActivity` now binds image drawables for feature rows; the 3D orb view and its section were left unchanged.

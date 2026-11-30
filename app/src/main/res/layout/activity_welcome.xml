@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/rootWelcome"
     android:layout_width="match_parent"
@@ -38,7 +39,7 @@
                 android:gravity="center"
                 android:text="@string/welcome_logo_symbol"
                 android:textColor="?attr/colorOnPrimary"
-                android:textSize="24sp"
+                android:textSize="14sp"
                 android:contentDescription="@string/welcome_brand" />
 
             <LinearLayout
@@ -92,18 +93,34 @@
                 android:text="@string/welcome_skip" />
         </LinearLayout>
 
-        <com.example.ltud.feature.welcome.KnowledgeOrbView
-            android:id="@+id/knowledgeOrb"
+        <FrameLayout
+            android:id="@+id/welcomeVisualContainer"
             android:layout_width="match_parent"
-            android:layout_height="320dp"
-            android:background="@drawable/bg_welcome_hero"
-            android:contentDescription="@string/welcome_hero_description" />
+            android:layout_height="360dp">
+
+            <com.example.ltud.feature.welcome.KnowledgeOrbView
+                android:id="@+id/knowledgeOrb"
+                android:layout_width="match_parent"
+                android:layout_height="320dp"
+                android:background="@drawable/bg_welcome_hero"
+                android:contentDescription="@string/welcome_hero_description" />
+
+            <include
+                android:id="@+id/socraticPreview"
+                layout="@layout/view_welcome_socratic_preview"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/roadmapPreview"
+                layout="@layout/view_welcome_roadmap_preview"
+                android:visibility="gone" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
+            android:layout_marginTop="16dp"
             android:gravity="center"
             android:textAppearance="?attr/textAppearanceHeadlineMedium"
             android:textColor="?attr/colorOnSurface"
@@ -123,8 +140,8 @@
         <LinearLayout
             android:id="@+id/layoutFeatures"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_marginTop="24dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
             android:orientation="vertical" />
 
     </LinearLayout>
@@ -141,15 +158,15 @@
         <LinearLayout
             android:id="@+id/layoutDots"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="7dp"
+            android:layout_height="42dp"
+            android:layout_marginTop="0dp"
             android:gravity="center"
             android:orientation="horizontal">
 
             <FrameLayout
                 android:id="@+id/dotTargetOne"
-                android:layout_width="48dp"
-                android:layout_height="48dp">
+                android:layout_width="42dp"
+                android:layout_height="42dp">
 
                 <View
                     android:layout_width="8dp"
@@ -160,8 +177,8 @@
 
             <FrameLayout
                 android:id="@+id/dotTargetTwo"
-                android:layout_width="48dp"
-                android:layout_height="48dp">
+                android:layout_width="42dp"
+                android:layout_height="42dp">
 
                 <View
                     android:layout_width="8dp"
@@ -172,8 +189,8 @@
 
             <FrameLayout
                 android:id="@+id/dotTargetThree"
-                android:layout_width="48dp"
-                android:layout_height="48dp">
+                android:layout_width="42dp"
+                android:layout_height="42dp">
 
                 <View
                     android:layout_width="8dp"
@@ -185,11 +202,16 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnNext"
-            android:layout_width="match_parent"
-            android:layout_height="65dp"
-            android:layout_marginTop="8dp"
+            android:layout_width="200dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="4dp"
             android:textColor="?attr/colorOnPrimary"
-            android:textSize="16sp" />
+            android:textSize="16sp"
+            app:icon="@drawable/ic_welcome_button_start"
+            app:iconGravity="textStart"
+            app:iconPadding="8dp"
+            app:iconTint="@color/welcome_on_primary" />
 
         <LinearLayout
             android:layout_width="match_parent"

@@ -34,6 +34,9 @@ public class WelcomeActivity extends AppCompatActivity {
 
     private LinearLayout rootWelcome;
     private ScrollView welcomeContent;
+    private View knowledgeOrb;
+    private View socraticPreview;
+    private View roadmapPreview;
     private TextView tvTitle;
     private TextView tvDescription;
     private LinearLayout layoutFeatures;
@@ -47,13 +50,12 @@ public class WelcomeActivity extends AppCompatActivity {
     private final int[] featureIconDrawables = {
             R.drawable.ic_welcome_graph,
             R.drawable.ic_welcome_socratic,
-            R.drawable.ic_welcome_spaced_repetition,
-            R.drawable.ic_welcome_graph,
-            R.drawable.ic_welcome_socratic,
-            R.drawable.ic_welcome_spaced_repetition,
-            R.drawable.ic_welcome_graph,
-            R.drawable.ic_welcome_socratic,
             R.drawable.ic_welcome_spaced_repetition
+    };
+    private final int[] featureIconBackgroundColors = {
+            R.color.welcome_graph_icon_background,
+            R.color.welcome_socratic_icon_background,
+            R.color.welcome_spaced_icon_background
     };
     private int currentStep;
     private AppPreferences appPreferences;
@@ -80,6 +82,9 @@ public class WelcomeActivity extends AppCompatActivity {
     private void initViews() {
         rootWelcome = findViewById(R.id.rootWelcome);
         welcomeContent = findViewById(R.id.welcomeContent);
+        knowledgeOrb = findViewById(R.id.knowledgeOrb);
+        socraticPreview = findViewById(R.id.socraticPreview);
+        roadmapPreview = findViewById(R.id.roadmapPreview);
         tvTitle = findViewById(R.id.tvTitle);
         tvDescription = findViewById(R.id.tvDescription);
         layoutFeatures = findViewById(R.id.layoutFeatures);
@@ -128,9 +133,36 @@ public class WelcomeActivity extends AppCompatActivity {
                 : getString(R.string.welcome_continue_step, currentStep + 1, STEP_COUNT));
         btnBack.setVisibility(currentStep == 0 ? View.INVISIBLE : View.VISIBLE);
         btnSkip.setVisibility(currentStep == STEP_COUNT - 1 ? View.INVISIBLE : View.VISIBLE);
+        renderVisual();
         renderFeatures();
         renderDots();
         welcomeContent.smoothScrollTo(0, 0);
+    }
+
+    private void renderVisual() {
+        knowledgeOrb.setVisibility(currentStep == 0 ? View.VISIBLE : View.GONE);
+        socraticPreview.setVisibility(currentStep == 1 ? View.VISIBLE : View.GONE);
+        roadmapPreview.setVisibility(currentStep == 2 ? View.VISIBLE : View.GONE);
+        int heightDp = currentStep == 0 ? 320 : 360;
+        FrameLayout visualContainer = findViewById(R.id.welcomeVisualContainer);
+        visualContainer.getLayoutParams().height = (int) (heightDp * getResources()
+                .getDisplayMetrics().density);
+        visualContainer.requestLayout();
+        if (currentStep == 2) {
+            String[] routeTitles = getResources().getStringArray(R.array.welcome_route_step_titles);
+            String[] routeDescriptions = getResources()
+                    .getStringArray(R.array.welcome_route_step_descriptions);
+            int[] stepIds = {R.id.routeStepOne, R.id.routeStepTwo, R.id.routeStepThree};
+            for (int index = 0; index < stepIds.length; index++) {
+                View routeStep = roadmapPreview.findViewById(stepIds[index]);
+                ((TextView) routeStep.findViewById(R.id.tvRouteStepNumber))
+                        .setText(String.valueOf(index + 1));
+                ((TextView) routeStep.findViewById(R.id.tvRouteStepTitle))
+                        .setText(routeTitles[index]);
+                ((TextView) routeStep.findViewById(R.id.tvRouteStepDescription))
+                        .setText(routeDescriptions[index]);
+            }
+        }
     }
 
     private void renderFeatures() {
@@ -139,8 +171,11 @@ public class WelcomeActivity extends AppCompatActivity {
         int first = currentStep * STEP_COUNT;
         for (int index = first; index < first + STEP_COUNT; index++) {
             View card = inflater.inflate(R.layout.item_welcome_feature, layoutFeatures, false);
-            ((ImageView) card.findViewById(R.id.ivFeatureIcon))
-                    .setImageResource(featureIconDrawables[index]);
+            ImageView featureIcon = card.findViewById(R.id.ivFeatureIcon);
+            int iconType = index % STEP_COUNT;
+            featureIcon.setImageResource(featureIconDrawables[iconType]);
+            ViewCompat.setBackgroundTintList(featureIcon, ColorStateList.valueOf(
+                    ContextCompat.getColor(this, featureIconBackgroundColors[iconType])));
             ((TextView) card.findViewById(R.id.tvFeatureTitle)).setText(featureTitles[index]);
             ((TextView) card.findViewById(R.id.tvFeatureDescription))
                     .setText(featureDescriptions[index]);
