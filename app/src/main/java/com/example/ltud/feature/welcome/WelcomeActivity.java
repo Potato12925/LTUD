@@ -7,6 +7,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -43,7 +44,17 @@ public class WelcomeActivity extends AppCompatActivity {
     private String[] descriptions;
     private String[] featureTitles;
     private String[] featureDescriptions;
-    private String[] featureSymbols;
+    private final int[] featureIconDrawables = {
+            R.drawable.ic_welcome_graph,
+            R.drawable.ic_welcome_socratic,
+            R.drawable.ic_welcome_spaced_repetition,
+            R.drawable.ic_welcome_graph,
+            R.drawable.ic_welcome_socratic,
+            R.drawable.ic_welcome_spaced_repetition,
+            R.drawable.ic_welcome_graph,
+            R.drawable.ic_welcome_socratic,
+            R.drawable.ic_welcome_spaced_repetition
+    };
     private int currentStep;
     private AppPreferences appPreferences;
 
@@ -83,7 +94,6 @@ public class WelcomeActivity extends AppCompatActivity {
         descriptions = getResources().getStringArray(R.array.welcome_descriptions);
         featureTitles = getResources().getStringArray(R.array.welcome_feature_titles);
         featureDescriptions = getResources().getStringArray(R.array.welcome_feature_descriptions);
-        featureSymbols = getResources().getStringArray(R.array.welcome_feature_symbols);
     }
 
     private void setupListeners() {
@@ -129,7 +139,8 @@ public class WelcomeActivity extends AppCompatActivity {
         int first = currentStep * STEP_COUNT;
         for (int index = first; index < first + STEP_COUNT; index++) {
             View card = inflater.inflate(R.layout.item_welcome_feature, layoutFeatures, false);
-            ((TextView) card.findViewById(R.id.tvFeatureIcon)).setText(featureSymbols[index]);
+            ((ImageView) card.findViewById(R.id.ivFeatureIcon))
+                    .setImageResource(featureIconDrawables[index]);
             ((TextView) card.findViewById(R.id.tvFeatureTitle)).setText(featureTitles[index]);
             ((TextView) card.findViewById(R.id.tvFeatureDescription))
                     .setText(featureDescriptions[index]);

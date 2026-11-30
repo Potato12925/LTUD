@@ -44,17 +44,6 @@
         <item>Biến tài liệu thành nội dung có cấu trúc</item>
         <item>Tập trung vào phần còn yếu</item>
     </string-array>
-    <string-array name="welcome_feature_symbols">
-        <item>◇</item>
-        <item>✦</item>
-        <item>↻</item>
-        <item>?</item>
-        <item>∑</item>
-        <item>◎</item>
-        <item>◷</item>
-        <item>▣</item>
-        <item>◈</item>
-    </string-array>
     <string name="home_welcome">Chào mừng đến LearnGraph AI</string>
     <string name="home_guest_placeholder">Bạn đang ở chế độ khách. Các tính năng học tập sẽ được bổ sung trong các bước phát triển tiếp theo.</string>
     <string name="home_replay_welcome">Xem lại giới thiệu</string>

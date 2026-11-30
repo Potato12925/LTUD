@@ -1,5 +1,10 @@
 # Project status
 
+## Welcome feature icons — 30 November 2026
+
+- Replaced welcome feature symbol glyphs with local SVG assets exported through the Figma edu MCP from the three onboarding frames. `WelcomeActivity` now binds image drawables for feature rows; the 3D orb view and its section were left unchanged.
+- Drawable wiring and XML/resource validity checked by `compileDebugJavaWithJavac --offline`; visual device review was not performed.
+
 ## Activity initialization structure — 30 November 2026
 
 - Reviewed all five production Activities. `WelcomeActivity` already separates view binding, text loading, listeners, and step rendering. Extracted `initViews()` and/or `setupListeners()` in `LoginActivity`, `RegisterActivity`, `ForgotPasswordActivity`, and `MainActivity` while preserving call order and behavior.
