@@ -89,8 +89,8 @@ public class RegisterActivity extends AppCompatActivity {
     private void configureTopBar() {
         View brandPill = findViewById(R.id.layoutAuthBrandPill);
         brandPill.setBackgroundResource(R.drawable.bg_auth_brand_pill_register);
-        findViewById(R.id.vAuthBrandBox).setVisibility(View.VISIBLE);
-        findViewById(R.id.ivAuthBrandIcon).setVisibility(View.GONE);
+        findViewById(R.id.vAuthBrandBox).setVisibility(View.GONE);
+        findViewById(R.id.ivAuthBrandIcon).setVisibility(View.VISIBLE);
         findViewById(R.id.ivAuthTopRightIcon).setVisibility(View.VISIBLE);
         TextView tvBrand = findViewById(R.id.tvAuthBrand);
         tvBrand.setText(R.string.welcome_brand);
