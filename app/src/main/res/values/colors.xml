@@ -21,22 +21,6 @@
     <color name="welcome_dot_inactive">#DCE9FF</color>
     <color name="welcome_skip_bg">#DCE9FF</color>
     <color name="welcome_skip_text">#4A4459</color>
-    <color name="welcome_panel_surface">#FFFFFFFF</color>
-    <color name="welcome_panel_border">#E2E8F0</color>
-    <color name="welcome_panel_divider">#F1F5F9</color>
-    <color name="welcome_chat_title">#050505</color>
-    <color name="welcome_chat_status">#65676B</color>
-    <color name="welcome_chat_time">#8E8E93</color>
-    <color name="welcome_chat_incoming">#F0F2F5</color>
-    <color name="welcome_chat_input_bg">#F2F2F7</color>
-    <color name="welcome_online_dot">#31A24C</color>
-    <color name="welcome_roadmap_list_bg">#FEF7FF</color>
-    <color name="welcome_roadmap_chip_bg">#F8FAFC</color>
-    <color name="welcome_roadmap_chip_border">#CAC4D0</color>
-    <color name="welcome_roadmap_step1_bg">#C7F6DF</color>
-    <color name="welcome_roadmap_step1_text">#006C49</color>
-    <color name="welcome_roadmap_step2_bg">#DCE4FF</color>
-    <color name="welcome_roadmap_step3_bg">#EFF4F8</color>
     <color name="welcome_progress_track">#E8DEF8</color>
 
     <color name="auth_muted">#464554</color>

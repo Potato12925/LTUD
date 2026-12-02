@@ -1,5 +1,13 @@
 # Project status
 
+## Welcome visual cleanup — 2 December 2026
+
+- Replaced the hand-built Socratic chat and roadmap preview layouts with the supplied static images `welcome_socratic_tutor.png` and `welcome_study_roadmap.png` in `activity_welcome.xml`; kept the first-step orb and shared welcome feature rows.
+- Added a shared 24dp surface-colored outline to clip both preview images cleanly at the corners.
+- Removed the opaque black canvas from the roadmap screenshot so the rounded card blends into the onboarding surface.
+- Removed the preview-only route item/layouts, avatar, drawables, colors, strings, and Java step-binding code. The screenshots remain illustrative static content.
+- Resource processing and Java compilation passed offline; no device visual review was performed.
+
 ## Figma Welcome & Auth UI + Entry Flow alignment — 2 December 2026
 
 - Aligned all six screens in Figma section `01. Welcome & Xác thực` (`3:2`, `21:2`, `21:88`, `3:259`, `3:78`, `3:379`) across `feature/welcome` and `feature/auth` layouts, drawables, colors (light/night), styles, and strings:
