@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.ltud.R;
 import com.example.ltud.core.ui.SystemBarInsets;
+import com.example.ltud.feature.auth.LoginActivity;
 import com.example.ltud.feature.welcome.WelcomeActivity;
 
 public class MainActivity extends AppCompatActivity {
@@ -33,5 +34,7 @@ public class MainActivity extends AppCompatActivity {
             intent.putExtra(WelcomeActivity.EXTRA_FORCE_SHOW, true);
             startActivity(intent);
         });
+        findViewById(R.id.btnOpenLogin).setOnClickListener(view ->
+                startActivity(new Intent(this, LoginActivity.class)));
     }
 }

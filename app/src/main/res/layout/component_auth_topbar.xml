@@ -11,7 +11,7 @@
         android:layout_height="@dimen/auth_touch_target"
         android:background="@drawable/bg_auth_back_circle"
         android:contentDescription="@string/auth_back"
-        android:padding="16dp"
+        android:padding="15dp"
         android:scaleType="fitCenter"
         android:src="@drawable/ic_auth_415b3" />
 
@@ -21,6 +21,7 @@
         android:layout_weight="1" />
 
     <LinearLayout
+        android:id="@+id/layoutAuthBrandPill"
         android:layout_width="wrap_content"
         android:layout_height="32dp"
         android:background="@drawable/bg_auth_brand_pill"
@@ -28,6 +29,13 @@
         android:orientation="horizontal"
         android:paddingStart="12dp"
         android:paddingEnd="12dp">
+
+        <View
+            android:id="@+id/vAuthBrandBox"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:background="@drawable/bg_auth_brand_icon_box"
+            android:visibility="gone" />
 
         <ImageView
             android:id="@+id/ivAuthBrandIcon"
@@ -52,7 +60,13 @@
         android:layout_height="1dp"
         android:layout_weight="1" />
 
-    <Space
+    <ImageView
+        android:id="@+id/ivAuthTopRightIcon"
         android:layout_width="@dimen/auth_touch_target"
-        android:layout_height="1dp" />
+        android:layout_height="@dimen/auth_touch_target"
+        android:alpha="0.7"
+        android:contentDescription="@null"
+        android:padding="14dp"
+        android:src="@drawable/ic_auth_school"
+        android:visibility="invisible" />
 </LinearLayout>

@@ -1,97 +1,127 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_welcome_route_panel"
     android:elevation="4dp"
-    android:orientation="vertical"
-    android:paddingTop="8dp">
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="14dp">
 
-        <TextView
-            android:layout_width="0dp"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/welcome_route_title"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:layout_width="wrap_content"
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/inter_semibold"
+                android:text="@string/welcome_route_title"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="15sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/inter_semibold"
+                android:text="@string/welcome_route_completion"
+                android:textColor="@color/welcome_primary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/welcome_route_completion"
-            android:textColor="@color/welcome_primary"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:layout_marginTop="10dp"
+            android:progress="68"
+            app:indicatorColor="@color/welcome_primary"
+            app:indicatorTrackGapSize="4dp"
+            app:trackColor="@color/welcome_progress_track"
+            app:trackCornerRadius="4dp"
+            app:trackStopIndicatorSize="4dp"
+            app:trackThickness="8dp" />
     </LinearLayout>
 
-    <ProgressBar
-        style="?android:attr/progressBarStyleHorizontal"
+    <View
         android:layout_width="match_parent"
-        android:layout_height="4dp"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="14dp"
-        android:progress="68"
-        android:progressTint="@color/welcome_primary"
-        android:progressBackgroundTint="@color/welcome_card" />
+        android:layout_height="1dp"
+        android:background="@color/welcome_panel_border" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:orientation="vertical"
-        android:paddingTop="8dp">
+        android:background="@color/welcome_roadmap_list_bg"
+        android:orientation="vertical">
 
         <include
             android:id="@+id/routeStepOne"
             layout="@layout/item_welcome_route_step" />
 
-        <include
-            layout="@layout/item_welcome_route_step"
-            android:id="@+id/routeStepTwo" />
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/welcome_panel_divider" />
 
         <include
-            layout="@layout/item_welcome_route_step"
-            android:id="@+id/routeStepThree" />
+            android:id="@+id/routeStepTwo"
+            layout="@layout/item_welcome_route_step" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/welcome_panel_divider" />
+
+        <include
+            android:id="@+id/routeStepThree"
+            layout="@layout/item_welcome_route_step" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="42dp"
+        android:layout_height="wrap_content"
+        android:background="@color/welcome_roadmap_chip_bg"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp">
+        android:paddingStart="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="14dp">
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="32dp"
             android:background="@drawable/bg_welcome_route_chip"
+            android:fontFamily="@font/inter_medium"
             android:gravity="center"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:text="@string/welcome_route_priority"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="11sp" />
+            android:textSize="13sp" />
 
         <TextView
             android:layout_width="wrap_content"
-            android:layout_height="30dp"
+            android:layout_height="32dp"
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_welcome_route_chip"
+            android:fontFamily="@font/inter_medium"
             android:gravity="center"
             android:paddingStart="12dp"
             android:paddingEnd="12dp"
             android:text="@string/welcome_route_time"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="11sp" />
+            android:textSize="13sp" />
     </LinearLayout>
 </LinearLayout>

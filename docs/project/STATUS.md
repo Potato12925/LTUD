@@ -1,5 +1,16 @@
 # Project status
 
+## Figma Welcome & Auth UI + Entry Flow alignment — 2 December 2026
+
+- Aligned all six screens in Figma section `01. Welcome & Xác thực` (`3:2`, `21:2`, `21:88`, `3:259`, `3:78`, `3:379`) across `feature/welcome` and `feature/auth` layouts, drawables, colors (light/night), styles, and strings:
+  - Welcome (`activity_welcome.xml`, `view_welcome_socratic_preview.xml`, `view_welcome_roadmap_preview.xml`, `item_welcome_route_step.xml`, `item_welcome_feature.xml`): tonal pill `Bỏ qua` button with star icon, uniform `360dp` visual container height, `24dp` hero radius, `28x10dp` active pill dot indicator, `ic_welcome_socratic_avatar.png` + online dot and asymmetric chat bubbles for Socratic preview, M3 `LinearProgressIndicator` + green/indigo/gray numbered steps + outlined chips for Roadmap preview, `< Quay lại` chevron button, and underlined `Đăng nhập` link.
+  - Auth (`component_auth_topbar.xml`, `activity_login.xml`, `activity_register.xml`, `activity_forgot_password.xml`): primary CTA buttons now include the Figma star-in-circle icon; Login matches `#EFF4FF` fields, `Xác thực` biometric pill, horizontal divider, `Edu Google / GitHub / Apple` row, and single-line footer; Register matches topbar school icon, mint badge sparkle, single `Trường đại học & Chuyên ngành` dropdown, `6dp` password strength meter + `check_circle` status + match check, highlighted terms spans, and white SSO cards; Forgot Password matches white sparkle badge, single-line footer, and optional email prefill from Login.
+- Updated entry & auth navigation flow (`AppPreferences`, `WelcomeActivity`, `LoginActivity`, `ForgotPasswordActivity`, `MainActivity`):
+  - Added `onboarding_completed` persistence in `AppPreferences` while preserving `learngraph_entry/guest_selected`.
+  - First launch shows `WelcomeActivity`; completing step 3 (`Bắt đầu ngay →`) or tapping `Đã có tài khoản? Đăng nhập` marks onboarding completed and routes to `LoginActivity` (replaying from Guest `MainActivity` via `EXTRA_FORCE_SHOW` finishes cleanly back to `MainActivity`). Relaunch opens `MainActivity` if guest selected or `LoginActivity` if onboarding completed.
+  - System back in `WelcomeActivity` steps back through slides 3 → 2 → 1 via `OnBackPressedCallback`. Explicit guest selection on `LoginActivity` enters `MainActivity` with `FLAG_ACTIVITY_NEW_TASK | FLAG_ACTIVITY_CLEAR_TASK`. `MainActivity` adds a `btnOpenLogin` action.
+- Verified `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest --offline` passed after final edits. Device/emulator visual inspection and `connectedDebugAndroidTest` were not run; auth submission and SSO/biometric actions remain UI-only (`auth_service_unavailable`) until backend contracts are implemented.
+
 ## Welcome onboarding alignment — 30 November 2026
 
 - Compared the three onboarding frames in the connected Figma file using Figma MCP metadata and rendered screenshots. Kept the step 1 3D orb section intact as requested.

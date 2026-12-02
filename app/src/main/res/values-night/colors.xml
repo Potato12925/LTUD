@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="welcome_primary">#C3C0FF</color>
     <color name="welcome_on_primary">#100069</color>
@@ -6,6 +7,7 @@
     <color name="welcome_text">#EAF1FF</color>
     <color name="welcome_muted">#B4B2C4</color>
     <color name="welcome_mint">#6FFBBE</color>
+    <color name="welcome_mint_text">#002113</color>
     <color name="welcome_graph_icon_background">#3E3765</color>
     <color name="welcome_socratic_icon_background">#245940</color>
     <color name="welcome_spaced_icon_background">#574329</color>
@@ -16,6 +18,27 @@
     <color name="welcome_amber">#FBBF24</color>
     <color name="welcome_glow_outer">#644338CA</color>
     <color name="welcome_glow_inner">#96C3C0FF</color>
+    <color name="welcome_dot_inactive">#2D4362</color>
+    <color name="welcome_skip_bg">#2D4362</color>
+    <color name="welcome_skip_text">#EAF1FF</color>
+    <color name="welcome_panel_surface">#1A2538</color>
+    <color name="welcome_panel_border">#334155</color>
+    <color name="welcome_panel_divider">#293548</color>
+    <color name="welcome_chat_title">#EAF1FF</color>
+    <color name="welcome_chat_status">#B4B2C4</color>
+    <color name="welcome_chat_time">#94A3B8</color>
+    <color name="welcome_chat_incoming">#273449</color>
+    <color name="welcome_chat_input_bg">#273449</color>
+    <color name="welcome_online_dot">#31A24C</color>
+    <color name="welcome_roadmap_list_bg">#162032</color>
+    <color name="welcome_roadmap_chip_bg">#1E293B</color>
+    <color name="welcome_roadmap_chip_border">#475569</color>
+    <color name="welcome_roadmap_step1_bg">#1F4A37</color>
+    <color name="welcome_roadmap_step1_text">#6FFBBE</color>
+    <color name="welcome_roadmap_step2_bg">#2E3A63</color>
+    <color name="welcome_roadmap_step3_bg">#293548</color>
+    <color name="welcome_progress_track">#3E3765</color>
+
     <color name="auth_muted">#C5C5D6</color>
     <color name="auth_link">#C3C0FF</color>
     <color name="auth_success">#6FFBBE</color>
@@ -23,4 +46,10 @@
     <color name="auth_blue_tint">#2D4362</color>
     <color name="auth_purple_tint">#3E3765</color>
     <color name="auth_warm_tint">#574329</color>
+    <color name="auth_warm_badge_text">#FFE4C4</color>
+    <color name="auth_mint_badge_text">#002113</color>
+    <color name="auth_divider_line">#66475569</color>
+    <color name="auth_back_circle">#2D4362</color>
+    <color name="auth_strength_strong">#6CF8BB</color>
+    <color name="auth_strength_weak">#FBBF24</color>
 </resources>

@@ -8,9 +8,9 @@
     android:minHeight="58dp"
     android:orientation="horizontal"
     android:paddingStart="15dp"
-    android:paddingTop="10dp"
+    android:paddingTop="11dp"
     android:paddingEnd="15dp"
-    android:paddingBottom="10dp">
+    android:paddingBottom="11dp">
 
     <ImageView
         android:id="@+id/ivFeatureIcon"
@@ -32,15 +32,16 @@
             android:id="@+id/tvFeatureTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:fontFamily="@font/inter_semibold"
             android:textColor="?attr/colorOnSurface"
-            android:textStyle="bold" />
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/tvFeatureDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/welcome_muted" />
+            android:fontFamily="@font/inter_regular"
+            android:textColor="@color/welcome_muted"
+            android:textSize="12sp" />
     </LinearLayout>
 </LinearLayout>

@@ -1,6 +1,7 @@
 package com.example.ltud.feature.auth;
 
 import android.os.Bundle;
+import android.text.TextUtils;
 import android.view.View;
 
 import androidx.activity.EdgeToEdge;
@@ -13,6 +14,8 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 public class ForgotPasswordActivity extends AppCompatActivity {
+    public static final String EXTRA_PREFILL_EMAIL = "com.example.ltud.PREFILL_EMAIL";
+
     private View rootForgotPassword;
     private TextInputLayout layoutEmail;
     private TextInputEditText edtEmail;
@@ -23,6 +26,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_forgot_password);
         initViews();
+        prefillEmailIfProvided(savedInstanceState);
         setupListeners();
     }
 
@@ -31,6 +35,17 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         SystemBarInsets.applyToPadding(rootForgotPassword);
         layoutEmail = findViewById(R.id.layoutRecoveryEmail);
         edtEmail = findViewById(R.id.edtRecoveryEmail);
+    }
+
+    private void prefillEmailIfProvided(Bundle savedInstanceState) {
+        if (savedInstanceState != null) {
+            return;
+        }
+        String prefill = getIntent().getStringExtra(EXTRA_PREFILL_EMAIL);
+        if (!TextUtils.isEmpty(prefill)) {
+            edtEmail.setText(prefill);
+            edtEmail.setSelection(prefill.length());
+        }
     }
 
     private void setupListeners() {

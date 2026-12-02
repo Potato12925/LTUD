@@ -42,18 +42,30 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        findViewById(R.id.btnForgotPassword).setOnClickListener(view ->
-                startActivity(new Intent(this, ForgotPasswordActivity.class)));
+        findViewById(R.id.btnForgotPassword).setOnClickListener(view -> {
+            Intent intent = new Intent(this, ForgotPasswordActivity.class);
+            String email = edtEmail.getText() == null ? "" : edtEmail.getText().toString().trim();
+            if (!TextUtils.isEmpty(email)) {
+                intent.putExtra(ForgotPasswordActivity.EXTRA_PREFILL_EMAIL, email);
+            }
+            startActivity(intent);
+        });
         findViewById(R.id.btnOpenRegister).setOnClickListener(view ->
                 startActivity(new Intent(this, RegisterActivity.class)));
         findViewById(R.id.btnSubmitLogin).setOnClickListener(view -> submitLogin());
+        findViewById(R.id.btnBiometricAuth).setOnClickListener(view ->
+                Snackbar.make(rootLogin, R.string.auth_biometric_unavailable,
+                        Snackbar.LENGTH_LONG).show());
         findViewById(R.id.btnContinueGuest).setOnClickListener(view -> {
             new AppPreferences(getApplicationContext()).selectGuest();
-            startActivity(new Intent(this, MainActivity.class));
+            Intent intent = new Intent(this, MainActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
             finish();
         });
         View.OnClickListener unavailableProvider = view ->
-                Snackbar.make(rootLogin, R.string.auth_provider_unavailable, Snackbar.LENGTH_LONG).show();
+                Snackbar.make(rootLogin, R.string.auth_provider_unavailable,
+                        Snackbar.LENGTH_LONG).show();
         findViewById(R.id.cardLoginGoogle).setOnClickListener(unavailableProvider);
         findViewById(R.id.cardLoginGithub).setOnClickListener(unavailableProvider);
         findViewById(R.id.cardLoginApple).setOnClickListener(unavailableProvider);

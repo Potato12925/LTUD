@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 public final class AppPreferences {
     private static final String PREFS_NAME = "learngraph_entry";
     private static final String KEY_GUEST_SELECTED = "guest_selected";
+    private static final String KEY_ONBOARDING_COMPLETED = "onboarding_completed";
 
     private final SharedPreferences preferences;
 
@@ -20,6 +21,17 @@ public final class AppPreferences {
     }
 
     public void selectGuest() {
-        preferences.edit().putBoolean(KEY_GUEST_SELECTED, true).apply();
+        preferences.edit()
+                .putBoolean(KEY_ONBOARDING_COMPLETED, true)
+                .putBoolean(KEY_GUEST_SELECTED, true)
+                .apply();
+    }
+
+    public boolean isOnboardingCompleted() {
+        return preferences.getBoolean(KEY_ONBOARDING_COMPLETED, false);
+    }
+
+    public void completeOnboarding() {
+        preferences.edit().putBoolean(KEY_ONBOARDING_COMPLETED, true).apply();
     }
 }
