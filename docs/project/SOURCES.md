@@ -1,6 +1,6 @@
 # Documentation scope and authority
 
-This is a standalone English documentation baseline for LearnGraph AI. It consolidates previously reviewed project and course information. No earlier Markdown documents, external rule files, external links, or remote workspaces are required.
+Use this local documentation to guide implementation. Read only the files routed by `AGENTS.md`; verify repository state before coding.
 
 ## Local documentation map
 | Topic | Authoritative file |
@@ -13,7 +13,6 @@ This is a standalone English documentation baseline for LearnGraph AI. It consol
 | Accepted and unresolved decisions | `docs/project/DECISIONS.md` |
 | Implementation evidence | `docs/project/STATUS.md` |
 | Implemented reusable components | `docs/project/COMPONENT_CATALOG.md` |
-| Course alignment | `docs/project/COURSE_MAPPING.md` |
 | Implementation rules | `docs/rules/` (see AGENTS.md routing table) |
 
 ## Limits

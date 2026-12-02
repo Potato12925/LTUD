@@ -12,7 +12,7 @@
 - Advanced ListView/GridView: BaseAdapter + ViewHolder, `inflate(layout, parent, false)` only when convertView is null; use correct tag type and fully bind all states to avoid stale data.
 - RecyclerView/ViewPager2: ViewHolder and consistent list updates; use DiffUtil/ListAdapter if compatible with existing code. No API/DAO calls in bind/getView.
 - Item callbacks use IDs or valid positions at click time; avoid stale indexes. Update UI on the main thread.
-- Do not force ListView/GridView migration to RecyclerView when coursework/features require older components.
+- Keep an existing ListView/GridView when it fits the feature; migrate only for a concrete need.
 
 ## Implemented catalog
 Read `docs/project/COMPONENT_CATALOG.md` and the linked source before adding a class or resource. Register only implemented, reusable components there, with their consumers and limitations. Do not create base classes, adapters, DAOs, or placeholder layouts without a real use case.

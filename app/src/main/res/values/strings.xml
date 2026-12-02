@@ -1,62 +1,162 @@
 <resources>
     <string name="app_name">LearnGraph AI</string>
     <string name="welcome_brand">LearnGraph</string>
-    <string name="welcome_logo_symbol">◎</string>
+    <string name="welcome_logo_symbol">LG</string>
     <string name="welcome_version_badge">AI 2.0</string>
     <string name="welcome_tagline">University Cognitive Engine</string>
     <string name="welcome_skip">Bỏ qua</string>
     <string name="welcome_hero_description">Minh họa mạng lưới tri thức</string>
     <string name="welcome_back">Quay lại</string>
+    <string name="welcome_login_prefix">Đã có tài khoản? </string>
+    <string name="welcome_login_action">Đăng nhập</string>
     <string name="welcome_login">Đã có tài khoản? Đăng nhập</string>
-    <string name="welcome_login_unavailable">Đăng nhập chưa khả dụng trong bản này</string>
-    <string name="welcome_continue_guest">Tiếp tục với tư cách khách  →</string>
-    <string name="welcome_continue_step">Tiếp tục (%1$d/%2$d)  →</string>
+    <string name="welcome_continue_guest">Bắt đầu ngay →</string>
+    <string name="welcome_continue_step">Tiếp tục (%1$d/%2$d) →</string>
     <string name="welcome_step_description">Bước %1$d trên %2$d</string>
     <string name="welcome_preview_text">text</string>
     <string-array name="welcome_titles">
         <item>Bản đồ hóa Tri thức, Cá nhân hóa Học tập cùng AI</item>
-        <item>Trợ giảng Socratic, Hiểu sâu từng vấn đề</item>
-        <item>Lộ trình Cá nhân hóa cho việc ôn tập</item>
+        <item>Trợ giảng Socratic AI, Hiểu Sâu Bản Chất</item>
+        <item>Lộ trình Cá nhân hóa, Bứt phá Điểm số</item>
     </string-array>
     <string-array name="welcome_descriptions">
-        <item>Khám phá lỗ hổng kiến thức, học tập tương tác với trợ giảng Socratic và xây dựng lộ trình ôn tập.</item>
-        <item>Đối thoại theo câu hỏi gợi mở để tự khám phá bản chất của công thức và giải thuật.</item>
-        <item>Ôn tập theo tiến độ và các kiến thức cần củng cố, ngay cả khi bạn học ngoại tuyến.</item>
+        <item>Khám phá lỗ hổng kiến thức, học tập tương tác với trợ giảng Socratic và bứt phá điểm số đại học.</item>
+        <item>AI không đưa đáp án sẵn mà gợi mở từng bước, giúp bạn tự khám phá lời giải và nhớ lâu hơn.</item>
+        <item>Tự động tổng hợp phiên học vi mô 5 phút và câu hỏi phản xạ tập trung 100% vào phần yếu.</item>
     </string-array>
     <string-array name="welcome_feature_titles">
-        <item>Đồ thị tri thức trực quan</item>
-        <item>Trợ giảng Socratic</item>
-        <item>Ôn tập ngắt quãng</item>
-        <item>Câu hỏi gợi mở</item>
-        <item>Giải thích công thức và code</item>
-        <item>Học chủ động</item>
-        <item>Lịch ôn tập cá nhân</item>
-        <item>Quét slide và bài giảng</item>
-        <item>Theo dõi kiến thức cần củng cố</item>
+        <item>Đồ thị tri thức chuẩn Obsidian</item>
+        <item>Trợ giảng Socratic 1-on-1</item>
+        <item>Lộ trình Spaced Repetition</item>
+        <item>Phát hiện lỗ hổng tiên quyết</item>
+        <item>Chẩn đoán bằng Heatmap</item>
+        <item>Giải thích theo ngữ cảnh slide</item>
+        <item>Phiên học vi mô 5 phút</item>
+        <item>Đồng bộ bài giảng tức thì</item>
+        <item>Hoạt động cả khi Offline</item>
     </string-array>
     <string-array name="welcome_feature_descriptions">
-        <item>Nhìn thấy mối liên hệ giữa các khái niệm</item>
-        <item>Hiểu vấn đề qua đối thoại</item>
-        <item>Nhắc lại kiến thức đúng thời điểm</item>
-        <item>Tự tìm lời giải thay vì học thuộc</item>
-        <item>Khám phá từng bước trong bài học</item>
-        <item>Luyện tập và kiểm tra mức độ hiểu</item>
-        <item>Sắp xếp nội dung cần học</item>
-        <item>Biến tài liệu thành nội dung có cấu trúc</item>
-        <item>Tập trung vào phần còn yếu</item>
+        <item>Hình dung mối liên hệ bài giảng trực quan</item>
+        <item>Hỏi đáp gợi mở, thấu suốt bản chất vấn đề</item>
+        <item>Ôn tập đúng điểm rơi trí nhớ trước kỳ thi</item>
+        <item>Truy vết chính xác mắt xích kiến thức bị hổng</item>
+        <item>Phân loại thành thạo theo 4 màu trực quan</item>
+        <item>Liên kết trực tiếp với bài giảng và vở ghi của bạn</item>
+        <item>Học nhanh mọi lúc, tối ưu cho lịch trình đại học</item>
+        <item>Chụp ảnh slide để AI tự động mở rộng đồ thị</item>
+        <item>Ôn tập đồ thị và flashcard không cần mạng</item>
     </string-array>
-    <string-array name="welcome_feature_symbols">
-        <item>◇</item>
-        <item>✦</item>
-        <item>↻</item>
-        <item>?</item>
-        <item>∑</item>
-        <item>◎</item>
-        <item>◷</item>
-        <item>▣</item>
-        <item>◈</item>
+    <string name="welcome_chat_title">Trợ giảng Socratic</string>
+    <string name="welcome_chat_status">Đang hoạt động</string>
+    <string name="welcome_chat_time">Hôm nay 18:30</string>
+    <string name="welcome_chat_student">Nếu xóa Môn học mà chưa bật Foreign Key thì sao nhỉ?</string>
+    <string name="welcome_chat_tutor">Dữ liệu con sẽ bị mồ côi vì CASCADE không chạy ạ!</string>
+    <string name="welcome_chat_student_confirm">Chuẩn luôn! Đã cập nhật trạng thái: Đã nắm vững ✓</string>
+    <string name="welcome_chat_input">Nhắn tin…</string>
+    <string name="welcome_chat_send">Gửi tin nhắn</string>
+    <string name="welcome_chat_send_arrow">↑</string>
+    <string name="welcome_route_title">Lộ trình ôn tập hôm nay</string>
+    <string name="welcome_route_completion" formatted="false">68% Hoàn thành</string>
+    <string name="welcome_route_mastered">Chuẩn hóa Bảng &amp; Khóa ngoại</string>
+    <string name="welcome_route_mastered_detail">Đã nắm vững • 4/4 câu đúng</string>
+    <string name="welcome_route_priority">Ưu tiên lỗ hổng</string>
+    <string name="welcome_route_time">8 phút còn lại</string>
+    <string name="welcome_route_open">Mở nội dung ôn tập</string>
+    <string name="welcome_route_first_step_number">1</string>
+    <string-array name="welcome_route_step_titles">
+        <item>Chuẩn hóa Bảng &amp; Khóa ngoại</item>
+        <item>Giao dịch ACID &amp; Transaction</item>
+        <item>Tối ưu Truy vấn &amp; Index</item>
+    </string-array>
+    <string-array name="welcome_route_step_descriptions">
+        <item>Đã nắm vững • 4/4 câu đúng</item>
+        <item>Lỗ hổng gốc • 3 phút ôn tập</item>
+        <item>Tiếp theo • Mở khóa sau bước 2</item>
     </string-array>
     <string name="home_welcome">Chào mừng đến LearnGraph AI</string>
     <string name="home_guest_placeholder">Bạn đang ở chế độ khách. Các tính năng học tập sẽ được bổ sung trong các bước phát triển tiếp theo.</string>
     <string name="home_replay_welcome">Xem lại giới thiệu</string>
+    <string name="home_open_login">Đăng nhập tài khoản</string>
+
+    <string name="auth_brand">LearnGraph AI</string>
+    <string name="auth_back">Quay lại</string>
+    <string name="auth_login_title">LearnGraph AI</string>
+    <string name="auth_login_subtitle">Chào mừng bạn quay lại! Đăng nhập để tiếp tục lộ trình học tập hôm nay.</string>
+    <string name="auth_login_badge">Tiếp tục hành trình học tập</string>
+    <string name="auth_login_email_label">Email sinh viên hoặc Mã định danh</string>
+    <string name="auth_login_edu_badge">.edu.vn</string>
+    <string name="auth_email_label">Email sinh viên</string>
+    <string name="auth_email_hint">vd: student@university.edu.vn</string>
+    <string name="auth_email_recommendation">Khuyên dùng .edu.vn</string>
+    <string name="auth_password_label">Mật khẩu</string>
+    <string name="auth_password_hint">Nhập mật khẩu</string>
+    <string name="auth_remember_login">Ghi nhớ đăng nhập</string>
+    <string name="auth_forgot_link">Quên mật khẩu?</string>
+    <string name="auth_login_button">Đăng nhập ngay</string>
+    <string name="auth_biometric_title">Sinh trắc học</string>
+    <string name="auth_biometric_subtitle">Vân tay hoặc Face ID</string>
+    <string name="auth_biometric_action">Xác thực</string>
+    <string name="auth_social_divider">HOẶC TIẾP TỤC VỚI</string>
+    <string name="auth_social_edu_google">Edu Google</string>
+    <string name="auth_social_google">Google</string>
+    <string name="auth_social_github">GitHub</string>
+    <string name="auth_social_apple">Apple</string>
+    <string name="auth_social_m365">M365</string>
+    <string name="auth_sync_note">Hệ thống AI tự động đồng bộ đồ thị tri thức cá nhân và bài tập từ cổng đào tạo khi tài khoản được kết nối.</string>
+    <string name="auth_create_prompt">Chưa có tài khoản? </string>
+    <string name="auth_create_link">Tạo tài khoản miễn phí</string>
+    <string name="auth_guest_button">Tiếp tục với tư cách khách</string>
+
+    <string name="auth_register_badge">Học tập thông minh hơn</string>
+    <string name="auth_register_title">Tạo tài khoản mới</string>
+    <string name="auth_register_subtitle">Bắt đầu hành trình làm chủ kiến thức với Trợ giảng AI.</string>
+    <string name="auth_name_label">Họ và tên</string>
+    <string name="auth_name_hint">Nhập họ và tên</string>
+    <string name="auth_university_major_label">Trường đại học &amp; Chuyên ngành</string>
+    <string name="auth_university_major_hint">Chọn trường &amp; chuyên ngành (không bắt buộc)</string>
+    <string-array name="auth_university_major_options">
+        <item>ĐH Bách Khoa - Khoa học Máy tính</item>
+        <item>ĐH Công nghệ - Công nghệ Thông tin</item>
+        <item>ĐH Khoa học Tự nhiên - Trí tuệ Nhân tạo</item>
+        <item>ĐH Kinh tế Quốc dân - Hệ thống Thông tin</item>
+        <item>Khác (Tự nhập)</item>
+    </string-array>
+    <string name="auth_confirm_password_label">Xác nhận mật khẩu</string>
+    <string name="auth_confirm_password_hint">Nhập lại mật khẩu</string>
+    <string name="auth_password_requirement">8+ ký tự, chữ hoa &amp; số</string>
+    <string name="auth_strength_default">Nhập ít nhất 8 ký tự</string>
+    <string name="auth_strength_weak">Độ mạnh: Cần mạnh hơn</string>
+    <string name="auth_strength_medium">Độ mạnh: Trung bình</string>
+    <string name="auth_strength_ready">Độ mạnh: Tốt</string>
+    <string name="auth_strength_strong">Độ mạnh: Rất an toàn</string>
+    <string name="auth_terms_full">Tôi đồng ý với Điều khoản dịch vụ và Chính sách bảo mật học thuật của LearnGraph AI.</string>
+    <string name="auth_terms_highlight_tos">Điều khoản dịch vụ</string>
+    <string name="auth_terms_highlight_privacy">Chính sách bảo mật học thuật</string>
+    <string name="auth_register_button">Đăng ký tài khoản →</string>
+    <string name="auth_register_divider">Hoặc đăng ký bằng</string>
+    <string name="auth_have_account">Đã có tài khoản? </string>
+    <string name="auth_login_link">Đăng nhập ngay</string>
+
+    <string name="auth_forgot_title">Khôi phục mật khẩu</string>
+    <string name="auth_forgot_subtitle">Đừng lo lắng! Vui lòng nhập địa chỉ email liên kết với tài khoản của bạn. Chúng tôi sẽ gửi mã OTP gồm 6 chữ số để xác thực và tạo mật khẩu mới.</string>
+    <string name="auth_recovery_email_label">Email đăng ký hoặc Email sinh viên (.edu)</string>
+    <string name="auth_recovery_email_note">Chúng tôi sẽ gửi mã xác nhận đến hộp thư này.</string>
+    <string name="auth_security_title">Bảo mật thông tin</string>
+    <string name="auth_security_note">Mã xác nhận sẽ có hiệu lực trong 10 phút. Kiểm tra cả thư mục Spam hoặc Quảng cáo nếu bạn không thấy email xuất hiện trong hộp thư đến.</string>
+    <string name="auth_recovery_button">Gửi liên kết khôi phục →</string>
+    <string name="auth_support_link">Bạn không còn truy cập được email này? Liên hệ hỗ trợ học thuật</string>
+    <string name="auth_remember_password">Nhớ lại mật khẩu? </string>
+    <string name="auth_back_to_login">Quay lại Đăng nhập</string>
+
+    <string name="auth_error_name_required">Vui lòng nhập họ và tên</string>
+    <string name="auth_error_email_required">Vui lòng nhập email</string>
+    <string name="auth_error_email_invalid">Địa chỉ email không hợp lệ</string>
+    <string name="auth_error_password_required">Vui lòng nhập mật khẩu</string>
+    <string name="auth_error_password_short">Mật khẩu cần ít nhất 8 ký tự</string>
+    <string name="auth_error_password_mismatch">Mật khẩu xác nhận không khớp</string>
+    <string name="auth_error_terms_required">Vui lòng đồng ý với điều khoản trước khi đăng ký</string>
+    <string name="auth_service_unavailable">Dịch vụ xác thực chưa được kết nối. Dữ liệu của bạn chưa được gửi đi.</string>
+    <string name="auth_biometric_unavailable">Xác thực sinh trắc học chưa được kết nối.</string>
+    <string name="auth_provider_unavailable">Phương thức đăng nhập này chưa khả dụng.</string>
+    <string name="auth_support_unavailable">Kênh hỗ trợ học thuật chưa được kết nối.</string>
 </resources>

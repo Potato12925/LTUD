@@ -3,6 +3,7 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/welcome_surface"
     android:gravity="center"
     android:orientation="vertical"
     android:padding="16dp">
@@ -27,4 +28,12 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="24dp"
         android:text="@string/home_replay_welcome" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnOpenLogin"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="@string/home_open_login" />
 </LinearLayout>

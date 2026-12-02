@@ -3,7 +3,7 @@
 ## Accepted ADRs (documented baseline, 2026-11)
 | ID | Decision | Rationale |
 |---|---|---|
-| ADR-001 | Java 11, XML Views, Material 3 | Coursework and existing code alignment; no Kotlin/Compose |
+| ADR-001 | Java 11, XML Views, Material 3 | Existing stack; no Kotlin/Compose |
 | ADR-002 | SQLiteOpenHelper + DAO, no Room | Direct SQLite practice and graph query control |
 | ADR-003 | Local-first, cloud account or Guest `guest_local` | Offline use without mandatory account at first launch |
 | ADR-004 | Graph adjacency tables concept_nodes/concept_edges | Local queries and Java graph traversal |
@@ -19,7 +19,6 @@
 | Default guest_local/true in prefs vs explicit guest/login choice | Do not bypass login; agree on representation of unselected guest/session state |
 | `users.auth_provider` descriptive table defaults to LOCAL, DDL defaults to GUEST | Preserve reference DDL GUEST; verify before implementation/migration |
 | Lesson UI example 5/15/30 minutes vs specification 10/15/20 | Follow project specification 10/15/20, default 15 |
-| Earlier course examples used different module numbering | Use the nine-module specification in `docs/project/FEATURES.md` |
 | Graph DAG but PART_OF/RELATED may not be acyclic | Propose enforcing DAG only for PREREQUISITE; confirm before extending |
 | GraphMerger: multiple documents per concept but schema only has document_id | Preserve first source; many-to-many mapping needs approved migration |
 | Mastery/coverage | Thresholds, coverage rounding, and zero-node policy unspecified; confirm before implementation |

@@ -5,23 +5,26 @@
     android:layout_marginBottom="8dp"
     android:background="@drawable/bg_welcome_card"
     android:gravity="center_vertical"
-    android:minHeight="64dp"
+    android:minHeight="58dp"
     android:orientation="horizontal"
-    android:padding="14dp">
+    android:paddingStart="15dp"
+    android:paddingTop="11dp"
+    android:paddingEnd="15dp"
+    android:paddingBottom="11dp">
 
-    <TextView
-        android:id="@+id/tvFeatureIcon"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
+    <ImageView
+        android:id="@+id/ivFeatureIcon"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
         android:background="@drawable/bg_welcome_badge"
-        android:gravity="center"
-        android:textColor="@color/welcome_hero_background"
-        android:textSize="21sp" />
+        android:contentDescription="@null"
+        android:padding="8dp"
+        android:scaleType="fitCenter" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="7dp"
+        android:layout_marginStart="10dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -29,15 +32,16 @@
             android:id="@+id/tvFeatureTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceTitleSmall"
+            android:fontFamily="@font/inter_semibold"
             android:textColor="?attr/colorOnSurface"
-            android:textStyle="bold" />
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/tvFeatureDescription"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceBodySmall"
-            android:textColor="@color/welcome_muted" />
+            android:fontFamily="@font/inter_regular"
+            android:textColor="@color/welcome_muted"
+            android:textSize="12sp" />
     </LinearLayout>
 </LinearLayout>
