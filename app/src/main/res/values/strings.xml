@@ -149,6 +149,13 @@
     <string name="home_graph_subtitle">Phân tích liên kết khái niệm thời gian thực</string>
     <string name="home_graph_gaps_badge">2 lỗ hổng cần vá</string>
     <string name="home_graph_cd">Minh họa đồ thị tri thức trọng tâm</string>
+    <string name="home_graph_fullscreen_cd">Mở đồ thị toàn màn hình</string>
+    <string name="home_graph_fullscreen_close_cd">Đóng chế độ toàn màn hình</string>
+    <string name="home_graph_zoom_in_cd">Phóng to đồ thị</string>
+    <string name="home_graph_zoom_out_cd">Thu nhỏ đồ thị</string>
+    <string name="home_graph_recenter_cd">Đưa đồ thị về giữa</string>
+    <string name="home_graph_selected_node_format">Đang chọn: %1$s</string>
+    <string name="home_graph_fullscreen_hint">Kéo để xoay 3D • Chụm 2 ngón để thu phóng • Chạm đỉnh để chọn</string>
     <string name="home_graph_footer_status">Bellman-Ford &amp; Balo 0/1 bị đứt đoạn</string>
     <string name="home_graph_view_details">Xem chi tiết</string>
     <string-array name="home_graph_node_labels">
