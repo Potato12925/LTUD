@@ -46,33 +46,8 @@
         <item>Chụp ảnh slide để AI tự động mở rộng đồ thị</item>
         <item>Ôn tập đồ thị và flashcard không cần mạng</item>
     </string-array>
-    <string name="welcome_chat_title">Trợ giảng Socratic</string>
-    <string name="welcome_chat_status">Đang hoạt động</string>
-    <string name="welcome_chat_time">Hôm nay 18:30</string>
-    <string name="welcome_chat_student">Nếu xóa Môn học mà chưa bật Foreign Key thì sao nhỉ?</string>
-    <string name="welcome_chat_tutor">Dữ liệu con sẽ bị mồ côi vì CASCADE không chạy ạ!</string>
-    <string name="welcome_chat_student_confirm">Chuẩn luôn! Đã cập nhật trạng thái: Đã nắm vững ✓</string>
-    <string name="welcome_chat_input">Nhắn tin…</string>
-    <string name="welcome_chat_send">Gửi tin nhắn</string>
-    <string name="welcome_chat_send_arrow">↑</string>
-    <string name="welcome_route_title">Lộ trình ôn tập hôm nay</string>
-    <string name="welcome_route_completion" formatted="false">68% Hoàn thành</string>
-    <string name="welcome_route_mastered">Chuẩn hóa Bảng &amp; Khóa ngoại</string>
-    <string name="welcome_route_mastered_detail">Đã nắm vững • 4/4 câu đúng</string>
-    <string name="welcome_route_priority">Ưu tiên lỗ hổng</string>
-    <string name="welcome_route_time">8 phút còn lại</string>
-    <string name="welcome_route_open">Mở nội dung ôn tập</string>
-    <string name="welcome_route_first_step_number">1</string>
-    <string-array name="welcome_route_step_titles">
-        <item>Chuẩn hóa Bảng &amp; Khóa ngoại</item>
-        <item>Giao dịch ACID &amp; Transaction</item>
-        <item>Tối ưu Truy vấn &amp; Index</item>
-    </string-array>
-    <string-array name="welcome_route_step_descriptions">
-        <item>Đã nắm vững • 4/4 câu đúng</item>
-        <item>Lỗ hổng gốc • 3 phút ôn tập</item>
-        <item>Tiếp theo • Mở khóa sau bước 2</item>
-    </string-array>
+    <string name="welcome_socratic_preview_description">Minh họa trợ giảng Socratic</string>
+    <string name="welcome_roadmap_preview_description">Minh họa lộ trình ôn tập</string>
     <string name="home_welcome">Chào mừng đến LearnGraph AI</string>
     <string name="home_guest_placeholder">Bạn đang ở chế độ khách. Các tính năng học tập sẽ được bổ sung trong các bước phát triển tiếp theo.</string>
     <string name="home_replay_welcome">Xem lại giới thiệu</string>

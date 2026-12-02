@@ -128,14 +128,26 @@
                     android:background="@drawable/bg_welcome_hero"
                     android:contentDescription="@string/welcome_hero_description" />
 
-                <include
+                <ImageView
                     android:id="@+id/socraticPreview"
-                    layout="@layout/view_welcome_socratic_preview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_welcome_visual_clip"
+                    android:clipToOutline="true"
+                    android:contentDescription="@string/welcome_socratic_preview_description"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/welcome_socratic_tutor"
                     android:visibility="gone" />
 
-                <include
+                <ImageView
                     android:id="@+id/roadmapPreview"
-                    layout="@layout/view_welcome_roadmap_preview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/bg_welcome_visual_clip"
+                    android:clipToOutline="true"
+                    android:contentDescription="@string/welcome_roadmap_preview_description"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/welcome_study_roadmap"
                     android:visibility="gone" />
             </FrameLayout>
 

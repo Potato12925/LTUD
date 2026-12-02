@@ -100,8 +100,6 @@ public class WelcomeActivity extends AppCompatActivity {
         knowledgeOrb = findViewById(R.id.knowledgeOrb);
         socraticPreview = findViewById(R.id.socraticPreview);
         roadmapPreview = findViewById(R.id.roadmapPreview);
-        socraticPreview.setClipToOutline(true);
-        roadmapPreview.setClipToOutline(true);
         tvTitle = findViewById(R.id.tvTitle);
         tvDescription = findViewById(R.id.tvDescription);
         layoutFeatures = findViewById(R.id.layoutFeatures);
@@ -197,34 +195,6 @@ public class WelcomeActivity extends AppCompatActivity {
         knowledgeOrb.setVisibility(currentStep == 0 ? View.VISIBLE : View.GONE);
         socraticPreview.setVisibility(currentStep == 1 ? View.VISIBLE : View.GONE);
         roadmapPreview.setVisibility(currentStep == 2 ? View.VISIBLE : View.GONE);
-        if (currentStep == 2) {
-            String[] routeTitles = getResources().getStringArray(R.array.welcome_route_step_titles);
-            String[] routeDescriptions = getResources()
-                    .getStringArray(R.array.welcome_route_step_descriptions);
-            int[] stepIds = {R.id.routeStepOne, R.id.routeStepTwo, R.id.routeStepThree};
-            int[] stepBgColors = {
-                    R.color.welcome_roadmap_step1_bg,
-                    R.color.welcome_roadmap_step2_bg,
-                    R.color.welcome_roadmap_step3_bg
-            };
-            int[] stepTextColors = {
-                    R.color.welcome_roadmap_step1_text,
-                    R.color.welcome_primary,
-                    R.color.auth_muted
-            };
-            for (int index = 0; index < stepIds.length; index++) {
-                View routeStep = roadmapPreview.findViewById(stepIds[index]);
-                TextView stepNumber = routeStep.findViewById(R.id.tvRouteStepNumber);
-                stepNumber.setText(String.valueOf(index + 1));
-                ViewCompat.setBackgroundTintList(stepNumber, ColorStateList.valueOf(
-                        ContextCompat.getColor(this, stepBgColors[index])));
-                stepNumber.setTextColor(ContextCompat.getColor(this, stepTextColors[index]));
-                ((TextView) routeStep.findViewById(R.id.tvRouteStepTitle))
-                        .setText(routeTitles[index]);
-                ((TextView) routeStep.findViewById(R.id.tvRouteStepDescription))
-                        .setText(routeDescriptions[index]);
-            }
-        }
     }
 
     private void renderFeatures() {
