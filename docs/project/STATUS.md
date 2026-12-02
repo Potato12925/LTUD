@@ -1,5 +1,14 @@
 # Project status
 
+## AI Tutor Chat & Micro-Session UI — 2 December 2026
+
+- Implemented both screens from Figma section `04. AI Tutor & Phiên học Vi mô` (`7:5`: `3:457` and `3:1339`) in `feature/tutor` using a data-driven structure ready for backend integration:
+  - **Models & Data boundary**: `feature/tutor/model/` (`TutorChatSession`, `TutorMessage`, `TutorCodeBlock`, `TutorMicroSessionLink`, `MicroSession`, `MicroSessionStep`, `MicroSessionPile`) and `feature/tutor/data/` (`TutorDataSource` + `LocalSampleTutorDataSource`). Replacing `LocalSampleTutorDataSource` with a remote repository requires no changes to the UI/adapter layer.
+  - **AI Tutor Chat (`AiTutorChatActivity`, `AiTutorChatAdapter`)**: `RecyclerView` + `ListAdapter`/`DiffUtil` rendering `DATE_DIVIDER`, `USER`, and `AI` items (`item_tutor_date_divider.xml`, `item_tutor_user_message.xml`, `item_tutor_ai_message.xml`), optional tip callouts, code blocks, action buttons, micro-session CTA link, dynamic quick-prompt chips (`item_tutor_quick_prompt.xml`), and 4-tab Material 3 `BottomNavigationView`.
+  - **Micro-Session (`MicroSessionActivity`)**: dynamically renders goal metadata, duration options (`item_micro_duration_option.xml`), segmented progress track, collapsible steps (`item_micro_step.xml`), visual pile cards (`item_micro_pile_card.xml`), and sticky bottom actions (`Hỏi AI` / `Tiếp tục bước ...`).
+  - Registered both Activities (`exported="false"`) in `AndroidManifest.xml` and linked `AiTutorChatActivity` ↔ `MicroSessionActivity` via `EXTRA_MICRO_SESSION_ID`.
+- Verified `.\gradlew.bat assembleDebug --offline` passed (`BUILD SUCCESSFUL`). `lintDebug`, unit/instrumented tests, and device/emulator visual inspection were not run; AI chat messaging and audio/search actions remain UI-only until backend APIs are connected.
+
 ## Welcome visual cleanup — 2 December 2026
 
 - Replaced the hand-built Socratic chat and roadmap preview layouts with the supplied static images `welcome_socratic_tutor.png` and `welcome_study_roadmap.png` in `activity_welcome.xml`; kept the first-step orb and shared welcome feature rows.
