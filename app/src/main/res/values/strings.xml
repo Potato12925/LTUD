@@ -187,6 +187,8 @@
 
     <string name="home_quick_scan_title">Quét Slide bài giảng</string>
     <string name="home_quick_scan_subtitle">Tự động tạo đồ thị tri thức &amp; tóm tắt</string>
+    <string name="home_quick_tutor_title">Hỏi AI Tutor Socratic</string>
+    <string name="home_quick_tutor_subtitle">Giải đáp 1-on-1 &amp; vá lỗ hổng theo ngữ cảnh</string>
 
     <string name="home_subjects_section_title">Môn Học Đang Theo Dõi</string>
     <string name="home_subjects_manage">Quản lý (%1$d)</string>
@@ -397,6 +399,7 @@
     <string name="review_due_badge_count">4</string>
     <string name="review_schedule_link">Lịch ôn tập</string>
     <string name="review_create_flashcard_cta">Tạo Flashcard</string>
+    <string name="review_ask_ai_tutor_cta">Hỏi AI Tutor</string>
 
     <string name="review_due1_code">CS202</string>
     <string name="review_due1_cycle">• Chu kỳ lần 3</string>

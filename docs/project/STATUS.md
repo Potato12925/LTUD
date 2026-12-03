@@ -1,5 +1,18 @@
 # Project status
 
+## AI Tutor Entry Points (Figma & Android UI) — 3 December 2026
+
+- Updated Figma (`LearnGraph-AI-App-UI-UX`, fileKey `npND9pJ69j6Gvo5QNbQS58`) and verified visually via `get_screenshot`:
+  - Added Quick Action Row `Hỏi AI Tutor Socratic` on Home (`3:601`).
+  - Fixed the horizontal overlap between `Hỏi AI Tutor` (`3:1952`) and `M3 - Học ngay →` (`2009:803`) on Knowledge Graph (`3:1805`).
+  - Added the 2-button quick action row (`Tạo Flashcard` / `Hỏi AI Tutor`) under `Hôm nay cần ôn` on Review & Analytics (`3:824`).
+- Updated Android UI and navigation to match Figma:
+  - Added `cardQuickTutor` (`Hỏi AI Tutor Socratic`) in `fragment_home.xml` / `HomeFragment.java` launching `AiTutorChatActivity`, and wired `btnStartPath` (`Bắt đầu học`) to `MicroSessionActivity`.
+  - Wired `btnAskAiTutor` (`Hỏi AI Tutor`) → `AiTutorChatActivity` and `btnStudyNow` (`Học ngay →`) → `MicroSessionActivity` in `KnowledgeGraphFragment.java`.
+  - Updated `fragment_review_analytics.xml` / `ReviewAnalyticsFragment.java` with the 2-button quick row (`btnQuickCreateFlashcard` + `btnQuickAiTutor`) and wired `btnQuickAiTutor` and the `Lỗ hổng` card's `Vá kiến thức` CTA to `AiTutorChatActivity`.
+  - Added `MainActivity.EXTRA_SELECTED_TAB` + `onNewIntent` / `openAiTutor()` / `openMicroSession()`, updated `AiTutorChatActivity` bottom nav to route back to `MainActivity` tabs, and added `MicroSessionActivity.EXTRA_FROM_TUTOR` so `Hỏi AI` opens `AiTutorChatActivity` when launched from Home or Knowledge Graph.
+- Verified `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug --offline` passed (`BUILD SUCCESSFUL`). Instrumented/device visual tests were not run.
+
 ## AI Tutor Chat & Micro-Session UI — 2 December 2026
 
 - Implemented both screens from Figma section `04. AI Tutor & Phiên học Vi mô` (`7:5`: `3:457` and `3:1339`) in `feature/tutor` using a data-driven structure ready for backend integration:

@@ -1,6 +1,7 @@
 package com.example.ltud.feature.tutor;
 
 import android.content.Context;
+import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
@@ -37,6 +38,7 @@ import java.util.List;
 public class MicroSessionActivity extends AppCompatActivity {
 
     public static final String EXTRA_MICRO_SESSION_ID = "extra_micro_session_id";
+    public static final String EXTRA_FROM_TUTOR = "extra_from_tutor";
     private static final String KEY_CURRENT_STEP = "current_step";
     private static final String KEY_SELECTED_DURATION_MINUTES = "selected_duration_minutes";
 
@@ -115,14 +117,25 @@ public class MicroSessionActivity extends AppCompatActivity {
 
     private void setupListeners() {
         findViewById(R.id.btnMicroBack).setOnClickListener(v -> finish());
-        findViewById(R.id.btnAskAi).setOnClickListener(v -> finish());
+        findViewById(R.id.btnAskAi).setOnClickListener(v -> navigateToAiTutor());
         findViewById(R.id.btnContinueStep).setOnClickListener(v -> handleContinueClick());
-        findViewById(R.id.btnCelebrationBackTutor).setOnClickListener(v -> finish());
+        findViewById(R.id.btnCelebrationBackTutor).setOnClickListener(v -> navigateToAiTutor());
         findViewById(R.id.btnCelebrationReview).setOnClickListener(v -> dismissCelebrationOverlay());
         layoutCelebrationOverlay.setOnClickListener(v -> dismissCelebrationOverlay());
         cardCelebration.setOnClickListener(v -> {
             // Consume clicks inside the celebration card so tapping it does not dismiss the overlay.
         });
+    }
+
+    private void navigateToAiTutor() {
+        if (getIntent().getBooleanExtra(EXTRA_FROM_TUTOR, false)) {
+            finish();
+            return;
+        }
+        Intent intent = new Intent(this, AiTutorChatActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
     }
 
     private void loadData() {

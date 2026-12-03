@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.ltud.R;
 import com.example.ltud.core.ui.SystemBarInsets;
+import com.example.ltud.feature.home.MainActivity;
 import com.example.ltud.feature.tutor.data.LocalSampleTutorDataSource;
 import com.example.ltud.feature.tutor.data.TutorDataSource;
 import com.example.ltud.feature.tutor.model.TutorChatSession;
@@ -97,11 +98,14 @@ public class AiTutorChatActivity extends AppCompatActivity implements AiTutorCha
             if (itemId == R.id.nav_review) {
                 return true;
             }
-            if (itemId == R.id.nav_home) {
+            if (itemId == R.id.nav_home || itemId == R.id.nav_subjects || itemId == R.id.nav_profile) {
+                Intent intent = new Intent(this, MainActivity.class);
+                intent.putExtra(MainActivity.EXTRA_SELECTED_TAB, itemId);
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                startActivity(intent);
                 finish();
                 return false;
             }
-            showServiceUnavailable();
             return false;
         });
     }
@@ -187,6 +191,7 @@ public class AiTutorChatActivity extends AppCompatActivity implements AiTutorCha
     public void onOpenMicroSessionClick(@NonNull TutorMicroSessionLink link) {
         Intent intent = new Intent(this, MicroSessionActivity.class);
         intent.putExtra(MicroSessionActivity.EXTRA_MICRO_SESSION_ID, link.getSessionId());
+        intent.putExtra(MicroSessionActivity.EXTRA_FROM_TUTOR, true);
         ActivityOptionsCompat options = ActivityOptionsCompat.makeCustomAnimation(
                 this, R.anim.slide_in_right, R.anim.slide_out_left);
         startActivity(intent, options.toBundle());
