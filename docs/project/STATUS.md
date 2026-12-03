@@ -1,5 +1,27 @@
 # Project status
 
+## AI Tutor Entry Points (Figma & Android UI) — 3 December 2026
+
+- Updated Figma (`LearnGraph-AI-App-UI-UX`, fileKey `npND9pJ69j6Gvo5QNbQS58`) and verified visually via `get_screenshot`:
+  - Added Quick Action Row `Hỏi AI Tutor Socratic` on Home (`3:601`).
+  - Fixed the horizontal overlap between `Hỏi AI Tutor` (`3:1952`) and `M3 - Học ngay →` (`2009:803`) on Knowledge Graph (`3:1805`).
+  - Added the 2-button quick action row (`Tạo Flashcard` / `Hỏi AI Tutor`) under `Hôm nay cần ôn` on Review & Analytics (`3:824`).
+- Updated Android UI and navigation to match Figma:
+  - Added `cardQuickTutor` (`Hỏi AI Tutor Socratic`) in `fragment_home.xml` / `HomeFragment.java` launching `AiTutorChatActivity`, and wired `btnStartPath` (`Bắt đầu học`) to `MicroSessionActivity`.
+  - Wired `btnAskAiTutor` (`Hỏi AI Tutor`) → `AiTutorChatActivity` and `btnStudyNow` (`Học ngay →`) → `MicroSessionActivity` in `KnowledgeGraphFragment.java`.
+  - Updated `fragment_review_analytics.xml` / `ReviewAnalyticsFragment.java` with the 2-button quick row (`btnQuickCreateFlashcard` + `btnQuickAiTutor`) and wired `btnQuickAiTutor` and the `Lỗ hổng` card's `Vá kiến thức` CTA to `AiTutorChatActivity`.
+  - Added `MainActivity.EXTRA_SELECTED_TAB` + `onNewIntent` / `openAiTutor()` / `openMicroSession()`, updated `AiTutorChatActivity` bottom nav to route back to `MainActivity` tabs, and added `MicroSessionActivity.EXTRA_FROM_TUTOR` so `Hỏi AI` opens `AiTutorChatActivity` when launched from Home or Knowledge Graph.
+- Verified `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug --offline` passed (`BUILD SUCCESSFUL`). Instrumented/device visual tests were not run.
+
+## AI Tutor Chat & Micro-Session UI — 2 December 2026
+
+- Implemented both screens from Figma section `04. AI Tutor & Phiên học Vi mô` (`7:5`: `3:457` and `3:1339`) in `feature/tutor` using a data-driven structure ready for backend integration:
+  - **Models & Data boundary**: `feature/tutor/model/` (`TutorChatSession`, `TutorMessage`, `TutorCodeBlock`, `TutorMicroSessionLink`, `MicroSession`, `MicroSessionStep`, `MicroSessionPile`) and `feature/tutor/data/` (`TutorDataSource` + `LocalSampleTutorDataSource`). Replacing `LocalSampleTutorDataSource` with a remote repository requires no changes to the UI/adapter layer.
+  - **AI Tutor Chat (`AiTutorChatActivity`, `AiTutorChatAdapter`)**: `RecyclerView` + `ListAdapter`/`DiffUtil` rendering `DATE_DIVIDER`, `USER`, and `AI` items (`item_tutor_date_divider.xml`, `item_tutor_user_message.xml`, `item_tutor_ai_message.xml`), optional tip callouts, code blocks, action buttons, micro-session CTA link, dynamic quick-prompt chips (`item_tutor_quick_prompt.xml`), and 4-tab Material 3 `BottomNavigationView`.
+  - **Micro-Session (`MicroSessionActivity`)**: dynamically renders goal metadata, duration options (`item_micro_duration_option.xml`), segmented progress track, collapsible steps (`item_micro_step.xml`), visual pile cards (`item_micro_pile_card.xml`), and sticky bottom actions (`Hỏi AI` / `Tiếp tục bước ...`).
+  - Registered both Activities (`exported="false"`) in `AndroidManifest.xml` and linked `AiTutorChatActivity` ↔ `MicroSessionActivity` via `EXTRA_MICRO_SESSION_ID`.
+- Verified `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug --offline` passed (`BUILD SUCCESSFUL`, 9 unit tests passed) after Clean Code refactoring, unit test additions, and rebase onto `master` on 3 December 2026. Instrumented/device visual tests were not run; AI chat messaging and audio/search actions remain UI-only until backend APIs are connected.
+
 ## Welcome visual cleanup — 2 December 2026
 
 - Replaced the hand-built Socratic chat and roadmap preview layouts with the supplied static images `welcome_socratic_tutor.png` and `welcome_study_roadmap.png` in `activity_welcome.xml`; kept the first-step orb and shared welcome feature rows.

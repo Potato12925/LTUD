@@ -39,6 +39,13 @@
             android:name=".feature.scanner.SlideScannerActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".feature.tutor.AiTutorChatActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".feature.tutor.MicroSessionActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

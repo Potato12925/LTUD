@@ -116,8 +116,16 @@ public final class KnowledgeGraphFragment extends Fragment {
         filterMastered.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraph3DView.STATUS_MASTERED));
 
         btnGraphSubjectPicker.setOnClickListener(v -> showPreviewNotice(v));
-        btnAskAiTutor.setOnClickListener(v -> showPreviewNotice(v));
-        btnStudyNow.setOnClickListener(v -> showPreviewNotice(v));
+        btnAskAiTutor.setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).openAiTutor();
+            }
+        });
+        btnStudyNow.setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).openMicroSession();
+            }
+        });
         btnGraphAvatar.setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
                 ((MainActivity) getActivity()).selectTab(R.id.nav_profile);

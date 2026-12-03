@@ -19,12 +19,15 @@ import com.example.ltud.feature.review.CreateFlashcardFragment;
 import com.example.ltud.feature.review.ReviewAnalyticsFragment;
 import com.example.ltud.feature.review.SpacedRepetitionFragment;
 import com.example.ltud.feature.subjects.SubjectsFragment;
+import com.example.ltud.feature.tutor.AiTutorChatActivity;
+import com.example.ltud.feature.tutor.MicroSessionActivity;
 import com.example.ltud.feature.welcome.WelcomeActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.snackbar.Snackbar;
 
 public class MainActivity extends AppCompatActivity {
 
+    public static final String EXTRA_SELECTED_TAB = "extra_selected_tab";
     private static final String STATE_SELECTED_TAB = "state_selected_tab";
 
     private BottomNavigationView bottomNavigation;
@@ -42,9 +45,21 @@ public class MainActivity extends AppCompatActivity {
         bottomNavigation = findViewById(R.id.bottomNavigation);
         if (savedInstanceState != null) {
             selectedTabId = savedInstanceState.getInt(STATE_SELECTED_TAB, R.id.nav_home);
+        } else if (getIntent() != null) {
+            selectedTabId = getIntent().getIntExtra(EXTRA_SELECTED_TAB, R.id.nav_home);
         }
 
         setupNavigation(savedInstanceState == null);
+    }
+
+    @Override
+    protected void onNewIntent(@NonNull Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        int requestedTab = intent.getIntExtra(EXTRA_SELECTED_TAB, 0);
+        if (requestedTab != 0 && bottomNavigation != null) {
+            selectTab(requestedTab);
+        }
     }
 
     private void setupNavigation(boolean isInitialCreate) {
@@ -127,6 +142,14 @@ public class MainActivity extends AppCompatActivity {
                 .replace(R.id.fragmentContainer, new SpacedRepetitionFragment())
                 .addToBackStack(null)
                 .commit();
+    }
+
+    public void openAiTutor() {
+        startActivity(new Intent(this, AiTutorChatActivity.class));
+    }
+
+    public void openMicroSession() {
+        startActivity(new Intent(this, MicroSessionActivity.class));
     }
 
     public void replayWelcome() {

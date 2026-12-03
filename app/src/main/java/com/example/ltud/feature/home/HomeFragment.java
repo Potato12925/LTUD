@@ -27,6 +27,7 @@ public final class HomeFragment extends Fragment {
     private View btnViewGraphDetails;
     private View btnStartPath;
     private View cardQuickScan;
+    private View cardQuickTutor;
     private TextView btnManageSubjects;
     private LinearLayout layoutSubjects;
     private KnowledgeGraph3DView miniGraphView;
@@ -55,6 +56,7 @@ public final class HomeFragment extends Fragment {
         btnViewGraphDetails = view.findViewById(R.id.btnViewGraphDetails);
         btnStartPath = view.findViewById(R.id.btnStartPath);
         cardQuickScan = view.findViewById(R.id.cardQuickScan);
+        cardQuickTutor = view.findViewById(R.id.cardQuickTutor);
         btnManageSubjects = view.findViewById(R.id.btnManageSubjects);
         layoutSubjects = view.findViewById(R.id.layoutSubjects);
         miniGraphView = view.findViewById(R.id.miniGraphView);
@@ -103,6 +105,11 @@ public final class HomeFragment extends Fragment {
         View.OnClickListener openScannerListener = v -> openSlideScanner();
         fabScanSlide.setOnClickListener(openScannerListener);
         cardQuickScan.setOnClickListener(openScannerListener);
+        cardQuickTutor.setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).openAiTutor();
+            }
+        });
 
         btnViewGraphDetails.setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
@@ -116,7 +123,7 @@ public final class HomeFragment extends Fragment {
         });
         btnStartPath.setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).openSpacedRepetition();
+                ((MainActivity) getActivity()).openMicroSession();
             }
         });
         btnSearch.setOnClickListener(v -> showInDevelopmentMessage());
@@ -199,6 +206,7 @@ public final class HomeFragment extends Fragment {
         btnViewGraphDetails = null;
         btnStartPath = null;
         cardQuickScan = null;
+        cardQuickTutor = null;
         btnManageSubjects = null;
         layoutSubjects = null;
         miniGraphView = null;

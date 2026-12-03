@@ -29,6 +29,7 @@ This catalog reflects the checked-out app. Read the source before reusing a comp
 - `feature/subjects/SubjectsFragment.java` owns the subject library UI, search/sort filtering, and quick detail tabs (`item_subject_card.xml`, `item_subject_slide.xml`).
 - `feature/graph/KnowledgeGraphFragment.java` owns the 2D knowledge graph screen and selected node context card.
 - `feature/review/ReviewAnalyticsFragment.java`, `CreateFlashcardFragment.java`, and `SpacedRepetitionFragment.java` own the review analytics, flashcard creation form, and SM-2 queue/reminder UI screens.
+- `feature/tutor/AiTutorChatActivity.java` and `MicroSessionActivity.java` own the Figma-derived AI Tutor Chat and 3-step Micro-Session UIs and their mutual navigation; AI responses and audio/search actions remain UI-only until backend APIs are connected.
 
 ## Before adding a component
 

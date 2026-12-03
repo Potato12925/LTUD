@@ -64,6 +64,7 @@ public final class ReviewAnalyticsFragment extends Fragment {
                 ((MainActivity) getActivity()).openCreateFlashcard();
             }
         });
+        view.findViewById(R.id.btnQuickAiTutor).setOnClickListener(v -> openAiTutor());
         view.findViewById(R.id.btnExportPdf).setOnClickListener(v -> showPreviewNotice(v));
         view.findViewById(R.id.btnExportOptions).setOnClickListener(v -> showPreviewNotice(v));
     }
@@ -176,7 +177,7 @@ public final class ReviewAnalyticsFragment extends Fragment {
             tvStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_gap_text));
             ((TextView) card.findViewById(R.id.tvDueCtaText)).setText(ctaRes);
             ((ImageView) card.findViewById(R.id.ivDueCtaIcon)).setImageResource(ctaIconRes);
-            primaryCta.setOnClickListener(v -> showPreviewNotice(v));
+            primaryCta.setOnClickListener(v -> openAiTutor());
         } else {
             card.setAlpha(0.92f);
             badge.setBackgroundResource(R.drawable.bg_lg_pill_mastered);
@@ -216,6 +217,12 @@ public final class ReviewAnalyticsFragment extends Fragment {
     private void openSpacedRepetition() {
         if (getActivity() instanceof MainActivity) {
             ((MainActivity) getActivity()).openSpacedRepetition();
+        }
+    }
+
+    private void openAiTutor() {
+        if (getActivity() instanceof MainActivity) {
+            ((MainActivity) getActivity()).openAiTutor();
         }
     }
 
