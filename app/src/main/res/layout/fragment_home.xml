@@ -221,7 +221,7 @@
                         android:background="@drawable/bg_graph_canvas"
                         android:padding="1dp">
 
-                        <com.example.ltud.feature.home.HomeMiniGraphView
+                        <com.example.ltud.core.components.KnowledgeGraph3DView
                             android:id="@+id/miniGraphView"
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"

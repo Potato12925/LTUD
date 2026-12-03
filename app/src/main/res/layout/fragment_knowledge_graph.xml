@@ -320,10 +320,11 @@
                 android:background="@drawable/bg_lg_graph_canvas"
                 android:clipToOutline="true">
 
-                <com.example.ltud.feature.graph.KnowledgeGraphCanvasView
+                <com.example.ltud.core.components.KnowledgeGraph3DView
                     android:id="@+id/knowledgeGraphCanvas"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent" />
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/home_graph_cd" />
 
                 <!-- Top Left Badge -->
                 <LinearLayout
@@ -424,6 +425,19 @@
                     android:text="@string/graph_canvas_hint"
                     android:textColor="@color/lg_graph_text_dim"
                     android:textSize="10sp" />
+
+                <ImageButton
+                    android:id="@+id/btnExpandKnowledgeGraph"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="12dp"
+                    android:background="@drawable/bg_scanner_status_pill"
+                    android:contentDescription="@string/home_graph_fullscreen_cd"
+                    android:padding="7dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_fullscreen"
+                    app:tint="@color/scanner_pill_text" />
             </FrameLayout>
 
             <!-- Selected Node Context Card -->

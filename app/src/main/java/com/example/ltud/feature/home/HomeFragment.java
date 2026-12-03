@@ -5,19 +5,16 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
-import android.view.Window;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
+import com.example.ltud.core.components.KnowledgeGraph3DView;
+import com.example.ltud.core.components.KnowledgeGraphFullscreenDialog;
 import com.example.ltud.feature.scanner.SlideScannerActivity;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
@@ -32,11 +29,11 @@ public final class HomeFragment extends Fragment {
     private View cardQuickScan;
     private TextView btnManageSubjects;
     private LinearLayout layoutSubjects;
-    private HomeMiniGraphView miniGraphView;
+    private KnowledgeGraph3DView miniGraphView;
     private TextView tvHomeGraphStatus;
     private View btnExpandHomeGraph;
     private View fabScanSlide;
-    private HomeMiniGraphView.MiniGraphData currentGraphData;
+    private KnowledgeGraph3DView.GraphData currentGraphData;
     private Dialog fullscreenGraphDialog;
 
     public HomeFragment() {
@@ -141,67 +138,23 @@ public final class HomeFragment extends Fragment {
         if (fullscreenGraphDialog != null && fullscreenGraphDialog.isShowing()) {
             fullscreenGraphDialog.dismiss();
         }
-
-        Dialog dialog = new Dialog(requireContext(), android.R.style.Theme_Black_NoTitleBar_Fullscreen);
-        dialog.setContentView(R.layout.dialog_home_graph_fullscreen);
-        Window window = dialog.getWindow();
-        if (window != null) {
-            window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        }
-
-        HomeMiniGraphView fullscreenGraph = dialog.findViewById(R.id.fullscreenMiniGraphView);
-        View topBar = dialog.findViewById(R.id.fullscreenGraphTopBar);
-        View controls = dialog.findViewById(R.id.fullscreenGraphControls);
-        TextView tvSelected = dialog.findViewById(R.id.tvFullscreenGraphSelected);
-        View btnClose = dialog.findViewById(R.id.btnCloseFullscreenGraph);
-        View btnZoomIn = dialog.findViewById(R.id.btnFullscreenZoomIn);
-        View btnZoomOut = dialog.findViewById(R.id.btnFullscreenZoomOut);
-        View btnRecenter = dialog.findViewById(R.id.btnFullscreenRecenter);
-
-        int topLeft = topBar.getPaddingLeft();
-        int topTop = topBar.getPaddingTop();
-        int topRight = topBar.getPaddingRight();
-        int topBottom = topBar.getPaddingBottom();
-        ViewCompat.setOnApplyWindowInsetsListener(topBar, (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(topLeft + bars.left, topTop + bars.top, topRight + bars.right, topBottom);
-            return insets;
-        });
-
-        ViewGroup.MarginLayoutParams controlParams = (ViewGroup.MarginLayoutParams) controls.getLayoutParams();
-        int baseRightMargin = controlParams.rightMargin;
-        int baseBottomMargin = controlParams.bottomMargin;
-        ViewCompat.setOnApplyWindowInsetsListener(controls, (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-            lp.rightMargin = baseRightMargin + bars.right;
-            lp.bottomMargin = baseBottomMargin + bars.bottom;
-            v.setLayoutParams(lp);
-            return insets;
-        });
-
-        fullscreenGraph.setGraphData(currentGraphData);
-        if (miniGraphView != null) {
-            fullscreenGraph.setFocusedNodeId(miniGraphView.getFocusedNodeId());
-        }
-        fullscreenGraph.setOnNodeSelectedListener(node -> {
-            String selectedText = getString(R.string.home_graph_selected_node_format, node.label);
-            tvSelected.setText(selectedText);
-            if (tvHomeGraphStatus != null) {
-                tvHomeGraphStatus.setText(selectedText);
-            }
-            if (miniGraphView != null) {
-                miniGraphView.setFocusedNodeId(node.id);
-            }
-        });
-
-        btnClose.setOnClickListener(v -> dialog.dismiss());
-        btnZoomIn.setOnClickListener(v -> fullscreenGraph.zoomIn());
-        btnZoomOut.setOnClickListener(v -> fullscreenGraph.zoomOut());
-        btnRecenter.setOnClickListener(v -> fullscreenGraph.recenter());
-
-        fullscreenGraphDialog = dialog;
-        dialog.show();
+        String focusedId = miniGraphView != null ? miniGraphView.getFocusedNodeId() : null;
+        int statusFilter = miniGraphView != null ? miniGraphView.getStatusFilter() : KnowledgeGraph3DView.STATUS_ALL;
+        fullscreenGraphDialog = KnowledgeGraphFullscreenDialog.show(
+                requireContext(),
+                null,
+                currentGraphData,
+                focusedId,
+                statusFilter,
+                node -> {
+                    if (tvHomeGraphStatus != null) {
+                        tvHomeGraphStatus.setText(getString(R.string.home_graph_selected_node_format, node.label));
+                    }
+                    if (miniGraphView != null) {
+                        miniGraphView.setFocusedNodeId(node.id);
+                    }
+                }
+        );
     }
 
     private void openSlideScanner() {
@@ -237,6 +190,9 @@ public final class HomeFragment extends Fragment {
             fullscreenGraphDialog.dismiss();
         }
         fullscreenGraphDialog = null;
+        if (miniGraphView != null) {
+            miniGraphView.setOnNodeSelectedListener(null);
+        }
         homeRoot = null;
         btnSearch = null;
         ivAvatar = null;

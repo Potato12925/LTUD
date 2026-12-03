@@ -1,5 +1,6 @@
 package com.example.ltud.feature.graph;
 
+import android.app.Dialog;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -16,6 +17,8 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
+import com.example.ltud.core.components.KnowledgeGraph3DView;
+import com.example.ltud.core.components.KnowledgeGraphFullscreenDialog;
 import com.example.ltud.feature.home.MainActivity;
 
 public final class KnowledgeGraphFragment extends Fragment {
@@ -23,7 +26,9 @@ public final class KnowledgeGraphFragment extends Fragment {
     private static final String ARG_SUBJECT_NAME = "arg_subject_name";
 
     private View root;
-    private KnowledgeGraphCanvasView canvasView;
+    private KnowledgeGraph3DView canvasView;
+    private KnowledgeGraph3DView.GraphData currentGraphData;
+    private Dialog fullscreenGraphDialog;
     private TextView tvSelectedNodeTitle;
     private TextView tvSelectedNodeMeta;
     private TextView tvNodeSeverity;
@@ -33,6 +38,7 @@ public final class KnowledgeGraphFragment extends Fragment {
     private View btnGraphZoomIn;
     private View btnGraphZoomOut;
     private View btnGraphRecenter;
+    private View btnExpandKnowledgeGraph;
     private View filterAll;
     private View filterGap;
     private View filterFragile;
@@ -67,7 +73,8 @@ public final class KnowledgeGraphFragment extends Fragment {
         }
 
         // Temporary mock payload; replace with mapped backend GraphData response when API is wired.
-        canvasView.setGraphData(MockKnowledgeGraphData.getDefaultGraph());
+        currentGraphData = MockKnowledgeGraphData.getDefaultGraph();
+        canvasView.setGraphData(currentGraphData);
         renderDefaultDiagnosticText();
         setupListeners();
     }
@@ -84,6 +91,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         btnGraphZoomIn = view.findViewById(R.id.btnGraphZoomIn);
         btnGraphZoomOut = view.findViewById(R.id.btnGraphZoomOut);
         btnGraphRecenter = view.findViewById(R.id.btnGraphRecenter);
+        btnExpandKnowledgeGraph = view.findViewById(R.id.btnExpandKnowledgeGraph);
 
         filterAll = view.findViewById(R.id.filterAll);
         filterGap = view.findViewById(R.id.filterGap);
@@ -100,11 +108,12 @@ public final class KnowledgeGraphFragment extends Fragment {
         btnGraphZoomIn.setOnClickListener(v -> canvasView.zoomIn());
         btnGraphZoomOut.setOnClickListener(v -> canvasView.zoomOut());
         btnGraphRecenter.setOnClickListener(v -> canvasView.recenter());
+        btnExpandKnowledgeGraph.setOnClickListener(v -> showFullscreenGraphDialog());
 
-        filterAll.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphCanvasView.STATUS_ALL));
-        filterGap.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphCanvasView.STATUS_GAP));
-        filterFragile.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphCanvasView.STATUS_FRAGILE));
-        filterMastered.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphCanvasView.STATUS_MASTERED));
+        filterAll.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraph3DView.STATUS_ALL));
+        filterGap.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraph3DView.STATUS_GAP));
+        filterFragile.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraph3DView.STATUS_FRAGILE));
+        filterMastered.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraph3DView.STATUS_MASTERED));
 
         btnGraphSubjectPicker.setOnClickListener(v -> showPreviewNotice(v));
         btnAskAiTutor.setOnClickListener(v -> showPreviewNotice(v));
@@ -118,7 +127,32 @@ public final class KnowledgeGraphFragment extends Fragment {
         canvasView.setOnNodeSelectedListener(this::bindSelectedNode);
     }
 
-    private void bindSelectedNode(@NonNull KnowledgeGraphCanvasView.GraphNode node) {
+    private void showFullscreenGraphDialog() {
+        if (currentGraphData == null || !isAdded()) {
+            return;
+        }
+        if (fullscreenGraphDialog != null && fullscreenGraphDialog.isShowing()) {
+            fullscreenGraphDialog.dismiss();
+        }
+        String title = tvSubjectPill != null ? tvSubjectPill.getText().toString() : null;
+        String focusedId = canvasView != null ? canvasView.getFocusedNodeId() : null;
+        int statusFilter = canvasView != null ? canvasView.getStatusFilter() : KnowledgeGraph3DView.STATUS_ALL;
+        fullscreenGraphDialog = KnowledgeGraphFullscreenDialog.show(
+                requireContext(),
+                title,
+                currentGraphData,
+                focusedId,
+                statusFilter,
+                node -> {
+                    if (canvasView != null) {
+                        canvasView.setFocusedNodeId(node.id);
+                    }
+                    bindSelectedNode(node);
+                }
+        );
+    }
+
+    private void bindSelectedNode(@NonNull KnowledgeGraph3DView.GraphNode node) {
         if ("n-dp".equals(node.id)) {
             tvSelectedNodeTitle.setText(R.string.graph_node_default_title);
             tvSelectedNodeMeta.setText(R.string.graph_node_default_meta);
@@ -129,15 +163,15 @@ public final class KnowledgeGraphFragment extends Fragment {
             tvDiagnosticSummary.setText(getString(R.string.graph_diag_node_format, node.label));
         }
 
-        if (node.status == KnowledgeGraphCanvasView.STATUS_GAP) {
+        if (node.status == KnowledgeGraph3DView.STATUS_GAP) {
             badgeNodeSeverity.setBackgroundResource(R.drawable.bg_lg_pill_gap);
             tvNodeSeverity.setText(R.string.graph_severity_priority_gap);
             tvNodeSeverity.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_gap_text));
-        } else if (node.status == KnowledgeGraphCanvasView.STATUS_FRAGILE) {
+        } else if (node.status == KnowledgeGraph3DView.STATUS_FRAGILE) {
             badgeNodeSeverity.setBackgroundResource(R.drawable.bg_lg_pill_fragile);
             tvNodeSeverity.setText(R.string.graph_severity_fragile);
             tvNodeSeverity.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_fragile_text));
-        } else if (node.status == KnowledgeGraphCanvasView.STATUS_MASTERED) {
+        } else if (node.status == KnowledgeGraph3DView.STATUS_MASTERED) {
             badgeNodeSeverity.setBackgroundResource(R.drawable.bg_lg_pill_mastered);
             tvNodeSeverity.setText(R.string.graph_severity_mastered);
             tvNodeSeverity.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_mastered_text));
@@ -177,6 +211,10 @@ public final class KnowledgeGraphFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
+        if (fullscreenGraphDialog != null && fullscreenGraphDialog.isShowing()) {
+            fullscreenGraphDialog.dismiss();
+        }
+        fullscreenGraphDialog = null;
         if (canvasView != null) {
             canvasView.setOnNodeSelectedListener(null);
         }
@@ -191,6 +229,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         btnGraphZoomIn = null;
         btnGraphZoomOut = null;
         btnGraphRecenter = null;
+        btnExpandKnowledgeGraph = null;
         filterAll = null;
         filterGap = null;
         filterFragile = null;

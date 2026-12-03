@@ -1,4 +1,4 @@
-package com.example.ltud.feature.home;
+package com.example.ltud.core.components;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
@@ -24,72 +24,91 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Draws an interactive 3D Obsidian-style knowledge graph preview for the Home dashboard.
+ * Shared interactive 3D Obsidian-style knowledge graph view supporting orbit rotation,
+ * pinch/button zoom, status filtering, and node tap selection.
  */
-public class HomeMiniGraphView extends View {
+public class KnowledgeGraph3DView extends View {
+
+    public static final int STATUS_ALL = -1;
+    public static final int STATUS_MASTERED = 0;
+    public static final int STATUS_FRAGILE = 1;
+    public static final int STATUS_GAP = 2;
+    public static final int STATUS_UNEXPLORED = 3;
 
     public static final int TIER_PRIMARY = 0;
     public static final int TIER_SECONDARY = 1;
     public static final int TIER_MUTED = 2;
 
-    public static final int COLOR_EMERALD = 0;
-    public static final int COLOR_AMBER = 1;
-    public static final int COLOR_ROSE = 2;
-    public static final int COLOR_MUTED = 3;
-
     private static final float MIN_SCALE = 0.7f;
     private static final float MAX_SCALE = 3.0f;
-    private static final float DESIGN_WIDTH_DP = 316f;
-    private static final float DESIGN_HEIGHT_DP = 175f;
     private static final float DEFAULT_ROTATION_X = -0.18f;
     private static final float DEFAULT_ROTATION_Y = 0.24f;
     private static final float MAX_ROTATION_X = 1.15f;
     private static final long ORBIT_DURATION_MS = 45000L;
 
-    public static final class MiniGraphNode {
+    public static final class GraphNode {
         public final String id;
         public final String label;
+        @NonNull
+        public final String meta;
         public final float normX;
         public final float normY;
         public final float normZ;
         public final float radiusDp;
-        public final int colorStatus;
+        public final int status;
         public final int tier;
         public final boolean focused;
 
-        public MiniGraphNode(
+        public GraphNode(
                 @NonNull String id,
                 @NonNull String label,
+                @NonNull String meta,
                 float normX,
                 float normY,
+                float normZ,
                 float radiusDp,
-                int colorStatus,
+                int status,
                 int tier,
                 boolean focused
         ) {
-            this(id, label, normX, normY, defaultZFor(id, tier), radiusDp, colorStatus, tier, focused);
+            this.id = id;
+            this.label = label;
+            this.meta = meta;
+            this.normX = normX;
+            this.normY = normY;
+            this.normZ = normZ;
+            this.radiusDp = radiusDp;
+            this.status = status;
+            this.tier = tier;
+            this.focused = focused;
         }
 
-        public MiniGraphNode(
+        public GraphNode(
+                @NonNull String id,
+                @NonNull String label,
+                @NonNull String meta,
+                float normX,
+                float normY,
+                float radiusDp,
+                int status,
+                int tier,
+                boolean focused
+        ) {
+            this(id, label, meta, normX, normY, defaultZFor(id, tier), radiusDp, status, tier, focused);
+        }
+
+        public GraphNode(
                 @NonNull String id,
                 @NonNull String label,
                 float normX,
                 float normY,
                 float normZ,
                 float radiusDp,
-                int colorStatus,
+                int status,
                 int tier,
                 boolean focused
         ) {
-            this.id = id;
-            this.label = label;
-            this.normX = normX;
-            this.normY = normY;
-            this.normZ = normZ;
-            this.radiusDp = radiusDp;
-            this.colorStatus = colorStatus;
-            this.tier = tier;
-            this.focused = focused;
+            this(id, label, "", normX, normY, normZ, radiusDp, status, tier, focused);
         }
 
         private static float defaultZFor(@NonNull String id, int tier) {
@@ -103,31 +122,31 @@ public class HomeMiniGraphView extends View {
         }
     }
 
-    public static final class MiniGraphEdge {
+    public static final class GraphEdge {
         public final String sourceId;
         public final String targetId;
 
-        public MiniGraphEdge(@NonNull String sourceId, @NonNull String targetId) {
+        public GraphEdge(@NonNull String sourceId, @NonNull String targetId) {
             this.sourceId = sourceId;
             this.targetId = targetId;
         }
     }
 
-    public static final class MiniGraphData {
-        public final List<MiniGraphNode> nodes;
-        public final List<MiniGraphEdge> edges;
+    public static final class GraphData {
+        public final List<GraphNode> nodes;
+        public final List<GraphEdge> edges;
 
-        public MiniGraphData(@NonNull List<MiniGraphNode> nodes, @NonNull List<MiniGraphEdge> edges) {
+        public GraphData(@NonNull List<GraphNode> nodes, @NonNull List<GraphEdge> edges) {
             this.nodes = nodes;
             this.edges = edges;
         }
     }
 
     public interface OnNodeSelectedListener {
-        void onNodeSelected(@NonNull MiniGraphNode node);
+        void onNodeSelected(@NonNull GraphNode node);
     }
 
-    private final List<MiniGraphNode> nodes = new ArrayList<>();
+    private final List<GraphNode> nodes = new ArrayList<>();
     private final List<int[]> edges = new ArrayList<>();
 
     private final Paint edgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -161,6 +180,7 @@ public class HomeMiniGraphView extends View {
     private boolean isDragging;
     @Nullable
     private String focusedNodeId;
+    private int statusFilter = STATUS_ALL;
 
     private int[] paletteColors;
     private int labelPrimaryColor;
@@ -169,17 +189,17 @@ public class HomeMiniGraphView extends View {
     private float density;
     private float scaledDensity;
 
-    public HomeMiniGraphView(Context context) {
+    public KnowledgeGraph3DView(Context context) {
         super(context);
         init(context);
     }
 
-    public HomeMiniGraphView(Context context, @Nullable AttributeSet attrs) {
+    public KnowledgeGraph3DView(Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         init(context);
     }
 
-    public HomeMiniGraphView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
+    public KnowledgeGraph3DView(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         init(context);
     }
@@ -261,17 +281,17 @@ public class HomeMiniGraphView extends View {
         super.onDetachedFromWindow();
     }
 
-    public void setGraphData(@NonNull MiniGraphData data) {
+    public void setGraphData(@NonNull GraphData data) {
         setGraphData(data.nodes, data.edges);
     }
 
-    public void setGraphData(@NonNull List<MiniGraphNode> nodeList, @Nullable List<MiniGraphEdge> edgeList) {
+    public void setGraphData(@NonNull List<GraphNode> nodeList, @Nullable List<GraphEdge> edgeList) {
         nodes.clear();
         edges.clear();
         focusedNodeId = null;
 
         Map<String, Integer> idToIndex = new HashMap<>();
-        for (MiniGraphNode node : nodeList) {
+        for (GraphNode node : nodeList) {
             if (node == null) {
                 continue;
             }
@@ -289,7 +309,7 @@ public class HomeMiniGraphView extends View {
         }
 
         if (edgeList != null) {
-            for (MiniGraphEdge edge : edgeList) {
+            for (GraphEdge edge : edgeList) {
                 if (edge == null || edge.sourceId == null || edge.targetId == null) {
                     continue;
                 }
@@ -312,6 +332,15 @@ public class HomeMiniGraphView extends View {
         rotationX = DEFAULT_ROTATION_X;
         rotationY = DEFAULT_ROTATION_Y;
         invalidate();
+    }
+
+    public void setStatusFilter(int status) {
+        this.statusFilter = status;
+        invalidate();
+    }
+
+    public int getStatusFilter() {
+        return statusFilter;
     }
 
     public void setOnNodeSelectedListener(@Nullable OnNodeSelectedListener listener) {
@@ -366,47 +395,59 @@ public class HomeMiniGraphView extends View {
             }
             int from = edge[0];
             int to = edge[1];
-            MiniGraphNode a = nodes.get(from);
-            MiniGraphNode b = nodes.get(to);
+            GraphNode a = nodes.get(from);
+            GraphNode b = nodes.get(to);
             boolean isFocusEdge = isFocusedNode(a) || isFocusedNode(b);
+            boolean isFilteredOut = statusFilter != STATUS_ALL
+                    && (!matchesFilter(a) || !matchesFilter(b));
 
             float avgZ = (projZ[from] + projZ[to]) * 0.5f;
             float depthFactor = clamp01((avgZ + maxHalfDepth) / (2f * maxHalfDepth));
-            Paint p = isFocusEdge ? edgeHighlightPaint : edgePaint;
-            int minAlpha = isFocusEdge ? 110 : 40;
-            int maxAlpha = isFocusEdge ? 235 : 135;
-            p.setAlpha(Math.round(minAlpha + depthFactor * (maxAlpha - minAlpha)));
-            p.setStrokeWidth((isFocusEdge ? 1.35f : 1.0f) * density * (0.75f + 0.4f * depthFactor));
+            Paint p = isFocusEdge && !isFilteredOut ? edgeHighlightPaint : edgePaint;
+            if (isFilteredOut) {
+                p.setAlpha(18);
+                p.setStrokeWidth(1.0f * density * (0.75f + 0.4f * depthFactor));
+            } else {
+                int minAlpha = isFocusEdge ? 110 : 40;
+                int maxAlpha = isFocusEdge ? 235 : 135;
+                p.setAlpha(Math.round(minAlpha + depthFactor * (maxAlpha - minAlpha)));
+                p.setStrokeWidth((isFocusEdge ? 1.35f : 1.0f) * density * (0.75f + 0.4f * depthFactor));
+            }
 
             canvas.drawLine(projX[from], projY[from], projX[to], projY[to], p);
         }
 
         for (int orderIdx = 0; orderIdx < drawOrder.length; orderIdx++) {
             int i = drawOrder[orderIdx];
-            MiniGraphNode node = nodes.get(i);
+            GraphNode node = nodes.get(i);
             float cx = projX[i];
             float cy = projY[i];
             float pScale = projScale[i];
             float radius = node.radiusDp * density * pScale * scale;
             boolean focused = isFocusedNode(node);
+            boolean matches = matchesFilter(node) || focused;
 
             float depthFactor = clamp01((projZ[i] + maxHalfDepth) / (2f * maxHalfDepth));
-            int alpha = focused ? 255 : Math.round(125 + depthFactor * 130);
+            int alpha = matches
+                    ? (focused ? 255 : Math.round(125 + depthFactor * 130))
+                    : 35;
 
-            int colorIndex = (node.colorStatus >= 0 && node.colorStatus < paletteColors.length)
-                    ? node.colorStatus
-                    : COLOR_MUTED;
+            int colorIndex = (node.status >= 0 && node.status < paletteColors.length)
+                    ? node.status
+                    : STATUS_UNEXPLORED;
             int baseColor = paletteColors[colorIndex];
 
             haloPaint.setColor(baseColor);
-            haloPaint.setAlpha(focused ? 65 : Math.round(20 + depthFactor * 35));
+            haloPaint.setAlpha(matches
+                    ? (focused ? 65 : Math.round(20 + depthFactor * 35))
+                    : 10);
             canvas.drawCircle(cx, cy, radius * 1.65f, haloPaint);
 
             nodePaint.setColor(baseColor);
             nodePaint.setAlpha(alpha);
             canvas.drawCircle(cx, cy, radius, nodePaint);
 
-            specularPaint.setAlpha(Math.round(55 + depthFactor * 75));
+            specularPaint.setAlpha(matches ? Math.round(55 + depthFactor * 75) : 15);
             canvas.drawCircle(cx - radius * 0.28f, cy - radius * 0.28f, radius * 0.32f, specularPaint);
 
             if (focused) {
@@ -416,7 +457,9 @@ public class HomeMiniGraphView extends View {
 
             if (node.label != null && !node.label.isEmpty()) {
                 float textScale = Math.max(0.75f, Math.min(1.25f, pScale));
-                int labelAlpha = focused ? 255 : Math.round(115 + depthFactor * 140);
+                int labelAlpha = matches
+                        ? (focused ? 255 : Math.round(115 + depthFactor * 140))
+                        : 35;
                 if (node.tier == TIER_PRIMARY || focused) {
                     labelPaint.setColor(labelPrimaryColor);
                     labelPaint.setTextSize(9.5f * scaledDensity * textScale);
@@ -437,6 +480,10 @@ public class HomeMiniGraphView extends View {
         }
     }
 
+    private boolean matchesFilter(@NonNull GraphNode node) {
+        return statusFilter == STATUS_ALL || node.status == statusFilter;
+    }
+
     private void projectNodes(float w, float h) {
         computeGraphBounds(w, h, graphBounds);
         float graphW = graphBounds[2];
@@ -454,7 +501,7 @@ public class HomeMiniGraphView extends View {
 
         int count = nodes.size();
         for (int i = 0; i < count; i++) {
-            MiniGraphNode node = nodes.get(i);
+            GraphNode node = nodes.get(i);
             float lx = (node.normX - 0.5f) * graphW;
             float ly = (node.normY - 0.5f) * graphH;
             float lz = (node.normZ - 0.5f) * graphD;
@@ -490,7 +537,7 @@ public class HomeMiniGraphView extends View {
         }
     }
 
-    private boolean isFocusedNode(@NonNull MiniGraphNode node) {
+    private boolean isFocusedNode(@NonNull GraphNode node) {
         if (focusedNodeId != null) {
             return focusedNodeId.equals(node.id);
         }
@@ -561,7 +608,7 @@ public class HomeMiniGraphView extends View {
         projectNodes(w, h);
 
         float hitRadius = 26f * density;
-        MiniGraphNode bestNode = null;
+        GraphNode bestNode = null;
         float bestZ = -Float.MAX_VALUE;
         float bestDist = Float.MAX_VALUE;
 
@@ -587,11 +634,8 @@ public class HomeMiniGraphView extends View {
     }
 
     private void computeGraphBounds(float w, float h, @NonNull float[] outBounds) {
-        float maxW = DESIGN_WIDTH_DP * density;
-        float maxH = DESIGN_HEIGHT_DP * density;
-        float fitScale = Math.min(1f, Math.min(w / maxW, h / maxH));
-        float graphW = maxW * fitScale;
-        float graphH = maxH * fitScale;
+        float graphW = Math.max(1f, w - 48f * density);
+        float graphH = Math.max(1f, h - 44f * density);
         outBounds[0] = (w - graphW) * 0.5f;
         outBounds[1] = (h - graphH) * 0.5f;
         outBounds[2] = graphW;
