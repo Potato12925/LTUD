@@ -189,4 +189,31 @@
     <color name="tutor_nav_inactive">#94A3B8</color>
     <color name="micro_bulb_tint">#FBBF24</color>
     <color name="tutor_celebration_scrim">#A6050914</color>
+
+    <!-- Profile & Edit Profile -->
+    <color name="profile_background">#0F172A</color>
+    <color name="profile_header_bg">#F21E293B</color>
+    <color name="profile_header_divider">#2E3A59</color>
+    <color name="profile_card_border">#2E3A59</color>
+    <color name="profile_stats_bg">#162032</color>
+    <color name="profile_stats_border">#2E3A59</color>
+    <color name="profile_text_primary">#F8FAFC</color>
+    <color name="profile_text_subtitle">#CBD5E1</color>
+    <color name="profile_text_muted">#CBD5E1</color>
+    <color name="profile_section_label">#94A3B8</color>
+    <color name="profile_accent">#C3C0FF</color>
+    <color name="profile_pill_bg">#2D4362</color>
+    <color name="profile_edit_pill_bg">#213145</color>
+    <color name="profile_switch_track_off">#334155</color>
+    <color name="profile_switch_thumb">#F8FAFC</color>
+    <color name="profile_chevron">#64748B</color>
+    <color name="profile_danger">#FDA4AF</color>
+    <color name="profile_danger_chevron">#99FDA4AF</color>
+    <color name="profile_edit_header_bg">#F21E293B</color>
+    <color name="profile_edit_title">#F8FAFC</color>
+    <color name="profile_edit_muted">#94A3B8</color>
+    <color name="profile_edit_input_bg">#162032</color>
+    <color name="profile_edit_input_border">#334155</color>
+    <color name="profile_verified_text">#6EE7B7</color>
+    <color name="profile_camera_ring">#1E293B</color>
 </resources>

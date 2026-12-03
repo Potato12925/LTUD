@@ -7,7 +7,7 @@ import com.example.ltud.R;
 
 import java.util.regex.Pattern;
 
-final class AuthFormValidator {
+public final class AuthFormValidator {
     private static final Pattern EMAIL_PATTERN = Pattern.compile(
             "[a-zA-Z0-9+._%\\-]{1,256}@[a-zA-Z0-9][a-zA-Z0-9\\-]{0,64}"
                     + "(\\.[a-zA-Z0-9][a-zA-Z0-9\\-]{0,25})+");
@@ -17,7 +17,7 @@ final class AuthFormValidator {
 
     @Nullable
     @StringRes
-    static Integer validateEmail(@Nullable String email) {
+    public static Integer validateEmail(@Nullable String email) {
         if (isBlank(email)) {
             return R.string.auth_error_email_required;
         }

@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -15,6 +16,8 @@ import androidx.fragment.app.Fragment;
 import com.example.ltud.R;
 import com.example.ltud.core.components.KnowledgeGraph3DView;
 import com.example.ltud.core.components.KnowledgeGraphFullscreenDialog;
+import com.example.ltud.core.preferences.AppPreferences;
+import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import com.example.ltud.feature.scanner.SlideScannerActivity;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.snackbar.Snackbar;
@@ -23,7 +26,7 @@ public final class HomeFragment extends Fragment {
 
     private View homeRoot;
     private View btnSearch;
-    private View ivAvatar;
+    private ImageView ivAvatar;
     private View btnViewGraphDetails;
     private View btnStartPath;
     private View cardQuickScan;
@@ -47,6 +50,18 @@ public final class HomeFragment extends Fragment {
         initViews(view);
         setupData();
         setupListeners();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (ivAvatar != null && getContext() != null) {
+            ProfileAvatarStorage.bindAvatarAsync(
+                    ivAvatar,
+                    new AppPreferences(getContext()).getProfileAvatarPath(),
+                    R.drawable.img_avatar_student
+            );
+        }
     }
 
     private void initViews(@NonNull View view) {
@@ -135,7 +150,11 @@ public final class HomeFragment extends Fragment {
         });
         btnExpandHomeGraph.setOnClickListener(v -> showFullscreenGraphDialog());
 
-        ivAvatar.setOnClickListener(v -> showReplayWelcomePrompt());
+        ivAvatar.setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).openProfileSettings();
+            }
+        });
     }
 
     private void showFullscreenGraphDialog() {
@@ -174,20 +193,6 @@ public final class HomeFragment extends Fragment {
         }
         Snackbar.make(homeRoot, R.string.home_feature_in_development, Snackbar.LENGTH_SHORT)
                 .setAnchorView(fabScanSlide)
-                .show();
-    }
-
-    private void showReplayWelcomePrompt() {
-        if (homeRoot == null) {
-            return;
-        }
-        Snackbar.make(homeRoot, R.string.home_profile_replay_prompt, Snackbar.LENGTH_LONG)
-                .setAnchorView(fabScanSlide)
-                .setAction(R.string.home_replay_welcome, v -> {
-                    if (getActivity() instanceof MainActivity) {
-                        ((MainActivity) getActivity()).replayWelcome();
-                    }
-                })
                 .show();
     }
 

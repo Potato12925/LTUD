@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/rootEditProfile"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/profile_background">
+
+    <!-- Fixed Top Header -->
+    <LinearLayout
+        android:id="@+id/topEditProfileHeader"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/profile_edit_header_bg"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingVertical="4dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageButton
+            android:id="@+id/btnEditBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/profile_edit_back_cd"
+            android:padding="16dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_edit_back" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:fontFamily="@font/inter_semibold"
+            android:letterSpacing="0.01"
+            android:maxLines="1"
+            android:text="@string/profile_edit_header_title"
+            android:textColor="@color/profile_edit_title"
+            android:textSize="18sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnHeaderSave"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_semibold"
+            android:letterSpacing="0.02"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:paddingHorizontal="12dp"
+            android:text="@string/profile_edit_header_save"
+            android:textAllCaps="false"
+            android:textColor="@color/profile_accent"
+            android:textSize="15sp" />
+    </LinearLayout>
+
+    <View
+        android:id="@+id/topEditProfileDivider"
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:background="@color/home_surface_chip"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topEditProfileHeader" />
+
+    <!-- Scrollable Form -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scrollEditProfile"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topEditProfileDivider">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="24dp"
+            android:paddingBottom="40dp">
+
+            <!-- Avatar & Student Metadata -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+
+                <FrameLayout
+                    android:id="@+id/btnChangeAvatar"
+                    android:layout_width="80dp"
+                    android:layout_height="80dp"
+                    android:clickable="true"
+                    android:contentDescription="@string/profile_edit_change_avatar_cd"
+                    android:focusable="true">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/ivEditAvatar"
+                        android:layout_width="80dp"
+                        android:layout_height="80dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/img_avatar_student"
+                        app:shapeAppearanceOverlay="@style/ShapeAppearance.LearnGraph.Circle" />
+
+                    <FrameLayout
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="bottom|end"
+                        android:background="@drawable/bg_edit_avatar_camera"
+                        android:elevation="3dp">
+
+                        <ImageView
+                            android:layout_width="14dp"
+                            android:layout_height="12dp"
+                            android:layout_gravity="center"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_edit_camera" />
+                    </FrameLayout>
+                </FrameLayout>
+
+                <TextView
+                    android:id="@+id/tvEditStudentMeta"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:fontFamily="@font/inter_medium"
+                    android:letterSpacing="0.02"
+                    android:text="@string/profile_edit_student_meta"
+                    android:textColor="@color/profile_edit_muted"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Form Card -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                app:cardBackgroundColor="@color/home_surface_card"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp"
+                app:strokeColor="@color/home_surface_chip"
+                app:strokeWidth="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="20dp">
+
+                    <!-- Full Name -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/inter_semibold"
+                        android:letterSpacing="0.02"
+                        android:text="@string/profile_edit_full_name_label"
+                        android:textColor="@color/home_text_slate"
+                        android:textSize="12sp" />
+
+                    <EditText
+                        android:id="@+id/edtFullName"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_edit_input"
+                        android:fontFamily="@font/inter_regular"
+                        android:hint="@string/profile_edit_full_name_hint"
+                        android:imeOptions="actionNext"
+                        android:importantForAutofill="no"
+                        android:inputType="textPersonName|textCapWords"
+                        android:maxLines="1"
+                        android:paddingHorizontal="15dp"
+                        android:textColor="@color/profile_edit_title"
+                        android:textColorHint="@color/profile_edit_muted"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvFullNameError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/inter_regular"
+                        android:textColor="@color/profile_danger"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
+                    <!-- Student Email + Verified Badge -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/inter_semibold"
+                            android:letterSpacing="0.02"
+                            android:text="@string/profile_edit_email_label"
+                            android:textColor="@color/home_text_slate"
+                            android:textSize="12sp" />
+
+                        <LinearLayout
+                            android:id="@+id/badgeEmailVerified"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="@drawable/bg_profile_verified_pill"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="2dp">
+
+                            <ImageView
+                                android:layout_width="11dp"
+                                android:layout_height="11dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_edit_verified" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="4dp"
+                                android:fontFamily="@font/inter_medium"
+                                android:letterSpacing="0.02"
+                                android:text="@string/profile_edit_email_verified"
+                                android:textColor="@color/profile_verified_text"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <EditText
+                        android:id="@+id/edtStudentEmail"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_edit_input"
+                        android:fontFamily="@font/inter_regular"
+                        android:hint="@string/profile_edit_email_hint"
+                        android:imeOptions="actionNext"
+                        android:importantForAutofill="no"
+                        android:inputType="textEmailAddress"
+                        android:maxLines="1"
+                        android:paddingHorizontal="15dp"
+                        android:textColor="@color/profile_edit_title"
+                        android:textColorHint="@color/profile_edit_muted"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvStudentEmailError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/inter_regular"
+                        android:textColor="@color/profile_danger"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
+                    <!-- School & Major -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:letterSpacing="0.02"
+                        android:text="@string/profile_edit_school_label"
+                        android:textColor="@color/home_text_slate"
+                        android:textSize="12sp" />
+
+                    <EditText
+                        android:id="@+id/edtSchoolMajor"
+                        android:layout_width="match_parent"
+                        android:layout_height="48dp"
+                        android:layout_marginTop="6dp"
+                        android:background="@drawable/bg_edit_input"
+                        android:fontFamily="@font/inter_regular"
+                        android:hint="@string/profile_edit_school_hint"
+                        android:imeOptions="actionDone"
+                        android:importantForAutofill="no"
+                        android:inputType="textCapSentences"
+                        android:maxLines="1"
+                        android:paddingHorizontal="15dp"
+                        android:textColor="@color/profile_edit_title"
+                        android:textColorHint="@color/profile_edit_muted"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:id="@+id/tvSchoolMajorError"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:fontFamily="@font/inter_regular"
+                        android:textColor="@color/profile_danger"
+                        android:textSize="12sp"
+                        android:visibility="gone" />
+
+                    <!-- Daily Study Goal Segmented Pills -->
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="20dp"
+                        android:fontFamily="@font/inter_semibold"
+                        android:letterSpacing="0.02"
+                        android:text="@string/profile_edit_daily_goal_label"
+                        android:textColor="@color/home_text_slate"
+                        android:textSize="12sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGoal15"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginEnd="4dp"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/inter_semibold"
+                            android:insetTop="6dp"
+                            android:insetBottom="6dp"
+                            android:letterSpacing="0.02"
+                            android:minHeight="0dp"
+                            android:paddingHorizontal="4dp"
+                            android:textAllCaps="false"
+                            android:textSize="12sp"
+                            app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGoal30"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginHorizontal="4dp"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/inter_medium"
+                            android:insetTop="6dp"
+                            android:insetBottom="6dp"
+                            android:letterSpacing="0.02"
+                            android:minHeight="0dp"
+                            android:paddingHorizontal="4dp"
+                            android:textAllCaps="false"
+                            android:textSize="12sp"
+                            app:cornerRadius="12dp" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnGoal45"
+                            android:layout_width="0dp"
+                            android:layout_height="48dp"
+                            android:layout_marginStart="4dp"
+                            android:layout_weight="1"
+                            android:fontFamily="@font/inter_medium"
+                            android:insetTop="6dp"
+                            android:insetBottom="6dp"
+                            android:letterSpacing="0.02"
+                            android:minHeight="0dp"
+                            android:paddingHorizontal="4dp"
+                            android:textAllCaps="false"
+                            android:textSize="12sp"
+                            app:cornerRadius="12dp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Primary Save Button & Cancel Action -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnSaveChanges"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:fontFamily="@font/inter_semibold"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:letterSpacing="0.02"
+                android:minHeight="48dp"
+                android:text="@string/profile_edit_save_changes"
+                android:textAllCaps="false"
+                android:textColor="@color/welcome_on_primary"
+                android:textSize="14sp"
+                app:backgroundTint="@color/welcome_primary"
+                app:cornerRadius="12dp"
+                app:elevation="1dp"
+                app:icon="@drawable/ic_edit_check"
+                app:iconGravity="textStart"
+                app:iconPadding="6dp"
+                app:iconSize="13dp"
+                app:iconTint="@color/welcome_on_primary" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelEdit"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="@font/inter_medium"
+                android:letterSpacing="0.02"
+                android:minHeight="48dp"
+                android:text="@string/profile_edit_cancel"
+                android:textAllCaps="false"
+                android:textColor="@color/profile_edit_muted"
+                android:textSize="14sp" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

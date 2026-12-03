@@ -1,5 +1,12 @@
 # Project status
 
+## Profile & Settings UI implementation — 3 December 2026
+
+- Implemented Figma section `05. Hồ sơ & Cài đặt (Profile & Settings)` (`3:2079` and `3:2014`) in `feature/profile/ProfileActivity.java` (`activity_profile.xml`) and `feature/profile/EditProfileActivity.java` (`activity_edit_profile.xml`), registered in `AndroidManifest.xml` with `exported="false"`, and wired from `MainActivity` (`nav_profile` and header avatar).
+- Added DayNight color tokens, Vietnamese string/plurals resources, and vector/shape drawables matching the Figma design; added `LearnGraphApplication` and `ThemeModeHelper` so saved Dark Mode applies across all Activities; extended `AppPreferences`, `SystemBarInsets`, and `ProfileAvatarStorage` for local profile fields, settings toggles, daily goal selection, and staged internal-storage avatar updates.
+- Profile statistics (`14 ngày`, `78%`, `124`) and offline sync status remain local UI baseline values until backend/DAO synchronization is implemented.
+- Verified `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug --offline` passed (11/11 unit tests passed, 0 failed, 0 skipped). Device/emulator visual inspection and `connectedDebugAndroidTest` were not run.
+
 ## AI Tutor Entry Points (Figma & Android UI) — 3 December 2026
 
 - Updated Figma (`LearnGraph-AI-App-UI-UX`, fileKey `npND9pJ69j6Gvo5QNbQS58`) and verified visually via `get_screenshot`:
