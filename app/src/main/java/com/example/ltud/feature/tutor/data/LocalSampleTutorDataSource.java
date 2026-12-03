@@ -14,7 +14,6 @@ import com.example.ltud.feature.tutor.model.TutorMessage;
 import com.example.ltud.feature.tutor.model.TutorMicroSessionLink;
 
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -25,6 +24,10 @@ public class LocalSampleTutorDataSource implements TutorDataSource {
 
     public static final String DEFAULT_CHAT_SESSION_ID = "sample_knapsack_01";
     public static final String DEFAULT_MICRO_SESSION_ID = "sample_lis_nlogn";
+    private static final int DEFAULT_DURATION_MINUTES = 15;
+    private static final int DEFAULT_REWARD_XP = 50;
+    private static final String STEP_1_HIGHLIGHT_TOKEN = "Patience Sorting";
+    private static final String STEP_1_TIP_TOKEN = "tails";
 
     private final Context appContext;
 
@@ -35,57 +38,37 @@ public class LocalSampleTutorDataSource implements TutorDataSource {
     @Override
     public void loadChatSession(@NonNull String sessionId, @NonNull Callback<TutorChatSession> callback) {
         List<TutorMessage> messages = Arrays.asList(
-                new TutorMessage(
+                TutorMessage.dateDivider(
                         "date_today",
-                        TutorMessage.Sender.DATE_DIVIDER,
-                        null,
-                        null,
-                        appContext.getString(R.string.tutor_session_date_pill),
-                        null,
-                        Collections.emptyList(),
-                        null,
-                        null,
-                        null,
-                        null,
-                        false
+                        appContext.getString(R.string.tutor_session_date_pill)
                 ),
-                new TutorMessage(
+                TutorMessage.user(
                         "msg_user_1",
-                        TutorMessage.Sender.USER,
-                        null,
-                        null,
                         appContext.getString(R.string.tutor_user_question),
-                        null,
-                        Collections.emptyList(),
-                        null,
-                        null,
-                        null,
                         appContext.getString(R.string.tutor_user_time),
                         true
                 ),
-                new TutorMessage(
-                        "msg_ai_1",
-                        TutorMessage.Sender.AI,
-                        appContext.getString(R.string.tutor_ai_name),
-                        appContext.getString(R.string.tutor_ai_role),
-                        appContext.getString(R.string.tutor_ai_intro),
-                        appContext.getString(R.string.tutor_ai_tip_text),
-                        Arrays.asList("weight[i] → W", "dp[w]", "dp[w - weight[i]]"),
-                        new TutorCodeBlock(
+                TutorMessage.aiBuilder(
+                                "msg_ai_1",
+                                appContext.getString(R.string.tutor_ai_intro))
+                        .author(
+                                appContext.getString(R.string.tutor_ai_name),
+                                appContext.getString(R.string.tutor_ai_role))
+                        .tip(
+                                appContext.getString(R.string.tutor_ai_tip_text),
+                                Arrays.asList("weight[i] → W", "dp[w]", "dp[w - weight[i]]"))
+                        .codeBlock(new TutorCodeBlock(
                                 appContext.getString(R.string.tutor_ai_code_comment),
                                 Arrays.asList(
                                         appContext.getString(R.string.tutor_ai_code_line1),
                                         appContext.getString(R.string.tutor_ai_code_line2)
-                                )
-                        ),
-                        appContext.getString(R.string.tutor_ai_engine_meta),
-                        new TutorMicroSessionLink(
+                                )))
+                        .footerMeta(appContext.getString(R.string.tutor_ai_engine_meta))
+                        .microSessionLink(new TutorMicroSessionLink(
                                 DEFAULT_MICRO_SESSION_ID,
-                                appContext.getString(R.string.tutor_open_micro_session)
-                        ),
-                        appContext.getString(R.string.tutor_ai_time),
-                        false
-                )
+                                appContext.getString(R.string.tutor_open_micro_session)))
+                        .timestampText(appContext.getString(R.string.tutor_ai_time))
+                        .build()
         );
 
         List<String> quickPrompts = Arrays.asList(
@@ -131,35 +114,24 @@ public class LocalSampleTutorDataSource implements TutorDataSource {
         );
 
         List<MicroSessionStep> steps = Arrays.asList(
-                new MicroSessionStep(
-                        1,
-                        appContext.getString(R.string.micro_step_1_title),
-                        appContext.getString(R.string.micro_step_1_badge),
-                        appContext.getString(R.string.micro_step_1_body),
-                        "Patience Sorting",
-                        step1Piles,
-                        appContext.getString(R.string.micro_tip_text),
-                        "tails"
-                ),
-                new MicroSessionStep(
+                MicroSessionStep.builder(
+                                1,
+                                appContext.getString(R.string.micro_step_1_title),
+                                appContext.getString(R.string.micro_step_1_body))
+                        .badgeText(appContext.getString(R.string.micro_step_1_badge))
+                        .bodyHighlightToken(STEP_1_HIGHLIGHT_TOKEN)
+                        .piles(step1Piles)
+                        .tip(appContext.getString(R.string.micro_tip_text), STEP_1_TIP_TOKEN)
+                        .build(),
+                MicroSessionStep.basic(
                         2,
                         appContext.getString(R.string.micro_step_2_title),
-                        null,
-                        appContext.getString(R.string.micro_step_2_body),
-                        null,
-                        Collections.emptyList(),
-                        null,
-                        null
+                        appContext.getString(R.string.micro_step_2_body)
                 ),
-                new MicroSessionStep(
+                MicroSessionStep.basic(
                         3,
                         appContext.getString(R.string.micro_step_3_title),
-                        null,
-                        appContext.getString(R.string.micro_step_3_body),
-                        null,
-                        Collections.emptyList(),
-                        null,
-                        null
+                        appContext.getString(R.string.micro_step_3_body)
                 )
         );
 
@@ -169,8 +141,8 @@ public class LocalSampleTutorDataSource implements TutorDataSource {
                 appContext.getString(R.string.micro_goal_title),
                 appContext.getString(R.string.micro_goal_subtitle),
                 Arrays.asList(10, 15, 20),
-                15,
-                50,
+                DEFAULT_DURATION_MINUTES,
+                DEFAULT_REWARD_XP,
                 steps
         );
         callback.onSuccess(session);

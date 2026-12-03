@@ -1,8 +1,8 @@
 package com.example.ltud.feature.tutor.model;
 
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -19,7 +19,7 @@ public class TutorCodeBlock {
 
     public TutorCodeBlock(@NonNull String comment, @NonNull List<String> lines) {
         this.comment = comment;
-        this.lines = Collections.unmodifiableList(lines);
+        this.lines = Collections.unmodifiableList(new ArrayList<>(lines));
     }
 
     @NonNull

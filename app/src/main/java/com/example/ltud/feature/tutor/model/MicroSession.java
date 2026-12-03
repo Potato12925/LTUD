@@ -2,6 +2,7 @@ package com.example.ltud.feature.tutor.model;
 
 import androidx.annotation.NonNull;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -38,10 +39,10 @@ public class MicroSession {
         this.topicBadge = topicBadge;
         this.goalTitle = goalTitle;
         this.goalSubtitle = goalSubtitle;
-        this.durationOptionsMinutes = Collections.unmodifiableList(durationOptionsMinutes);
+        this.durationOptionsMinutes = Collections.unmodifiableList(new ArrayList<>(durationOptionsMinutes));
         this.defaultDurationMinutes = defaultDurationMinutes;
         this.rewardXp = rewardXp;
-        this.steps = Collections.unmodifiableList(steps);
+        this.steps = Collections.unmodifiableList(new ArrayList<>(steps));
     }
 
     @NonNull

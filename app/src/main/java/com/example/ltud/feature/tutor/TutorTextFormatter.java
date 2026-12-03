@@ -16,6 +16,8 @@ import androidx.core.content.ContextCompat;
 
 import com.example.ltud.R;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -44,15 +46,13 @@ final class TutorTextFormatter {
         int bgColor = ContextCompat.getColor(context, backgroundColorRes);
         int fgColor = ContextCompat.getColor(context, foregroundColorRes);
         for (String token : tokens) {
-            if (token == null || token.isEmpty()) {
-                continue;
-            }
-            int start = text.indexOf(token);
-            if (start >= 0) {
-                int end = start + token.length();
-                builder.setSpan(new BackgroundColorSpan(bgColor), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                builder.setSpan(new ForegroundColorSpan(fgColor), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                builder.setSpan(new TypefaceSpan(FONT_MONOSPACE), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            for (TextRange range : findTokenRanges(text, token)) {
+                builder.setSpan(new BackgroundColorSpan(bgColor), range.start, range.end,
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                builder.setSpan(new ForegroundColorSpan(fgColor), range.start, range.end,
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                builder.setSpan(new TypefaceSpan(FONT_MONOSPACE), range.start, range.end,
+                        Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
         }
         return builder;
@@ -63,23 +63,99 @@ final class TutorTextFormatter {
             @NonNull Context context,
             @NonNull String text,
             @Nullable String keyword) {
-        if (keyword == null || keyword.isEmpty()) {
+        List<TextRange> ranges = findTokenRanges(text, keyword);
+        if (ranges.isEmpty()) {
             return text;
         }
-        int start = text.indexOf(keyword);
-        if (start < 0) {
-            return text;
-        }
-        int end = start + keyword.length();
         SpannableStringBuilder builder = new SpannableStringBuilder(text);
-        builder.setSpan(new StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        builder.setSpan(new ForegroundColorSpan(ContextCompat.getColor(context, R.color.welcome_text)),
-                start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        int keywordColor = ContextCompat.getColor(context, R.color.welcome_text);
+        for (TextRange range : ranges) {
+            builder.setSpan(new StyleSpan(Typeface.BOLD), range.start, range.end,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            builder.setSpan(new ForegroundColorSpan(keywordColor), range.start, range.end,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
         return builder;
     }
 
     @NonNull
     static CharSequence formatCodeLines(@NonNull Context context, @NonNull List<String> lines) {
+        if (lines.isEmpty()) {
+            return "";
+        }
+        String fullCode = joinLines(lines);
+        SpannableStringBuilder builder = new SpannableStringBuilder(fullCode);
+        String firstLine = lines.get(0);
+        int accentColor = ContextCompat.getColor(context, R.color.tutor_code_accent);
+        int keywordColor = ContextCompat.getColor(context, R.color.tutor_code_keyword);
+        builder.setSpan(new ForegroundColorSpan(accentColor), 0, firstLine.length(),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        applyKeywordSpans(builder, firstLine, KEYWORD_FOR, keywordColor);
+        applyKeywordSpans(builder, firstLine, KEYWORD_IN, keywordColor);
+        return builder;
+    }
+
+    @NonNull
+    static List<TextRange> findTokenRanges(@NonNull String text, @Nullable String token) {
+        if (token == null || token.isEmpty() || text.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<TextRange> ranges = new ArrayList<>();
+        int index = 0;
+        while (index <= text.length() - token.length()) {
+            int start = text.indexOf(token, index);
+            if (start < 0) {
+                break;
+            }
+            int end = start + token.length();
+            ranges.add(new TextRange(start, end));
+            index = end;
+        }
+        return ranges;
+    }
+
+    @NonNull
+    static List<TextRange> findKeywordRanges(@NonNull String text, @Nullable String keyword) {
+        if (keyword == null || keyword.isEmpty() || text.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<TextRange> ranges = new ArrayList<>();
+        int index = 0;
+        while (index <= text.length() - keyword.length()) {
+            int start = text.indexOf(keyword, index);
+            if (start < 0) {
+                break;
+            }
+            int end = start + keyword.length();
+            if (isWordBoundary(text, start - 1) && isWordBoundary(text, end)) {
+                ranges.add(new TextRange(start, end));
+            }
+            index = end;
+        }
+        return ranges;
+    }
+
+    private static void applyKeywordSpans(
+            @NonNull SpannableStringBuilder builder,
+            @NonNull String text,
+            @NonNull String keyword,
+            int color) {
+        for (TextRange range : findKeywordRanges(text, keyword)) {
+            builder.setSpan(new ForegroundColorSpan(color), range.start, range.end,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+    }
+
+    private static boolean isWordBoundary(@NonNull String text, int index) {
+        if (index < 0 || index >= text.length()) {
+            return true;
+        }
+        char ch = text.charAt(index);
+        return !Character.isLetterOrDigit(ch) && ch != '_';
+    }
+
+    @NonNull
+    private static String joinLines(@NonNull List<String> lines) {
         StringBuilder joined = new StringBuilder();
         for (int i = 0; i < lines.size(); i++) {
             if (i > 0) {
@@ -87,34 +163,16 @@ final class TutorTextFormatter {
             }
             joined.append(lines.get(i));
         }
-        String fullCode = joined.toString();
-        if (lines.isEmpty()) {
-            return fullCode;
-        }
-        SpannableStringBuilder builder = new SpannableStringBuilder(fullCode);
-        String firstLine = lines.get(0);
-        int accentColor = ContextCompat.getColor(context, R.color.tutor_code_accent);
-        int keywordColor = ContextCompat.getColor(context, R.color.tutor_code_keyword);
-        builder.setSpan(new ForegroundColorSpan(accentColor), 0, firstLine.length(),
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        applyKeywordSpan(builder, firstLine, KEYWORD_FOR, 0, keywordColor);
-        int inStart = firstLine.indexOf(KEYWORD_IN);
-        if (inStart >= 0) {
-            applyKeywordSpan(builder, firstLine, KEYWORD_IN, inStart, keywordColor);
-        }
-        return builder;
+        return joined.toString();
     }
 
-    private static void applyKeywordSpan(
-            @NonNull SpannableStringBuilder builder,
-            @NonNull String text,
-            @NonNull String keyword,
-            int startFrom,
-            int color) {
-        int start = text.indexOf(keyword, startFrom);
-        if (start >= 0) {
-            builder.setSpan(new ForegroundColorSpan(color), start, start + keyword.length(),
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    static final class TextRange {
+        final int start;
+        final int end;
+
+        TextRange(int start, int end) {
+            this.start = start;
+            this.end = end;
         }
     }
 }

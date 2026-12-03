@@ -16,7 +16,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="@color/welcome_panel_surface"
+        android:background="@color/tutor_panel_surface"
         android:elevation="1dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -168,7 +168,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/welcome_panel_surface"
+        android:background="@color/tutor_panel_surface"
+        android:baselineAligned="false"
         android:elevation="6dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"

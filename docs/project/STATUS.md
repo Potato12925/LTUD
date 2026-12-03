@@ -7,7 +7,7 @@
   - **AI Tutor Chat (`AiTutorChatActivity`, `AiTutorChatAdapter`)**: `RecyclerView` + `ListAdapter`/`DiffUtil` rendering `DATE_DIVIDER`, `USER`, and `AI` items (`item_tutor_date_divider.xml`, `item_tutor_user_message.xml`, `item_tutor_ai_message.xml`), optional tip callouts, code blocks, action buttons, micro-session CTA link, dynamic quick-prompt chips (`item_tutor_quick_prompt.xml`), and 4-tab Material 3 `BottomNavigationView`.
   - **Micro-Session (`MicroSessionActivity`)**: dynamically renders goal metadata, duration options (`item_micro_duration_option.xml`), segmented progress track, collapsible steps (`item_micro_step.xml`), visual pile cards (`item_micro_pile_card.xml`), and sticky bottom actions (`Hỏi AI` / `Tiếp tục bước ...`).
   - Registered both Activities (`exported="false"`) in `AndroidManifest.xml` and linked `AiTutorChatActivity` ↔ `MicroSessionActivity` via `EXTRA_MICRO_SESSION_ID`.
-- Verified `.\gradlew.bat assembleDebug --offline` passed (`BUILD SUCCESSFUL`). `lintDebug`, unit/instrumented tests, and device/emulator visual inspection were not run; AI chat messaging and audio/search actions remain UI-only until backend APIs are connected.
+- Verified `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug --offline` passed (`BUILD SUCCESSFUL`, 9 unit tests passed) after Clean Code refactoring, unit test additions, and rebase onto `master` on 3 December 2026. Instrumented/device visual tests were not run; AI chat messaging and audio/search actions remain UI-only until backend APIs are connected.
 
 ## Welcome visual cleanup — 2 December 2026
 

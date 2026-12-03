@@ -164,6 +164,9 @@
     <color name="lg_nav_icon_active">#C3C0FF</color>
     <color name="lg_nav_icon_inactive">#B4B2C4</color>
 
+    <color name="tutor_panel_surface">#1A2538</color>
+    <color name="tutor_panel_border">#334155</color>
+    <color name="tutor_panel_divider">#293548</color>
     <color name="tutor_indigo_soft">#1E2547</color>
     <color name="tutor_indigo_border">#3730A3</color>
     <color name="tutor_indigo_border_subtle">#312E81</color>
@@ -183,7 +186,6 @@
     <color name="tutor_code_accent">#34D399</color>
     <color name="tutor_code_text">#E2E8F0</color>
     <color name="tutor_nav_bg">#1A2234</color>
-    <color name="tutor_nav_indicator">#312E81</color>
     <color name="tutor_nav_inactive">#94A3B8</color>
     <color name="micro_bulb_tint">#FBBF24</color>
     <color name="tutor_celebration_scrim">#A6050914</color>

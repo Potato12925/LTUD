@@ -11,7 +11,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="64dp"
-        android:background="@color/welcome_panel_surface"
+        android:background="@color/tutor_panel_surface"
         android:elevation="1dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -93,7 +93,7 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="@color/welcome_panel_border" />
+        android:background="@color/tutor_panel_border" />
 
     <!-- Dynamic Chat Timeline -->
     <androidx.recyclerview.widget.RecyclerView
@@ -108,13 +108,13 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/welcome_panel_surface"
+        android:background="@color/tutor_panel_surface"
         android:orientation="vertical">
 
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
-            android:background="@color/welcome_panel_border" />
+            android:background="@color/tutor_panel_border" />
 
         <HorizontalScrollView
             android:layout_width="match_parent"
@@ -164,6 +164,7 @@
                 android:fontFamily="@font/inter_regular"
                 android:hint="@string/tutor_input_hint"
                 android:imeOptions="actionSend"
+                android:importantForAutofill="no"
                 android:inputType="textCapSentences|textMultiLine"
                 android:maxLines="3"
                 android:textColor="@color/tutor_body"

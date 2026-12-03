@@ -3,7 +3,9 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="16dp"
+    android:baselineAligned="false"
     android:orientation="horizontal"
+    android:paddingStart="0dp"
     android:paddingEnd="12dp">
 
     <FrameLayout
@@ -136,7 +138,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginTop="11dp"
-                android:background="@color/welcome_panel_divider" />
+                android:background="@color/tutor_panel_divider" />
 
             <LinearLayout
                 android:id="@+id/layoutAiFooter"

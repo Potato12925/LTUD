@@ -8,7 +8,9 @@ import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
 
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
@@ -96,22 +98,46 @@ public class AiTutorChatAdapter extends ListAdapter<TutorMessage, RecyclerView.V
         } else if (holder instanceof UserViewHolder) {
             ((UserViewHolder) holder).bind(message);
         } else if (holder instanceof AiViewHolder) {
-            ((AiViewHolder) holder).bind(message, likedMessageIds, listener);
+            ((AiViewHolder) holder).bind(message);
         }
         if (animatedMessageIds.add(message.getId())) {
             TutorAnimations.animateEntrance(holder.itemView, position);
+        } else {
+            resetItemTransform(holder.itemView);
         }
     }
 
     @Override
     public void onViewDetachedFromWindow(@NonNull RecyclerView.ViewHolder holder) {
         super.onViewDetachedFromWindow(holder);
-        holder.itemView.animate().cancel();
-        holder.itemView.setAlpha(1f);
-        holder.itemView.setTranslationY(0f);
+        resetItemTransform(holder.itemView);
         if (holder instanceof AiViewHolder) {
             ((AiViewHolder) holder).cancelAnimations();
         }
+    }
+
+    private boolean toggleLikedMessage(@NonNull String messageId) {
+        if (likedMessageIds.remove(messageId)) {
+            return false;
+        }
+        likedMessageIds.add(messageId);
+        return true;
+    }
+
+    private static void resetItemTransform(@NonNull View itemView) {
+        itemView.animate().cancel();
+        itemView.setAlpha(1f);
+        itemView.setTranslationY(0f);
+    }
+
+    private static void bindOptionalText(@NonNull TextView view, @Nullable String text) {
+        boolean hasText = text != null && !text.isEmpty();
+        view.setText(hasText ? text : "");
+        view.setVisibility(hasText ? View.VISIBLE : View.GONE);
+    }
+
+    private static boolean hasRenderableCodeBlock(@Nullable TutorCodeBlock codeBlock) {
+        return codeBlock != null && !codeBlock.getLines().isEmpty();
     }
 
     static class DateViewHolder extends RecyclerView.ViewHolder {
@@ -141,14 +167,13 @@ public class AiTutorChatAdapter extends ListAdapter<TutorMessage, RecyclerView.V
 
         void bind(@NonNull TutorMessage message) {
             tvContent.setText(message.getContent());
-            String time = message.getTimestampText();
-            tvTime.setText(time != null ? time : "");
-            tvTime.setVisibility(time != null ? View.VISIBLE : View.GONE);
+            bindOptionalText(tvTime, message.getTimestampText());
             ivReadStatus.setVisibility(message.isRead() ? View.VISIBLE : View.GONE);
         }
     }
 
-    static class AiViewHolder extends RecyclerView.ViewHolder {
+    class AiViewHolder extends RecyclerView.ViewHolder {
+        private final Context context;
         private final View layoutAuthor;
         private final TextView tvAuthorName;
         private final TextView tvAuthorBullet;
@@ -171,6 +196,7 @@ public class AiTutorChatAdapter extends ListAdapter<TutorMessage, RecyclerView.V
 
         AiViewHolder(@NonNull View itemView) {
             super(itemView);
+            this.context = itemView.getContext();
             layoutAuthor = itemView.findViewById(R.id.layoutAiAuthor);
             tvAuthorName = itemView.findViewById(R.id.tvAiAuthorName);
             tvAuthorBullet = itemView.findViewById(R.id.tvAiAuthorBullet);
@@ -192,18 +218,14 @@ public class AiTutorChatAdapter extends ListAdapter<TutorMessage, RecyclerView.V
             tvTime = itemView.findViewById(R.id.tvAiMessageTime);
         }
 
-        void bind(@NonNull TutorMessage message, @NonNull Set<String> likedIds, @NonNull Listener listener) {
-            Context context = itemView.getContext();
+        void bind(@NonNull TutorMessage message) {
             bindAuthor(message);
             tvContent.setText(message.getContent());
-            bindTipBox(context, message);
-            bindCodeBlock(context, message);
-            bindFooter(context, message, likedIds, listener);
-            bindMicroSessionLink(message, listener);
-
-            String time = message.getTimestampText();
-            tvTime.setText(time != null ? time : "");
-            tvTime.setVisibility(time != null ? View.VISIBLE : View.GONE);
+            bindTipBox(message);
+            bindCodeBlock(message.getCodeBlock());
+            bindFooter(message);
+            bindMicroSessionLink(message.getMicroSessionLink());
+            bindOptionalText(tvTime, message.getTimestampText());
         }
 
         private void bindAuthor(@NonNull TutorMessage message) {
@@ -219,7 +241,7 @@ public class AiTutorChatAdapter extends ListAdapter<TutorMessage, RecyclerView.V
             tvAuthorBullet.setVisibility(name != null && role != null ? View.VISIBLE : View.GONE);
         }
 
-        private void bindTipBox(@NonNull Context context, @NonNull TutorMessage message) {
+        private void bindTipBox(@NonNull TutorMessage message) {
             String tip = message.getTipText();
             if (tip == null || tip.isEmpty()) {
                 layoutTipBox.setVisibility(View.GONE);
@@ -234,67 +256,63 @@ public class AiTutorChatAdapter extends ListAdapter<TutorMessage, RecyclerView.V
                     R.color.tutor_indigo_dark_text));
         }
 
-        private void bindCodeBlock(@NonNull Context context, @NonNull TutorMessage message) {
-            TutorCodeBlock codeBlock = message.getCodeBlock();
-            if (codeBlock == null || codeBlock.getLines().isEmpty()) {
+        private void bindCodeBlock(@Nullable TutorCodeBlock codeBlock) {
+            if (!hasRenderableCodeBlock(codeBlock)) {
                 layoutCodeBlock.setVisibility(View.GONE);
                 return;
             }
             layoutCodeBlock.setVisibility(View.VISIBLE);
-            String comment = codeBlock.getComment();
-            tvCodeComment.setText(comment);
-            tvCodeComment.setVisibility(comment.isEmpty() ? View.GONE : View.VISIBLE);
+            bindOptionalText(tvCodeComment, codeBlock.getComment());
             tvCodeBody.setText(TutorTextFormatter.formatCodeLines(context, codeBlock.getLines()));
         }
 
-        private void bindFooter(
-                @NonNull Context context,
-                @NonNull TutorMessage message,
-                @NonNull Set<String> likedIds,
-                @NonNull Listener listener) {
+        private void bindFooter(@NonNull TutorMessage message) {
             String meta = message.getFooterMeta();
             TutorCodeBlock codeBlock = message.getCodeBlock();
-            if (meta == null && codeBlock == null) {
+            boolean hasMeta = meta != null && !meta.isEmpty();
+            boolean hasCode = hasRenderableCodeBlock(codeBlock);
+            if (!hasMeta && !hasCode) {
                 dividerFooter.setVisibility(View.GONE);
                 layoutFooter.setVisibility(View.GONE);
                 return;
             }
             dividerFooter.setVisibility(View.VISIBLE);
             layoutFooter.setVisibility(View.VISIBLE);
-            tvFooterMeta.setText(meta != null ? meta : "");
+            tvFooterMeta.setText(hasMeta ? meta : "");
 
-            int activeColor = ContextCompat.getColor(context, R.color.welcome_primary);
-            int inactiveColor = ContextCompat.getColor(context, R.color.tutor_caption);
-            boolean isLiked = likedIds.contains(message.getId());
+            bindHelpfulButton(message);
+            bindCopyButton(hasCode ? codeBlock : null);
+            btnListen.setOnClickListener(v -> {
+                TutorAnimations.animatePop(v);
+                listener.onListenClick(message);
+            });
+        }
+
+        private void bindHelpfulButton(@NonNull TutorMessage message) {
+            @ColorInt int activeColor = ContextCompat.getColor(context, R.color.welcome_primary);
+            @ColorInt int inactiveColor = ContextCompat.getColor(context, R.color.tutor_caption);
+            boolean isLiked = likedMessageIds.contains(message.getId());
             btnHelpful.setColorFilter(isLiked ? activeColor : inactiveColor);
             btnHelpful.setOnClickListener(v -> {
-                boolean nowLiked;
-                if (likedIds.contains(message.getId())) {
-                    likedIds.remove(message.getId());
-                    nowLiked = false;
-                } else {
-                    likedIds.add(message.getId());
-                    nowLiked = true;
-                }
+                boolean nowLiked = toggleLikedMessage(message.getId());
                 TutorAnimations.animateLike(btnHelpful, nowLiked, activeColor, inactiveColor);
                 if (nowLiked) {
                     listener.onHelpfulClick(message);
                 }
             });
-            btnListen.setOnClickListener(v -> {
-                TutorAnimations.animatePop(v);
-                listener.onListenClick(message);
-            });
-            if (codeBlock != null) {
-                btnCopyCode.setVisibility(View.VISIBLE);
-                btnCopyCode.setOnClickListener(v -> {
-                    TutorAnimations.animatePop(v);
-                    listener.onCopyCodeClick(codeBlock);
-                });
-            } else {
+        }
+
+        private void bindCopyButton(@Nullable TutorCodeBlock codeBlock) {
+            if (codeBlock == null) {
                 btnCopyCode.setVisibility(View.GONE);
                 btnCopyCode.setOnClickListener(null);
+                return;
             }
+            btnCopyCode.setVisibility(View.VISIBLE);
+            btnCopyCode.setOnClickListener(v -> {
+                TutorAnimations.animatePop(v);
+                listener.onCopyCodeClick(codeBlock);
+            });
         }
 
         void cancelAnimations() {
@@ -305,8 +323,7 @@ public class AiTutorChatAdapter extends ListAdapter<TutorMessage, RecyclerView.V
             btnHelpful.setRotation(0f);
         }
 
-        private void bindMicroSessionLink(@NonNull TutorMessage message, @NonNull Listener listener) {
-            TutorMicroSessionLink link = message.getMicroSessionLink();
+        private void bindMicroSessionLink(@Nullable TutorMicroSessionLink link) {
             if (link == null) {
                 btnOpenMicroSession.setVisibility(View.GONE);
                 btnOpenMicroSession.setOnClickListener(null);

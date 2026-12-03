@@ -85,15 +85,11 @@ public class AiTutorChatActivity extends AppCompatActivity implements AiTutorCha
     }
 
     private void setupListeners() {
-        findViewById(R.id.btnSearchChat).setOnClickListener(v ->
-                Toast.makeText(this, R.string.tutor_service_unavailable, Toast.LENGTH_SHORT).show());
-
-        findViewById(R.id.btnAttachFile).setOnClickListener(v ->
-                Toast.makeText(this, R.string.tutor_service_unavailable, Toast.LENGTH_SHORT).show());
-
+        findViewById(R.id.btnSearchChat).setOnClickListener(v -> showServiceUnavailable());
+        findViewById(R.id.btnAttachFile).setOnClickListener(v -> showServiceUnavailable());
         findViewById(R.id.btnSendMessage).setOnClickListener(v -> {
             TutorAnimations.animatePop(v);
-            Toast.makeText(this, R.string.tutor_service_unavailable, Toast.LENGTH_SHORT).show();
+            showServiceUnavailable();
         });
 
         bottomNavTutor.setOnItemSelectedListener(item -> {
@@ -105,9 +101,13 @@ public class AiTutorChatActivity extends AppCompatActivity implements AiTutorCha
                 finish();
                 return false;
             }
-            Toast.makeText(this, R.string.tutor_service_unavailable, Toast.LENGTH_SHORT).show();
+            showServiceUnavailable();
             return false;
         });
+    }
+
+    private void showServiceUnavailable() {
+        Toast.makeText(this, R.string.tutor_service_unavailable, Toast.LENGTH_SHORT).show();
     }
 
     private void loadData() {
@@ -166,17 +166,21 @@ public class AiTutorChatActivity extends AppCompatActivity implements AiTutorCha
 
     @Override
     public void onCopyCodeClick(@NonNull TutorCodeBlock codeBlock) {
+        String plainText = codeBlock.toPlainText();
+        if (plainText.isEmpty()) {
+            return;
+        }
         ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
         if (clipboard != null) {
             clipboard.setPrimaryClip(ClipData.newPlainText(
-                    getString(R.string.tutor_ai_name), codeBlock.toPlainText()));
+                    getString(R.string.tutor_ai_name), plainText));
         }
         Toast.makeText(this, R.string.tutor_code_copied, Toast.LENGTH_SHORT).show();
     }
 
     @Override
     public void onListenClick(@NonNull TutorMessage message) {
-        Toast.makeText(this, R.string.tutor_service_unavailable, Toast.LENGTH_SHORT).show();
+        showServiceUnavailable();
     }
 
     @Override

@@ -25,8 +25,26 @@ import java.util.Random;
 public class ConfettiCelebrationView extends View {
 
     private static final int PARTICLE_COUNT = 44;
+    private static final int CIRCLE_PARTICLE_INTERVAL = 4;
+    private static final int MAX_ALPHA = 255;
+    private static final long DETERMINISTIC_SEED = 42L;
     private static final long BURST_DURATION_MS = 2200L;
+    private static final float MS_PER_SECOND = 1000f;
     private static final float GRAVITY_PX_PER_SEC_SQ = 720f;
+    private static final float FADE_START_PROGRESS = 0.7f;
+    private static final float FADE_SPAN_PROGRESS = 0.3f;
+    private static final float RECT_CORNER_RADIUS_PX = 3f;
+    private static final float ORIGIN_X_RATIO = 0.5f;
+    private static final float ORIGIN_Y_RATIO = 0.36f;
+    private static final float BURST_ARC_RAD = 2.2f;
+    private static final float MIN_SPEED_DP = 220f;
+    private static final float SPEED_RANGE_DP = 340f;
+    private static final float MIN_HALF_WIDTH_DP = 3.5f;
+    private static final float HALF_WIDTH_RANGE_DP = 3.5f;
+    private static final float MIN_HALF_HEIGHT_DP = 5f;
+    private static final float HALF_HEIGHT_RANGE_DP = 4.5f;
+    private static final float FULL_CIRCLE_DEGREES = 360f;
+    private static final float SPIN_RANGE_DEG_PER_SEC = 420f;
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
@@ -54,15 +72,6 @@ public class ConfettiCelebrationView extends View {
 
     public void startBurst() {
         cancelBurst();
-        if (getWidth() > 0 && getHeight() > 0) {
-            seedPieces(getWidth(), getHeight());
-        } else {
-            post(() -> {
-                if (isAttachedToWindow()) {
-                    seedPieces(getWidth(), getHeight());
-                }
-            });
-        }
         progress = 0f;
         animator = ValueAnimator.ofFloat(0f, 1f);
         animator.setDuration(BURST_DURATION_MS);
@@ -71,6 +80,15 @@ public class ConfettiCelebrationView extends View {
             progress = (float) anim.getAnimatedValue();
             invalidate();
         });
+        if (getWidth() > 0 && getHeight() > 0) {
+            seedPieces(getWidth(), getHeight());
+        } else {
+            post(() -> {
+                if (animator != null && isAttachedToWindow()) {
+                    seedPieces(getWidth(), getHeight());
+                }
+            });
+        }
         animator.start();
     }
 
@@ -93,30 +111,40 @@ public class ConfettiCelebrationView extends View {
         if (pieces.isEmpty() || progress >= 1f) {
             return;
         }
-        float elapsedSec = progress * (BURST_DURATION_MS / 1000f);
-        int alpha = progress > 0.7f
-                ? Math.max(0, Math.round(255f * (1f - (progress - 0.7f) / 0.3f)))
-                : 255;
-
+        float elapsedSec = progress * (BURST_DURATION_MS / MS_PER_SECOND);
+        int alpha = computeFadeAlpha(progress);
         for (ConfettiPiece piece : pieces) {
-            float x = piece.startX + piece.vx * elapsedSec;
-            float y = piece.startY + piece.vy * elapsedSec + 0.5f * GRAVITY_PX_PER_SEC_SQ * elapsedSec * elapsedSec;
-            float angle = piece.startAngle + piece.spinDegPerSec * elapsedSec;
-
-            paint.setColor(piece.color);
-            paint.setAlpha(alpha);
-
-            canvas.save();
-            canvas.translate(x, y);
-            canvas.rotate(angle);
-            if (piece.isCircle) {
-                canvas.drawCircle(0f, 0f, piece.halfWidth, paint);
-            } else {
-                rect.set(-piece.halfWidth, -piece.halfHeight, piece.halfWidth, piece.halfHeight);
-                canvas.drawRoundRect(rect, 3f, 3f, paint);
-            }
-            canvas.restore();
+            drawPiece(canvas, piece, elapsedSec, alpha);
         }
+    }
+
+    private int computeFadeAlpha(float currentProgress) {
+        if (currentProgress <= FADE_START_PROGRESS) {
+            return MAX_ALPHA;
+        }
+        float remaining = 1f - (currentProgress - FADE_START_PROGRESS) / FADE_SPAN_PROGRESS;
+        return Math.max(0, Math.round(MAX_ALPHA * remaining));
+    }
+
+    private void drawPiece(@NonNull Canvas canvas, @NonNull ConfettiPiece piece, float elapsedSec, int alpha) {
+        float x = piece.startX + piece.vx * elapsedSec;
+        float y = piece.startY + piece.vy * elapsedSec
+                + 0.5f * GRAVITY_PX_PER_SEC_SQ * elapsedSec * elapsedSec;
+        float angle = piece.startAngle + piece.spinDegPerSec * elapsedSec;
+
+        paint.setColor(piece.color);
+        paint.setAlpha(alpha);
+
+        canvas.save();
+        canvas.translate(x, y);
+        canvas.rotate(angle);
+        if (piece.isCircle) {
+            canvas.drawCircle(0f, 0f, piece.halfWidth, paint);
+        } else {
+            rect.set(-piece.halfWidth, -piece.halfHeight, piece.halfWidth, piece.halfHeight);
+            canvas.drawRoundRect(rect, RECT_CORNER_RADIUS_PX, RECT_CORNER_RADIUS_PX, paint);
+        }
+        canvas.restore();
     }
 
     private void seedPieces(int width, int height) {
@@ -124,22 +152,22 @@ public class ConfettiCelebrationView extends View {
         if (width <= 0 || height <= 0) {
             return;
         }
-        Random random = new Random(42L);
+        Random random = new Random(DETERMINISTIC_SEED);
         float density = getResources().getDisplayMetrics().density;
-        float originX = width * 0.5f;
-        float originY = height * 0.36f;
+        float originX = width * ORIGIN_X_RATIO;
+        float originY = height * ORIGIN_Y_RATIO;
 
         for (int i = 0; i < PARTICLE_COUNT; i++) {
-            float angleRad = (float) (-Math.PI / 2.0 + (random.nextFloat() - 0.5f) * 2.2f);
-            float speed = (220f + random.nextFloat() * 340f) * density;
+            float angleRad = (float) (-Math.PI / 2.0 + (random.nextFloat() - 0.5f) * BURST_ARC_RAD);
+            float speed = (MIN_SPEED_DP + random.nextFloat() * SPEED_RANGE_DP) * density;
             float vx = (float) Math.cos(angleRad) * speed;
             float vy = (float) Math.sin(angleRad) * speed;
-            float halfW = (3.5f + random.nextFloat() * 3.5f) * density;
-            float halfH = (5f + random.nextFloat() * 4.5f) * density;
-            float startAngle = random.nextFloat() * 360f;
-            float spin = (random.nextFloat() - 0.5f) * 420f;
+            float halfW = (MIN_HALF_WIDTH_DP + random.nextFloat() * HALF_WIDTH_RANGE_DP) * density;
+            float halfH = (MIN_HALF_HEIGHT_DP + random.nextFloat() * HALF_HEIGHT_RANGE_DP) * density;
+            float startAngle = random.nextFloat() * FULL_CIRCLE_DEGREES;
+            float spin = (random.nextFloat() - 0.5f) * SPIN_RANGE_DEG_PER_SEC;
             int color = palette[i % palette.length];
-            boolean isCircle = (i % 4 == 0);
+            boolean isCircle = (i % CIRCLE_PARTICLE_INTERVAL == 0);
             pieces.add(new ConfettiPiece(originX, originY, vx, vy, halfW, halfH, startAngle, spin, color, isCircle));
         }
     }

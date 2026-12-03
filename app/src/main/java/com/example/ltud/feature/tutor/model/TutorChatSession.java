@@ -2,6 +2,7 @@ package com.example.ltud.feature.tutor.model;
 
 import androidx.annotation.NonNull;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -34,8 +35,8 @@ public class TutorChatSession {
         this.title = title;
         this.subtitle = subtitle;
         this.topicBadge = topicBadge;
-        this.messages = Collections.unmodifiableList(messages);
-        this.quickPrompts = Collections.unmodifiableList(quickPrompts);
+        this.messages = Collections.unmodifiableList(new ArrayList<>(messages));
+        this.quickPrompts = Collections.unmodifiableList(new ArrayList<>(quickPrompts));
     }
 
     @NonNull

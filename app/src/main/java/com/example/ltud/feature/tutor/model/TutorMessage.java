@@ -3,6 +3,7 @@ package com.example.ltud.feature.tutor.model;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -42,31 +43,41 @@ public class TutorMessage {
     private final String timestampText;
     private final boolean read;
 
-    public TutorMessage(
+    private TutorMessage(@NonNull Builder builder) {
+        this.id = builder.id;
+        this.sender = builder.sender;
+        this.authorName = builder.authorName;
+        this.authorRole = builder.authorRole;
+        this.content = builder.content;
+        this.tipText = builder.tipText;
+        this.tipHighlightTokens = Collections.unmodifiableList(new ArrayList<>(builder.tipHighlightTokens));
+        this.codeBlock = builder.codeBlock;
+        this.footerMeta = builder.footerMeta;
+        this.microSessionLink = builder.microSessionLink;
+        this.timestampText = builder.timestampText;
+        this.read = builder.read;
+    }
+
+    @NonNull
+    public static TutorMessage dateDivider(@NonNull String id, @NonNull String label) {
+        return new Builder(id, Sender.DATE_DIVIDER, label).build();
+    }
+
+    @NonNull
+    public static TutorMessage user(
             @NonNull String id,
-            @NonNull Sender sender,
-            @Nullable String authorName,
-            @Nullable String authorRole,
             @NonNull String content,
-            @Nullable String tipText,
-            @NonNull List<String> tipHighlightTokens,
-            @Nullable TutorCodeBlock codeBlock,
-            @Nullable String footerMeta,
-            @Nullable TutorMicroSessionLink microSessionLink,
             @Nullable String timestampText,
             boolean read) {
-        this.id = id;
-        this.sender = sender;
-        this.authorName = authorName;
-        this.authorRole = authorRole;
-        this.content = content;
-        this.tipText = tipText;
-        this.tipHighlightTokens = Collections.unmodifiableList(tipHighlightTokens);
-        this.codeBlock = codeBlock;
-        this.footerMeta = footerMeta;
-        this.microSessionLink = microSessionLink;
-        this.timestampText = timestampText;
-        this.read = read;
+        return new Builder(id, Sender.USER, content)
+                .timestampText(timestampText)
+                .read(read)
+                .build();
+    }
+
+    @NonNull
+    public static Builder aiBuilder(@NonNull String id, @NonNull String content) {
+        return new Builder(id, Sender.AI, content);
     }
 
     @NonNull
@@ -157,5 +168,89 @@ public class TutorMessage {
                 id, sender, authorName, authorRole, content, tipText,
                 tipHighlightTokens, codeBlock, footerMeta, microSessionLink,
                 timestampText, read);
+    }
+
+    /**
+     * Fluent builder for constructing {@link TutorMessage} instances without telescoping nulls.
+     */
+    public static final class Builder {
+        @NonNull
+        private final String id;
+        @NonNull
+        private final Sender sender;
+        @NonNull
+        private final String content;
+        @Nullable
+        private String authorName;
+        @Nullable
+        private String authorRole;
+        @Nullable
+        private String tipText;
+        @NonNull
+        private List<String> tipHighlightTokens = Collections.emptyList();
+        @Nullable
+        private TutorCodeBlock codeBlock;
+        @Nullable
+        private String footerMeta;
+        @Nullable
+        private TutorMicroSessionLink microSessionLink;
+        @Nullable
+        private String timestampText;
+        private boolean read;
+
+        public Builder(@NonNull String id, @NonNull Sender sender, @NonNull String content) {
+            this.id = id;
+            this.sender = sender;
+            this.content = content;
+        }
+
+        @NonNull
+        public Builder author(@Nullable String authorName, @Nullable String authorRole) {
+            this.authorName = authorName;
+            this.authorRole = authorRole;
+            return this;
+        }
+
+        @NonNull
+        public Builder tip(@Nullable String tipText, @NonNull List<String> highlightTokens) {
+            this.tipText = tipText;
+            this.tipHighlightTokens = highlightTokens;
+            return this;
+        }
+
+        @NonNull
+        public Builder codeBlock(@Nullable TutorCodeBlock codeBlock) {
+            this.codeBlock = codeBlock;
+            return this;
+        }
+
+        @NonNull
+        public Builder footerMeta(@Nullable String footerMeta) {
+            this.footerMeta = footerMeta;
+            return this;
+        }
+
+        @NonNull
+        public Builder microSessionLink(@Nullable TutorMicroSessionLink microSessionLink) {
+            this.microSessionLink = microSessionLink;
+            return this;
+        }
+
+        @NonNull
+        public Builder timestampText(@Nullable String timestampText) {
+            this.timestampText = timestampText;
+            return this;
+        }
+
+        @NonNull
+        public Builder read(boolean read) {
+            this.read = read;
+            return this;
+        }
+
+        @NonNull
+        public TutorMessage build() {
+            return new TutorMessage(this);
+        }
     }
 }

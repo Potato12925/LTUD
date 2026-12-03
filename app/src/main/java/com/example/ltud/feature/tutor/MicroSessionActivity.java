@@ -1,6 +1,7 @@
 package com.example.ltud.feature.tutor;
 
 import android.content.Context;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -11,6 +12,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -171,7 +173,7 @@ public class MicroSessionActivity extends AppCompatActivity {
         layoutDurationOptions.removeAllViews();
         durationBindings.clear();
         LayoutInflater inflater = LayoutInflater.from(this);
-        int gapPx = dpToPx(DURATION_GAP_DP);
+        int gapPx = TutorAnimations.dpToPx(this, DURATION_GAP_DP);
         for (int i = 0; i < options.size(); i++) {
             int minutes = options.get(i);
             TextView optionView = (TextView) inflater.inflate(
@@ -196,20 +198,25 @@ public class MicroSessionActivity extends AppCompatActivity {
         if (animate) {
             TutorAnimations.beginSmoothTransition(layoutDurationOptions);
         }
-        float selectedElevation = dpToPx(SELECTED_ELEVATION_DP);
+        float selectedElevation = TutorAnimations.dpToPx(this, SELECTED_ELEVATION_DP);
+        @ColorInt int selectedTextColor = ContextCompat.getColor(this, R.color.welcome_primary);
+        @ColorInt int unselectedTextColor = ContextCompat.getColor(this, R.color.auth_muted);
+        Typeface selectedTypeface = ResourcesCompat.getFont(this, R.font.inter_semibold);
+        Typeface unselectedTypeface = ResourcesCompat.getFont(this, R.font.inter_medium);
+
         for (DurationOptionBinding binding : durationBindings) {
             boolean selected = binding.minutes == selectedDurationMinutes;
             TextView view = binding.view;
             if (selected) {
                 view.setBackgroundResource(R.drawable.bg_micro_duration_selected);
                 view.setElevation(selectedElevation);
-                view.setTextColor(ContextCompat.getColor(this, R.color.welcome_primary));
-                view.setTypeface(ResourcesCompat.getFont(this, R.font.inter_semibold));
+                view.setTextColor(selectedTextColor);
+                view.setTypeface(selectedTypeface);
             } else {
                 view.setBackground(null);
                 view.setElevation(0f);
-                view.setTextColor(ContextCompat.getColor(this, R.color.auth_muted));
-                view.setTypeface(ResourcesCompat.getFont(this, R.font.inter_medium));
+                view.setTextColor(unselectedTextColor);
+                view.setTypeface(unselectedTypeface);
             }
         }
     }
@@ -217,7 +224,7 @@ public class MicroSessionActivity extends AppCompatActivity {
     private void buildProgressSegments(int count) {
         layoutProgressSegments.removeAllViews();
         progressSegmentViews.clear();
-        int gapPx = dpToPx(SEGMENT_GAP_DP);
+        int gapPx = TutorAnimations.dpToPx(this, SEGMENT_GAP_DP);
         for (int i = 0; i < count; i++) {
             View segment = new View(this);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
@@ -235,7 +242,7 @@ public class MicroSessionActivity extends AppCompatActivity {
         layoutStepsContainer.removeAllViews();
         stepHolders.clear();
         LayoutInflater inflater = LayoutInflater.from(this);
-        int pileGapPx = dpToPx(PILE_GAP_DP);
+        int pileGapPx = TutorAnimations.dpToPx(this, PILE_GAP_DP);
         for (MicroSessionStep step : steps) {
             View cardView = inflater.inflate(R.layout.item_micro_step, layoutStepsContainer, false);
             StepViewHolder holder = new StepViewHolder(cardView, pileGapPx);
@@ -252,7 +259,7 @@ public class MicroSessionActivity extends AppCompatActivity {
     }
 
     private void renderStepState(boolean animate) {
-        if (currentSession == null) {
+        if (currentSession == null || currentSession.getSteps().isEmpty()) {
             return;
         }
         if (animate) {
@@ -260,28 +267,32 @@ public class MicroSessionActivity extends AppCompatActivity {
         }
         int totalSteps = currentSession.getSteps().size();
         tvStepCounter.setText(getString(R.string.micro_step_counter_total, currentStep, totalSteps));
+        updateProgressSegments(animate);
+        for (StepViewHolder holder : stepHolders) {
+            holder.renderState(currentStep, animate);
+        }
+        updateContinueButton(totalSteps, currentSession.getRewardXp());
+    }
 
+    private void updateProgressSegments(boolean animate) {
         for (int i = 0; i < progressSegmentViews.size(); i++) {
-            boolean active = (i + 1) <= currentStep;
+            int stepIndex = i + 1;
+            boolean active = stepIndex <= currentStep;
             View segment = progressSegmentViews.get(i);
             segment.setBackgroundResource(active
                     ? R.drawable.bg_micro_progress_active
                     : R.drawable.bg_micro_progress_inactive);
-            if (animate && (i + 1) == currentStep) {
+            if (animate && stepIndex == currentStep) {
                 TutorAnimations.animatePop(segment);
             }
         }
+    }
 
-        for (StepViewHolder holder : stepHolders) {
-            holder.renderState(currentStep, animate);
-        }
-
+    private void updateContinueButton(int totalSteps, int rewardXp) {
         if (currentStep < totalSteps) {
-            tvContinueStep.setText(getString(
-                    R.string.micro_continue_step_xp, currentStep + 1, currentSession.getRewardXp()));
+            tvContinueStep.setText(getString(R.string.micro_continue_step_xp, currentStep + 1, rewardXp));
         } else {
-            tvContinueStep.setText(getString(
-                    R.string.micro_complete_session_xp, currentSession.getRewardXp()));
+            tvContinueStep.setText(getString(R.string.micro_complete_session_xp, rewardXp));
         }
     }
 
@@ -307,22 +318,22 @@ public class MicroSessionActivity extends AppCompatActivity {
 
     private void dismissCelebrationOverlay() {
         confettiCelebrationView.cancelBurst();
-        TutorAnimations.hideCelebration(layoutCelebrationOverlay, () -> { });
+        TutorAnimations.hideCelebration(layoutCelebrationOverlay);
     }
 
     @Override
-    @SuppressWarnings("deprecation")
     public void finish() {
         super.finish();
+        applyCloseTransition();
+    }
+
+    @SuppressWarnings("deprecation")
+    private void applyCloseTransition() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, R.anim.slide_in_left, R.anim.slide_out_right);
         } else {
             overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right);
         }
-    }
-
-    private int dpToPx(int dp) {
-        return Math.round(dp * getResources().getDisplayMetrics().density);
     }
 
     private static final class DurationOptionBinding {

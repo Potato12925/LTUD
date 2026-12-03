@@ -135,7 +135,6 @@
     <string name="auth_provider_unavailable">Phương thức đăng nhập này chưa khả dụng.</string>
     <string name="auth_support_unavailable">Kênh hỗ trợ học thuật chưa được kết nối.</string>
 
-<<<<<<< HEAD
     <!-- Home Screen -->
     <string name="home_search_cd">Tìm kiếm môn học hoặc khái niệm</string>
     <string name="home_avatar_cd">Hồ sơ học viên</string>
@@ -544,7 +543,7 @@
     <string name="tutor_chip_trace">Cách truy vết đồ vật đã chọn</string>
     <string name="tutor_chip_quiz">Thử làm bài quiz kiểm tra</string>
     <string name="tutor_attach_cd">Đính kèm tài liệu</string>
-    <string name="tutor_input_hint">Hỏi AI về khái niệm này...</string>
+    <string name="tutor_input_hint">Hỏi AI về khái niệm này…</string>
     <string name="tutor_send_cd">Gửi tin nhắn</string>
     <string name="tutor_nav_home">Trang chủ</string>
     <string name="tutor_nav_subjects">Môn học</string>
@@ -560,7 +559,6 @@
     <string name="micro_goal_title">Khắc phục lỗ hổng: LIS (O(n log n))</string>
     <string name="micro_goal_subtitle">Hiểu cơ chế Binary Search để thay thế phần tử mảng tails chuẩn xác.</string>
     <string name="micro_track_title">Lộ trình 3 bước</string>
-    <string name="micro_step_1_num">1</string>
     <string name="micro_step_1_title">Giải thích: Phép suy Bài tây</string>
     <string name="micro_step_1_badge">Cốt lõi</string>
     <string name="micro_step_1_body">Mỗi lá bài mới được đặt vào chồng bài đầu tiên có đỉnh lớn hơn hoặc bằng nó theo thuật toán Patience Sorting. Nếu không có chồng nào thỏa mãn, ta mở ra một chồng bài mới ở cuối.</string>
@@ -573,10 +571,8 @@
     <string name="micro_pile_4_val">18</string>
     <string name="micro_pile_4_label">thay 101</string>
     <string name="micro_tip_text">Mảng đỉnh tails luôn duy trì thứ tự tăng dần tự nhiên!</string>
-    <string name="micro_step_2_num">2</string>
     <string name="micro_step_2_title">Phản ví dụ: Bẫy tiếp cận Tham lam</string>
     <string name="micro_step_2_body">Nếu chọn phần tử nhỏ nhất ở mọi bước mà không duy trì nhiều đỉnh tiềm năng, dãy con có thể bị kẹt sớm khi gặp một số lớn hơn ở giữa mảng.</string>
-    <string name="micro_step_3_num">3</string>
     <string name="micro_step_3_title">Bài tập Phản xạ (Active Recall)</string>
     <string name="micro_step_3_body">Với mảng [10, 9, 2, 5, 3, 7, 101, 18], khi xét phần tử 7, Binary Search sẽ thay thế vị trí nào trong mảng tails?</string>
     <string name="micro_expand_cd">Mở rộng hoặc thu gọn bước</string>
