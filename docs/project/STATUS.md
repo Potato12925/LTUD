@@ -45,6 +45,14 @@
 - `assembleDebug` and `lintDebug` passed after these refinements. This verifies screen rendering only; form submission still has no backend/session implementation.
 - M0 auth remains **partial (UI only)**. The Figma mock's streak, sample credentials, and automatic sync claim were not imported as real user data. The recovery mock mixes OTP copy with a recovery-link CTA; backend behavior remains unresolved in `API_CONTRACT.md` and `DECISIONS.md`.
 
+## Verified UI implementation — 01 December 2026
+
+- Implemented the Home dashboard UI in `feature/home/MainActivity.java`, `feature/home/HomeMiniGraphView.java`, `res/layout/activity_main.xml`, `res/layout/item_home_subject.xml`, and `res/menu/menu_bottom_nav.xml` matching Figma section `7:3` (node `3:601`).
+- Implemented the Slide Scanner & AI Extraction UI in `feature/scanner/SlideScannerActivity.java`, `res/layout/activity_slide_scanner.xml`, and `res/layout/item_scanner_concept_node.xml` (registered in `AndroidManifest.xml` with `exported="false"`) matching Figma section `7:3` (node `3:1138`).
+- Downloaded Figma static PNGs (`img_avatar_student.png`, `img_slide_scan_preview.png`) into `res/drawable-nodpi/`; added light/dark color tokens in `values/colors.xml` and `values-night/colors.xml`, vector drawables, shape backgrounds, and Vietnamese string resources in `values/strings.xml`.
+- Displayed sample UI data (greeting, streak, mini graph, recommended path, 3 followed subjects, 4 ConceptNodes, 2 ConceptEdges, and warning box) for layout fidelity. Gallery image selection via `ActivityResultContracts.GetContent` updates the slide preview; camera, crop, search, graph detail, study session, and AI backend services are not connected and report unavailability via `Snackbar`.
+- `assembleDebug` and `lintDebug` passed (with `-Pandroid.overridePathCheck=true` due to non-ASCII characters in the Windows workspace path). `testDebugUnitTest` failed to launch `ExampleUnitTest` in this environment; device/emulator visual verification remains for the user.
+
 ## Verified implementation guidance — 28 November 2026
 
 - Revised all nine `docs/patterns/` files as coding-agent procedures: each now directs when to reuse or create code, where it belongs, the implementation sequence, and the evidence to collect. Future examples remain explicitly uncompiled and absent from production source.
