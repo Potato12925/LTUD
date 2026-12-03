@@ -17,15 +17,19 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
+import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.components.KnowledgeGraph3DView;
 import com.example.ltud.core.components.KnowledgeGraphFullscreenDialog;
+import com.example.ltud.feature.home.BottomNavHelper;
 import com.example.ltud.feature.home.MainActivity;
+import com.example.ltud.feature.profile.ProfileAvatarStorage;
 
 public final class KnowledgeGraphFragment extends Fragment {
 
     private static final String ARG_SUBJECT_NAME = "arg_subject_name";
 
     private View root;
+    private AppHeaderView headerKnowledgeGraph;
     private KnowledgeGraph3DView canvasView;
     private KnowledgeGraph3DView.GraphData currentGraphData;
     private Dialog fullscreenGraphDialog;
@@ -34,7 +38,6 @@ public final class KnowledgeGraphFragment extends Fragment {
     private TextView tvNodeSeverity;
     private View badgeNodeSeverity;
     private TextView tvDiagnosticSummary;
-    private TextView tvSubjectPill;
     private View btnGraphZoomIn;
     private View btnGraphZoomOut;
     private View btnGraphRecenter;
@@ -43,10 +46,8 @@ public final class KnowledgeGraphFragment extends Fragment {
     private View filterGap;
     private View filterFragile;
     private View filterMastered;
-    private View btnGraphSubjectPicker;
     private View btnAskAiTutor;
     private View btnStudyNow;
-    private View btnGraphAvatar;
 
     public KnowledgeGraphFragment() {
         super(R.layout.fragment_knowledge_graph);
@@ -69,7 +70,8 @@ public final class KnowledgeGraphFragment extends Fragment {
         initViews(view);
 
         if (getArguments() != null && getArguments().containsKey(ARG_SUBJECT_NAME)) {
-            tvSubjectPill.setText(getArguments().getString(ARG_SUBJECT_NAME, getString(R.string.graph_subject_pill)));
+            headerKnowledgeGraph.setPillText(
+                    getArguments().getString(ARG_SUBJECT_NAME, getString(R.string.graph_subject_pill)));
         }
 
         // Temporary mock payload; replace with mapped backend GraphData response when API is wired.
@@ -80,13 +82,13 @@ public final class KnowledgeGraphFragment extends Fragment {
     }
 
     private void initViews(@NonNull View view) {
+        headerKnowledgeGraph = view.findViewById(R.id.headerKnowledgeGraph);
         canvasView = view.findViewById(R.id.knowledgeGraphCanvas);
         tvSelectedNodeTitle = view.findViewById(R.id.tvSelectedNodeTitle);
         tvSelectedNodeMeta = view.findViewById(R.id.tvSelectedNodeMeta);
         tvNodeSeverity = view.findViewById(R.id.tvNodeSeverity);
         badgeNodeSeverity = view.findViewById(R.id.badgeNodeSeverity);
         tvDiagnosticSummary = view.findViewById(R.id.tvDiagnosticSummary);
-        tvSubjectPill = view.findViewById(R.id.tvGraphSubjectPill);
 
         btnGraphZoomIn = view.findViewById(R.id.btnGraphZoomIn);
         btnGraphZoomOut = view.findViewById(R.id.btnGraphZoomOut);
@@ -98,10 +100,8 @@ public final class KnowledgeGraphFragment extends Fragment {
         filterFragile = view.findViewById(R.id.filterFragile);
         filterMastered = view.findViewById(R.id.filterMastered);
 
-        btnGraphSubjectPicker = view.findViewById(R.id.btnGraphSubjectPicker);
         btnAskAiTutor = view.findViewById(R.id.btnAskAiTutor);
         btnStudyNow = view.findViewById(R.id.btnStudyNow);
-        btnGraphAvatar = view.findViewById(R.id.btnGraphAvatar);
     }
 
     private void setupListeners() {
@@ -115,7 +115,8 @@ public final class KnowledgeGraphFragment extends Fragment {
         filterFragile.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraph3DView.STATUS_FRAGILE));
         filterMastered.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraph3DView.STATUS_MASTERED));
 
-        btnGraphSubjectPicker.setOnClickListener(v -> showPreviewNotice(v));
+        ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerKnowledgeGraph);
+        headerKnowledgeGraph.setOnPillClickListener(v -> showPreviewNotice(v));
         btnAskAiTutor.setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
                 ((MainActivity) getActivity()).openAiTutor();
@@ -126,11 +127,7 @@ public final class KnowledgeGraphFragment extends Fragment {
                 ((MainActivity) getActivity()).openMicroSession();
             }
         });
-        btnGraphAvatar.setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).selectTab(R.id.nav_profile);
-            }
-        });
+        BottomNavHelper.bindFragmentProfileAvatar(this, headerKnowledgeGraph);
 
         canvasView.setOnNodeSelectedListener(this::bindSelectedNode);
     }
@@ -142,7 +139,9 @@ public final class KnowledgeGraphFragment extends Fragment {
         if (fullscreenGraphDialog != null && fullscreenGraphDialog.isShowing()) {
             fullscreenGraphDialog.dismiss();
         }
-        String title = tvSubjectPill != null ? tvSubjectPill.getText().toString() : null;
+        String title = headerKnowledgeGraph != null
+                ? headerKnowledgeGraph.getPillText().toString()
+                : null;
         String focusedId = canvasView != null ? canvasView.getFocusedNodeId() : null;
         int statusFilter = canvasView != null ? canvasView.getStatusFilter() : KnowledgeGraph3DView.STATUS_ALL;
         fullscreenGraphDialog = KnowledgeGraphFullscreenDialog.show(
@@ -227,13 +226,13 @@ public final class KnowledgeGraphFragment extends Fragment {
             canvasView.setOnNodeSelectedListener(null);
         }
         root = null;
+        headerKnowledgeGraph = null;
         canvasView = null;
         tvSelectedNodeTitle = null;
         tvSelectedNodeMeta = null;
         tvNodeSeverity = null;
         badgeNodeSeverity = null;
         tvDiagnosticSummary = null;
-        tvSubjectPill = null;
         btnGraphZoomIn = null;
         btnGraphZoomOut = null;
         btnGraphRecenter = null;
@@ -242,10 +241,8 @@ public final class KnowledgeGraphFragment extends Fragment {
         filterGap = null;
         filterFragile = null;
         filterMastered = null;
-        btnGraphSubjectPicker = null;
         btnAskAiTutor = null;
         btnStudyNow = null;
-        btnGraphAvatar = null;
         super.onDestroyView();
     }
 }

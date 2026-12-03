@@ -11,6 +11,11 @@ import android.widget.ImageView;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.lifecycle.DefaultLifecycleObserver;
+import androidx.lifecycle.LifecycleOwner;
+
+import com.example.ltud.core.components.AppHeaderView;
+import com.example.ltud.core.preferences.AppPreferences;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -49,16 +54,45 @@ public final class ProfileAvatarStorage {
     private ProfileAvatarStorage() {
     }
 
+    /**
+     * Binds the persisted user avatar into {@code header} whenever {@code owner} resumes,
+     * keeping the header synchronized without duplicate {@code onResume()} overrides.
+     */
+    public static void bindHeaderOnResume(
+            @NonNull LifecycleOwner owner,
+            @NonNull AppHeaderView header
+    ) {
+        owner.getLifecycle().addObserver(new DefaultLifecycleObserver() {
+            @Override
+            public void onResume(@NonNull LifecycleOwner lifecycleOwner) {
+                header.bindAvatar((avatarView, fallbackResId) -> bindAvatarAsync(
+                        avatarView,
+                        new AppPreferences(avatarView.getContext()).getProfileAvatarPath(),
+                        fallbackResId
+                ));
+            }
+
+            @Override
+            public void onDestroy(@NonNull LifecycleOwner lifecycleOwner) {
+                lifecycleOwner.getLifecycle().removeObserver(this);
+            }
+        });
+    }
+
     public static void bindAvatarAsync(
             @NonNull ImageView imageView,
             @Nullable String avatarPath,
             @DrawableRes int fallbackResId
     ) {
-        imageView.setTag(avatarPath);
         if (avatarPath == null || avatarPath.trim().isEmpty()) {
+            imageView.setTag(null);
             imageView.setImageResource(fallbackResId);
             return;
         }
+        if (avatarPath.equals(imageView.getTag())) {
+            return;
+        }
+        imageView.setTag(avatarPath);
 
         DISK_EXECUTOR.execute(() -> {
             Bitmap bitmap = decodeAvatarFile(avatarPath);

@@ -9,8 +9,11 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
+import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.ui.FormValidator;
+import com.example.ltud.feature.home.BottomNavHelper;
 import com.example.ltud.feature.home.MainActivity;
+import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
@@ -19,14 +22,13 @@ import com.google.android.material.textfield.TextInputLayout;
 public final class CreateFlashcardFragment extends Fragment {
 
     private View root;
+    private AppHeaderView headerTopBar;
     private TextView tvLinkedNodePill;
     private TextInputLayout tilFront;
     private TextInputLayout tilBack;
     private TextInputEditText edtFront;
     private TextInputEditText edtBack;
     private ChipGroup chipSubjects;
-    private View btnTopBarSearch;
-    private View btnTopBarAvatar;
     private View btnAiGenerateFlashcard;
     private View btnSaveAndStart;
     private View btnSaveAndNext;
@@ -44,8 +46,7 @@ public final class CreateFlashcardFragment extends Fragment {
     }
 
     private void initViews(@NonNull View view) {
-        TextView tvTopBarTitle = view.findViewById(R.id.tvTopBarTitle);
-        tvTopBarTitle.setText(R.string.flashcard_title);
+        headerTopBar = view.findViewById(R.id.headerTopBar);
 
         tvLinkedNodePill = view.findViewById(R.id.tvLinkedNodePill);
         tilFront = view.findViewById(R.id.tilFlashcardFront);
@@ -53,8 +54,6 @@ public final class CreateFlashcardFragment extends Fragment {
         edtFront = view.findViewById(R.id.edtFlashcardFront);
         edtBack = view.findViewById(R.id.edtFlashcardBack);
         chipSubjects = view.findViewById(R.id.chipGroupSubjects);
-        btnTopBarSearch = view.findViewById(R.id.btnTopBarSearch);
-        btnTopBarAvatar = view.findViewById(R.id.btnTopBarAvatar);
         btnAiGenerateFlashcard = view.findViewById(R.id.btnAiGenerateFlashcard);
         btnSaveAndStart = view.findViewById(R.id.btnSaveAndStart);
         btnSaveAndNext = view.findViewById(R.id.btnSaveAndNext);
@@ -73,12 +72,9 @@ public final class CreateFlashcardFragment extends Fragment {
             }
         });
 
-        btnTopBarSearch.setOnClickListener(v -> showPreviewNotice(v));
-        btnTopBarAvatar.setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).selectTab(R.id.nav_profile);
-            }
-        });
+        ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerTopBar);
+        headerTopBar.setOnActionClickListener(v -> showPreviewNotice(v));
+        BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
         btnAiGenerateFlashcard.setOnClickListener(v -> showPreviewNotice(v));
 
         btnSaveAndStart.setOnClickListener(v -> {
@@ -113,14 +109,13 @@ public final class CreateFlashcardFragment extends Fragment {
     @Override
     public void onDestroyView() {
         root = null;
+        headerTopBar = null;
         tvLinkedNodePill = null;
         tilFront = null;
         tilBack = null;
         edtFront = null;
         edtBack = null;
         chipSubjects = null;
-        btnTopBarSearch = null;
-        btnTopBarAvatar = null;
         btnAiGenerateFlashcard = null;
         btnSaveAndStart = null;
         btnSaveAndNext = null;

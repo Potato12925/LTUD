@@ -29,7 +29,6 @@ import com.google.android.material.snackbar.Snackbar;
 
 public class MainActivity extends AppCompatActivity {
 
-    public static final String EXTRA_SELECTED_TAB = "extra_selected_tab";
     public static final String EXTRA_TARGET_TAB = "com.example.ltud.EXTRA_TARGET_TAB";
     private static final String STATE_SELECTED_TAB = "state_selected_tab";
 
@@ -80,15 +79,11 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private static int getRequestedTab(@Nullable Intent intent) {
+    public static int getRequestedTab(@Nullable Intent intent) {
         if (intent == null) {
             return 0;
         }
-        int targetTab = intent.getIntExtra(EXTRA_TARGET_TAB, 0);
-        if (targetTab != 0) {
-            return targetTab;
-        }
-        return intent.getIntExtra(EXTRA_SELECTED_TAB, 0);
+        return intent.getIntExtra(EXTRA_TARGET_TAB, 0);
     }
 
     private void setupNavigation(boolean isInitialCreate) {

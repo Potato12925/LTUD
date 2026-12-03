@@ -7,103 +7,17 @@
     android:orientation="vertical">
 
     <!-- Top App Bar -->
-    <LinearLayout
+    <com.example.ltud.core.components.AppHeaderView
+        android:id="@+id/headerKnowledgeGraph"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/lg_header_height"
-        android:background="@color/lg_surface"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="@dimen/lg_screen_padding">
-
-        <FrameLayout
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="@drawable/bg_lg_brand_logo_accent"
-            android:elevation="1dp">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:contentDescription="@string/common_brand_logo_desc"
-                android:src="@drawable/ic_brand_graph_tri" />
-        </FrameLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/graph_title"
-                android:textColor="@color/lg_text_primary"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/graph_subtitle"
-                android:textColor="@color/lg_text_secondary"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/btnGraphSubjectPicker"
-            android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:background="@drawable/bg_lg_pill_surface"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingHorizontal="12dp">
-
-            <TextView
-                android:id="@+id/tvGraphSubjectPill"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/graph_subject_pill"
-                android:textColor="@color/lg_primary_accent"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <ImageView
-                android:layout_width="8dp"
-                android:layout_height="5dp"
-                android:layout_marginStart="4dp"
-                android:contentDescription="@string/graph_subject_pill"
-                android:src="@drawable/ic_chevron_down" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/btnGraphAvatar"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_lg_avatar_circle"
-            android:clickable="true"
-            android:contentDescription="@string/common_avatar_desc"
-            android:focusable="true"
-            android:gravity="center"
-            android:text="@string/common_avatar_initials"
-            android:textColor="@color/lg_primary"
-            android:textSize="12sp"
-            android:textStyle="bold" />
-    </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/lg_border_card" />
+        android:layout_height="wrap_content"
+        app:headerBrandBackground="@drawable/bg_lg_brand_logo_accent"
+        app:headerBrandIcon="@drawable/ic_brand_graph_tri"
+        app:headerPillShowChevron="true"
+        app:headerPillText="@string/graph_subject_pill"
+        app:headerShowAvatar="true"
+        app:headerSubtitle="@string/graph_subtitle"
+        app:headerTitle="@string/graph_title" />
 
     <ScrollView
         android:layout_width="match_parent"

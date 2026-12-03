@@ -7,74 +7,21 @@
     android:background="@color/home_background">
 
     <!-- 1. Top App Bar -->
-    <LinearLayout
-        android:id="@+id/topAppBar"
+    <com.example.ltud.core.components.AppHeaderView
+        android:id="@+id/headerHome"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@color/home_background"
-        android:gravity="center_vertical"
-        android:minHeight="64dp"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="10dp"
+        app:headerActionContentDescription="@string/home_search_cd"
+        app:headerActionIcon="@drawable/ic_search"
+        app:headerBrandBackground="@drawable/bg_home_logo"
+        app:headerBrandIcon="@drawable/ic_learngraph_nodes"
+        app:headerDividerColor="@color/home_border_indigo"
+        app:headerShowAvatar="true"
+        app:headerSurfaceColor="@color/home_background"
+        app:headerTitle="@string/app_name"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <FrameLayout
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:background="@drawable/bg_home_logo">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:contentDescription="@string/app_name"
-                android:src="@drawable/ic_learngraph_nodes" />
-        </FrameLayout>
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
-            android:text="@string/app_name"
-            android:textColor="@color/home_text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <ImageButton
-            android:id="@+id/btnSearch"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/home_search_cd"
-            android:padding="14dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_search" />
-
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/ivAvatar"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="4dp"
-            android:clickable="true"
-            android:contentDescription="@string/home_avatar_cd"
-            android:focusable="true"
-            android:scaleType="centerCrop"
-            android:src="@drawable/img_avatar_student"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.LearnGraph.Circle" />
-    </LinearLayout>
-
-    <View
-        android:id="@+id/topAppBarDivider"
-        android:layout_width="0dp"
-        android:layout_height="1dp"
-        android:background="@color/home_border_indigo"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/topAppBar" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <!-- Scrollable Main Content -->
     <androidx.core.widget.NestedScrollView
@@ -86,7 +33,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/topAppBarDivider">
+        app:layout_constraintTop_toBottomOf="@id/headerHome">
 
         <LinearLayout
             android:layout_width="match_parent"

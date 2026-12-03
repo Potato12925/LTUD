@@ -137,7 +137,6 @@
 
     <!-- Home Screen -->
     <string name="home_search_cd">Tìm kiếm môn học hoặc khái niệm</string>
-    <string name="home_avatar_cd">Hồ sơ học viên</string>
     <string name="home_greeting_title">Chào buổi sáng, Trí 👋</string>
     <string name="home_greeting_subtitle">Sẵn sàng cho phiên học vi mô hôm nay chưa?</string>
     <string name="home_streak_emoji">🔥</string>
@@ -282,6 +281,8 @@
     <string name="nav_profile">Hồ sơ</string>
 
     <!-- Common Header & Notices -->
+    <string name="common_back_desc">Quay lại</string>
+    <string name="common_action_desc">Thao tác</string>
     <string name="common_brand_overline">LEARNGRAPH AI</string>
     <string name="common_brand_logo_desc">Logo LearnGraph AI</string>
     <string name="common_search_desc">Tìm kiếm khóa học</string>
@@ -520,7 +521,6 @@
     <string name="tutor_subtitle">LearnGraph Socratic</string>
     <string name="tutor_topic_badge">Bellman-Ford</string>
     <string name="tutor_search_cd">Tìm kiếm trong hội thoại</string>
-    <string name="tutor_avatar_cd">Ảnh đại diện học viên</string>
     <string name="tutor_session_date_pill">Hôm nay • Phiên học 1-on-1</string>
     <string name="tutor_user_question">Tại sao trong bài toán Cái túi 0/1 (0/1 Knapsack), ta phải duyệt ngược mảng trọng lượng từ W về weight[i] khi tối ưu không gian xuống 1 chiều vậy ạ?</string>
     <string name="tutor_user_time">14:32</string>
@@ -547,10 +547,6 @@
     <string name="tutor_attach_cd">Đính kèm tài liệu</string>
     <string name="tutor_input_hint">Hỏi AI về khái niệm này…</string>
     <string name="tutor_send_cd">Gửi tin nhắn</string>
-    <string name="tutor_nav_home">Trang chủ</string>
-    <string name="tutor_nav_subjects">Môn học</string>
-    <string name="tutor_nav_review">Ôn tập</string>
-    <string name="tutor_nav_profile">Hồ sơ</string>
     <string name="tutor_code_copied">Đã sao chép đoạn mã vào khay nhớ tạm</string>
     <string name="tutor_helpful_recorded">Cảm ơn phản hồi của bạn</string>
     <string name="tutor_service_unavailable">Dịch vụ AI Tutor chưa được kết nối. Tin nhắn chưa được gửi.</string>

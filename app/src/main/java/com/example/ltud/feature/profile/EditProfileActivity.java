@@ -22,6 +22,7 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 
 import com.example.ltud.R;
+import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.feature.auth.AuthFormValidator;
@@ -34,10 +35,8 @@ public class EditProfileActivity extends AppCompatActivity {
     private static final String STATE_STAGED_AVATAR_PATH = "staged_avatar_path";
 
     private View rootEditProfile;
-    private View topEditProfileHeader;
+    private AppHeaderView headerEditProfile;
     private View scrollEditProfile;
-    private View btnEditBack;
-    private View btnHeaderSave;
     private View btnChangeAvatar;
     private ShapeableImageView ivEditAvatar;
     private TextView tvEditStudentMeta;
@@ -71,7 +70,7 @@ public class EditProfileActivity extends AppCompatActivity {
         setContentView(R.layout.activity_edit_profile);
         appPreferences = new AppPreferences(getApplicationContext());
         initViews();
-        SystemBarInsets.applyTopBarPadding(topEditProfileHeader);
+        headerEditProfile.applyTopBarInsets();
         SystemBarInsets.applyBottomAndImePadding(scrollEditProfile);
         setupData(savedInstanceState);
         setupListeners();
@@ -94,10 +93,8 @@ public class EditProfileActivity extends AppCompatActivity {
 
     private void initViews() {
         rootEditProfile = findViewById(R.id.rootEditProfile);
-        topEditProfileHeader = findViewById(R.id.topEditProfileHeader);
+        headerEditProfile = findViewById(R.id.headerEditProfile);
         scrollEditProfile = findViewById(R.id.scrollEditProfile);
-        btnEditBack = findViewById(R.id.btnEditBack);
-        btnHeaderSave = findViewById(R.id.btnHeaderSave);
         btnChangeAvatar = findViewById(R.id.btnChangeAvatar);
         ivEditAvatar = findViewById(R.id.ivEditAvatar);
         tvEditStudentMeta = findViewById(R.id.tvEditStudentMeta);
@@ -157,11 +154,11 @@ public class EditProfileActivity extends AppCompatActivity {
 
     private void setupListeners() {
         View.OnClickListener dismissListener = v -> finish();
-        btnEditBack.setOnClickListener(dismissListener);
+        headerEditProfile.setOnBackClickListener(dismissListener);
         btnCancelEdit.setOnClickListener(dismissListener);
 
         View.OnClickListener saveListener = v -> saveProfileChanges();
-        btnHeaderSave.setOnClickListener(saveListener);
+        headerEditProfile.setOnTextActionClickListener(saveListener);
         btnSaveChanges.setOnClickListener(saveListener);
 
         btnChangeAvatar.setOnClickListener(v -> pickAvatarLauncher.launch("image/*"));
@@ -342,7 +339,7 @@ public class EditProfileActivity extends AppCompatActivity {
 
     private void setSaveEnabled(boolean enabled) {
         isSavingOrStaging = !enabled;
-        btnHeaderSave.setEnabled(enabled);
+        headerEditProfile.setTextActionEnabled(enabled);
         btnSaveChanges.setEnabled(enabled);
     }
 

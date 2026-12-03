@@ -27,6 +27,9 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.ltud.R;
+import com.example.ltud.core.components.AppHeaderView;
+import com.example.ltud.feature.home.BottomNavHelper;
+import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import com.google.android.material.snackbar.Snackbar;
 
 public class SlideScannerActivity extends AppCompatActivity {
@@ -34,9 +37,8 @@ public class SlideScannerActivity extends AppCompatActivity {
     private static final String STATE_SELECTED_IMAGE_URI = "state_selected_image_uri";
 
     private View rootScanner;
-    private View topHeader;
+    private AppHeaderView headerScanner;
     private View bottomCtaBar;
-    private View btnBack;
     private TextView tvBannerPageSubject;
     private ImageView ivSlidePreview;
     private View chipRetakeAngle;
@@ -85,9 +87,8 @@ public class SlideScannerActivity extends AppCompatActivity {
 
     private void initViews() {
         rootScanner = findViewById(R.id.rootScanner);
-        topHeader = findViewById(R.id.topHeader);
+        headerScanner = findViewById(R.id.headerScanner);
         bottomCtaBar = findViewById(R.id.bottomCtaBar);
-        btnBack = findViewById(R.id.btnBack);
         tvBannerPageSubject = findViewById(R.id.tvBannerPageSubject);
         ivSlidePreview = findViewById(R.id.ivSlidePreview);
         chipRetakeAngle = findViewById(R.id.chipRetakeAngle);
@@ -100,21 +101,16 @@ public class SlideScannerActivity extends AppCompatActivity {
     }
 
     private void applyInsets() {
-        int headerLeft = topHeader.getPaddingLeft();
-        int headerTop = topHeader.getPaddingTop();
-        int headerRight = topHeader.getPaddingRight();
-        int headerBottom = topHeader.getPaddingBottom();
+        headerScanner.applyTopBarInsets();
 
         int footerLeft = bottomCtaBar.getPaddingLeft();
         int footerTop = bottomCtaBar.getPaddingTop();
         int footerRight = bottomCtaBar.getPaddingRight();
         int footerBottom = bottomCtaBar.getPaddingBottom();
 
-        ViewCompat.setOnApplyWindowInsetsListener(rootScanner, (view, windowInsets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(bottomCtaBar, (view, windowInsets) -> {
             Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-            topHeader.setPadding(headerLeft + bars.left, headerTop + bars.top,
-                    headerRight + bars.right, headerBottom);
-            bottomCtaBar.setPadding(footerLeft + bars.left, footerTop,
+            view.setPadding(footerLeft + bars.left, footerTop,
                     footerRight + bars.right, footerBottom + bars.bottom);
             return windowInsets;
         });
@@ -210,7 +206,9 @@ public class SlideScannerActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        btnBack.setOnClickListener(v -> finish());
+        ProfileAvatarStorage.bindHeaderOnResume(this, headerScanner);
+        headerScanner.setOnBackClickListener(v -> finish());
+        BottomNavHelper.bindSecondaryProfileAvatar(this, headerScanner);
 
         View.OnClickListener pickImageListener = v -> pickImageLauncher.launch("image/*");
         btnPickImage.setOnClickListener(pickImageListener);

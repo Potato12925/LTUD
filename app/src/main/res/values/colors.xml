@@ -44,8 +44,6 @@
     <color name="home_surface_chip">#F1F5F9</color>
     <color name="home_surface_pill_indigo">#B3EEF2FF</color>
     <color name="home_surface_pill_indigo_solid">#EEF2FF</color>
-    <color name="home_surface_nav">#F3EDF7</color>
-    <color name="home_nav_indicator">#E8DEF8</color>
 
     <!-- Borders & Dividers -->
     <color name="home_border_indigo">#EEF2FF</color>
@@ -185,8 +183,6 @@
     <color name="tutor_code_keyword">#A5B4FC</color>
     <color name="tutor_code_accent">#34D399</color>
     <color name="tutor_code_text">#E2E8F0</color>
-    <color name="tutor_nav_bg">#F3EDF7</color>
-    <color name="tutor_nav_inactive">#49454F</color>
     <color name="micro_bulb_tint">#744800</color>
     <color name="tutor_celebration_scrim">#800B1C30</color>
 

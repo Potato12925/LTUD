@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="AppHeaderView">
+        <attr name="headerTitle" format="string|reference" />
+        <attr name="headerOverline" format="string|reference" />
+        <attr name="headerSubtitle" format="string|reference" />
+        <attr name="headerShowBack" format="boolean" />
+        <attr name="headerBackIcon" format="reference" />
+        <attr name="headerBackContentDescription" format="string|reference" />
+        <attr name="headerShowBrand" format="boolean" />
+        <attr name="headerBrandIcon" format="reference" />
+        <attr name="headerBrandBackground" format="reference" />
+        <attr name="headerPillText" format="string|reference" />
+        <attr name="headerPillShowChevron" format="boolean" />
+        <attr name="headerActionIcon" format="reference" />
+        <attr name="headerActionContentDescription" format="string|reference" />
+        <attr name="headerTextAction" format="string|reference" />
+        <attr name="headerShowAvatar" format="boolean" />
+        <attr name="headerAvatarFallback" format="reference" />
+        <attr name="headerShowDivider" format="boolean" />
+        <attr name="headerDividerColor" format="color|reference" />
+        <attr name="headerSurfaceColor" format="color|reference" />
+        <attr name="headerCompact" format="boolean" />
+    </declare-styleable>
+</resources>

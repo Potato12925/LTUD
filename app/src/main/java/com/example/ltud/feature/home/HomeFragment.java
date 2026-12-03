@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -14,9 +13,9 @@ import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
+import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.components.KnowledgeGraph3DView;
 import com.example.ltud.core.components.KnowledgeGraphFullscreenDialog;
-import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import com.example.ltud.feature.scanner.SlideScannerActivity;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -25,8 +24,7 @@ import com.google.android.material.snackbar.Snackbar;
 public final class HomeFragment extends Fragment {
 
     private View homeRoot;
-    private View btnSearch;
-    private ImageView ivAvatar;
+    private AppHeaderView headerHome;
     private View btnViewGraphDetails;
     private View btnStartPath;
     private View cardQuickScan;
@@ -52,22 +50,9 @@ public final class HomeFragment extends Fragment {
         setupListeners();
     }
 
-    @Override
-    public void onResume() {
-        super.onResume();
-        if (ivAvatar != null && getContext() != null) {
-            ProfileAvatarStorage.bindAvatarAsync(
-                    ivAvatar,
-                    new AppPreferences(getContext()).getProfileAvatarPath(),
-                    R.drawable.img_avatar_student
-            );
-        }
-    }
-
     private void initViews(@NonNull View view) {
         homeRoot = view.findViewById(R.id.homeRoot);
-        btnSearch = view.findViewById(R.id.btnSearch);
-        ivAvatar = view.findViewById(R.id.ivAvatar);
+        headerHome = view.findViewById(R.id.headerHome);
         btnViewGraphDetails = view.findViewById(R.id.btnViewGraphDetails);
         btnStartPath = view.findViewById(R.id.btnStartPath);
         cardQuickScan = view.findViewById(R.id.cardQuickScan);
@@ -141,7 +126,8 @@ public final class HomeFragment extends Fragment {
                 ((MainActivity) getActivity()).openMicroSession();
             }
         });
-        btnSearch.setOnClickListener(v -> showInDevelopmentMessage());
+        ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerHome);
+        headerHome.setOnActionClickListener(v -> showInDevelopmentMessage());
 
         miniGraphView.setOnNodeSelectedListener(node -> {
             if (tvHomeGraphStatus != null) {
@@ -150,11 +136,7 @@ public final class HomeFragment extends Fragment {
         });
         btnExpandHomeGraph.setOnClickListener(v -> showFullscreenGraphDialog());
 
-        ivAvatar.setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).openProfileSettings();
-            }
-        });
+        BottomNavHelper.bindFragmentProfileAvatar(this, headerHome);
     }
 
     private void showFullscreenGraphDialog() {
@@ -206,8 +188,7 @@ public final class HomeFragment extends Fragment {
             miniGraphView.setOnNodeSelectedListener(null);
         }
         homeRoot = null;
-        btnSearch = null;
-        ivAvatar = null;
+        headerHome = null;
         btnViewGraphDetails = null;
         btnStartPath = null;
         cardQuickScan = null;
