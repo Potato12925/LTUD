@@ -1,5 +1,6 @@
 package com.example.ltud.feature.home;
 
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
@@ -15,6 +16,7 @@ import androidx.fragment.app.FragmentManager;
 import com.example.ltud.R;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.feature.graph.KnowledgeGraphFragment;
+import com.example.ltud.feature.profile.ProfileActivity;
 import com.example.ltud.feature.review.CreateFlashcardFragment;
 import com.example.ltud.feature.review.ReviewAnalyticsFragment;
 import com.example.ltud.feature.review.SpacedRepetitionFragment;
@@ -28,11 +30,20 @@ import com.google.android.material.snackbar.Snackbar;
 public class MainActivity extends AppCompatActivity {
 
     public static final String EXTRA_SELECTED_TAB = "extra_selected_tab";
+    public static final String EXTRA_TARGET_TAB = "com.example.ltud.EXTRA_TARGET_TAB";
     private static final String STATE_SELECTED_TAB = "state_selected_tab";
 
     private BottomNavigationView bottomNavigation;
     private int selectedTabId = R.id.nav_home;
     private boolean updatingSelectionProgrammatically;
+
+    @NonNull
+    public static Intent createTabIntent(@NonNull Context context, @IdRes int tabId) {
+        Intent intent = new Intent(context, MainActivity.class);
+        intent.putExtra(EXTRA_TARGET_TAB, tabId);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        return intent;
+    }
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -43,23 +54,41 @@ public class MainActivity extends AppCompatActivity {
         SystemBarInsets.applyToPadding(main);
 
         bottomNavigation = findViewById(R.id.bottomNavigation);
+        int initialRequestedTab = 0;
         if (savedInstanceState != null) {
             selectedTabId = savedInstanceState.getInt(STATE_SELECTED_TAB, R.id.nav_home);
-        } else if (getIntent() != null) {
-            selectedTabId = getIntent().getIntExtra(EXTRA_SELECTED_TAB, R.id.nav_home);
+        } else {
+            initialRequestedTab = getRequestedTab(getIntent());
+            if (initialRequestedTab != 0 && initialRequestedTab != R.id.nav_profile) {
+                selectedTabId = initialRequestedTab;
+            }
         }
 
         setupNavigation(savedInstanceState == null);
+        if (savedInstanceState == null && initialRequestedTab == R.id.nav_profile) {
+            openProfileSettings();
+        }
     }
 
     @Override
     protected void onNewIntent(@NonNull Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        int requestedTab = intent.getIntExtra(EXTRA_SELECTED_TAB, 0);
+        int requestedTab = getRequestedTab(intent);
         if (requestedTab != 0 && bottomNavigation != null) {
             selectTab(requestedTab);
         }
+    }
+
+    private static int getRequestedTab(@Nullable Intent intent) {
+        if (intent == null) {
+            return 0;
+        }
+        int targetTab = intent.getIntExtra(EXTRA_TARGET_TAB, 0);
+        if (targetTab != 0) {
+            return targetTab;
+        }
+        return intent.getIntExtra(EXTRA_SELECTED_TAB, 0);
     }
 
     private void setupNavigation(boolean isInitialCreate) {
@@ -68,11 +97,19 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             }
             int itemId = item.getItemId();
+            if (itemId == R.id.nav_profile) {
+                openProfileSettings();
+                return false;
+            }
             switchToTab(itemId);
             return true;
         });
 
         bottomNavigation.setOnItemReselectedListener(item -> {
+            if (item.getItemId() == R.id.nav_profile) {
+                openProfileSettings();
+                return;
+            }
             getSupportFragmentManager().popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
             switchToTab(item.getItemId());
         });
@@ -89,6 +126,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void selectTab(@IdRes int menuItemId) {
+        if (menuItemId == R.id.nav_profile) {
+            openProfileSettings();
+            return;
+        }
         selectedTabId = menuItemId;
         updatingSelectionProgrammatically = true;
         bottomNavigation.setSelectedItemId(menuItemId);
@@ -106,8 +147,6 @@ public class MainActivity extends AppCompatActivity {
             target = new SubjectsFragment();
         } else if (menuItemId == R.id.nav_review) {
             target = new ReviewAnalyticsFragment();
-        } else if (menuItemId == R.id.nav_profile) {
-            target = new ProfilePlaceholderFragment();
         } else {
             target = new HomeFragment();
         }
@@ -115,6 +154,10 @@ public class MainActivity extends AppCompatActivity {
         fm.beginTransaction()
                 .replace(R.id.fragmentContainer, target)
                 .commit();
+    }
+
+    public void openProfileSettings() {
+        startActivity(new Intent(this, ProfileActivity.class));
     }
 
     public void openKnowledgeGraph(@Nullable String subjectName) {

@@ -1,0 +1,274 @@
+package com.example.ltud.feature.profile;
+
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.res.Configuration;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.activity.EdgeToEdge;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
+
+import com.example.ltud.R;
+import com.example.ltud.core.preferences.AppPreferences;
+import com.example.ltud.core.ui.SystemBarInsets;
+import com.example.ltud.core.ui.ThemeModeHelper;
+import com.example.ltud.feature.auth.LoginActivity;
+import com.example.ltud.feature.home.MainActivity;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.imageview.ShapeableImageView;
+import com.google.android.material.snackbar.Snackbar;
+
+public class ProfileActivity extends AppCompatActivity {
+    private static final int SAMPLE_STREAK_DAYS = 14;
+    private static final int SAMPLE_MASTERY_PERCENT = 78;
+    private static final int SAMPLE_CONCEPTS_COUNT = 124;
+
+    private View rootProfile;
+    private View topProfileHeader;
+    private View btnShareProfile;
+    private ShapeableImageView ivProfileAvatar;
+    private TextView tvProfileName;
+    private TextView tvProfileSchoolMajor;
+    private View btnEditProfile;
+    private TextView tvProfileStreakValue;
+    private TextView tvProfileMasteryValue;
+    private TextView tvProfileConceptsValue;
+    private View rowDailyGoal;
+    private TextView tvDailyGoalBadge;
+    private View rowSpacedRepetition;
+    private SwitchCompat switchSpacedRepetition;
+    private View rowSocraticAi;
+    private SwitchCompat switchSocraticAi;
+    private View rowDarkMode;
+    private SwitchCompat switchDarkMode;
+    private View rowOfflineSync;
+    private View rowLogout;
+    private BottomNavigationView bottomNav;
+
+    private AppPreferences appPreferences;
+    private boolean suppressSwitchCallbacks;
+
+    private final ActivityResultLauncher<Intent> editProfileLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
+                if (result.getResultCode() == RESULT_OK) {
+                    renderProfileHeader();
+                    renderDailyGoalBadge();
+                    showFeedback(R.string.profile_updated_message);
+                }
+            });
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_profile);
+        appPreferences = new AppPreferences(getApplicationContext());
+        initViews();
+        SystemBarInsets.applyTopBarPadding(topProfileHeader);
+        setupData();
+        setupListeners();
+    }
+
+    private void initViews() {
+        rootProfile = findViewById(R.id.rootProfile);
+        topProfileHeader = findViewById(R.id.topProfileHeader);
+        btnShareProfile = findViewById(R.id.btnShareProfile);
+        ivProfileAvatar = findViewById(R.id.ivProfileAvatar);
+        tvProfileName = findViewById(R.id.tvProfileName);
+        tvProfileSchoolMajor = findViewById(R.id.tvProfileSchoolMajor);
+        btnEditProfile = findViewById(R.id.btnEditProfile);
+        tvProfileStreakValue = findViewById(R.id.tvProfileStreakValue);
+        tvProfileMasteryValue = findViewById(R.id.tvProfileMasteryValue);
+        tvProfileConceptsValue = findViewById(R.id.tvProfileConceptsValue);
+        rowDailyGoal = findViewById(R.id.rowDailyGoal);
+        tvDailyGoalBadge = findViewById(R.id.tvDailyGoalBadge);
+        rowSpacedRepetition = findViewById(R.id.rowSpacedRepetition);
+        switchSpacedRepetition = findViewById(R.id.switchSpacedRepetition);
+        rowSocraticAi = findViewById(R.id.rowSocraticAi);
+        switchSocraticAi = findViewById(R.id.switchSocraticAi);
+        rowDarkMode = findViewById(R.id.rowDarkMode);
+        switchDarkMode = findViewById(R.id.switchDarkMode);
+        rowOfflineSync = findViewById(R.id.rowOfflineSync);
+        rowLogout = findViewById(R.id.rowLogout);
+        bottomNav = findViewById(R.id.bottomNav);
+    }
+
+    private void setupData() {
+        renderProfileHeader();
+        renderDailyGoalBadge();
+        renderSettings();
+        bottomNav.setSelectedItemId(R.id.nav_profile);
+    }
+
+    private void renderProfileHeader() {
+        String name = appPreferences.getProfileName(getString(R.string.profile_default_name));
+        tvProfileName.setText(name);
+        tvProfileSchoolMajor.setText(loadCompactAffiliation());
+        ProfileAvatarStorage.bindAvatarAsync(
+                ivProfileAvatar,
+                appPreferences.getProfileAvatarPath(),
+                R.drawable.img_avatar_student
+        );
+
+        tvProfileStreakValue.setText(getResources().getQuantityString(
+                R.plurals.profile_stat_streak_days, SAMPLE_STREAK_DAYS, SAMPLE_STREAK_DAYS));
+        tvProfileMasteryValue.setText(
+                getString(R.string.profile_stat_mastery_value, SAMPLE_MASTERY_PERCENT));
+        tvProfileConceptsValue.setText(
+                getString(R.string.profile_stat_concepts_value, SAMPLE_CONCEPTS_COUNT));
+    }
+
+    private void renderDailyGoalBadge() {
+        tvDailyGoalBadge.setText(
+                getString(R.string.profile_goal_minutes_format, appPreferences.getDailyGoalMinutes()));
+    }
+
+    private void renderSettings() {
+        suppressSwitchCallbacks = true;
+        switchSpacedRepetition.setChecked(appPreferences.isSpacedRepetitionReminderEnabled());
+        switchSocraticAi.setChecked(appPreferences.isSocraticAiEnabled());
+        switchDarkMode.setChecked(resolveCurrentDarkModeState());
+        suppressSwitchCallbacks = false;
+    }
+
+    @NonNull
+    private String loadCompactAffiliation() {
+        String schoolMajor = appPreferences.getProfileSchoolMajor(
+                getString(R.string.profile_default_school_major));
+        return ProfileDisplayHelper.formatCompactAffiliation(
+                schoolMajor, getString(R.string.profile_default_short_major));
+    }
+
+    private void setupListeners() {
+        btnShareProfile.setOnClickListener(v -> shareProfileSummary());
+        btnEditProfile.setOnClickListener(v ->
+                editProfileLauncher.launch(new Intent(this, EditProfileActivity.class)));
+        rowDailyGoal.setOnClickListener(v -> showDailyGoalPicker());
+
+        rowSpacedRepetition.setOnClickListener(v -> switchSpacedRepetition.toggle());
+        switchSpacedRepetition.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (!suppressSwitchCallbacks) {
+                appPreferences.setSpacedRepetitionReminderEnabled(isChecked);
+            }
+        });
+
+        rowSocraticAi.setOnClickListener(v -> switchSocraticAi.toggle());
+        switchSocraticAi.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (!suppressSwitchCallbacks) {
+                appPreferences.setSocraticAiEnabled(isChecked);
+            }
+        });
+
+        rowDarkMode.setOnClickListener(v -> switchDarkMode.toggle());
+        switchDarkMode.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (suppressSwitchCallbacks) {
+                return;
+            }
+            appPreferences.setDarkModeEnabled(isChecked);
+            ThemeModeHelper.applyThemeMode(isChecked);
+        });
+
+        rowOfflineSync.setOnClickListener(v -> showFeedback(R.string.profile_offline_sync_message));
+        rowLogout.setOnClickListener(v -> showLogoutConfirmationDialog());
+
+        bottomNav.setOnItemSelectedListener(item -> {
+            int itemId = item.getItemId();
+            if (itemId == R.id.nav_profile) {
+                return true;
+            }
+            if (itemId == R.id.nav_home || itemId == R.id.nav_subjects || itemId == R.id.nav_review) {
+                startActivity(MainActivity.createTabIntent(this, itemId));
+                finish();
+                return true;
+            }
+            return false;
+        });
+    }
+
+    private boolean resolveCurrentDarkModeState() {
+        if (appPreferences.hasDarkModePreference()) {
+            return appPreferences.isDarkModeEnabled();
+        }
+        int nightFlags = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return nightFlags == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    private void showDailyGoalPicker() {
+        int[] options = AppPreferences.DAILY_GOAL_OPTIONS;
+        String[] labels = new String[options.length];
+        int currentMinutes = appPreferences.getDailyGoalMinutes();
+        int checkedIndex = 0;
+        for (int i = 0; i < options.length; i++) {
+            labels[i] = getString(R.string.profile_goal_minutes_format, options[i]);
+            if (options[i] == currentMinutes) {
+                checkedIndex = i;
+            }
+        }
+
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.profile_goal_picker_title)
+                .setSingleChoiceItems(labels, checkedIndex, (dialog, which) -> {
+                    int selectedMinutes = options[which];
+                    appPreferences.setDailyGoalMinutes(selectedMinutes);
+                    renderDailyGoalBadge();
+                    dialog.dismiss();
+                })
+                .show();
+    }
+
+    private void shareProfileSummary() {
+        String name = appPreferences.getProfileName(getString(R.string.profile_default_name));
+        String streakText = getResources().getQuantityString(
+                R.plurals.profile_stat_streak_days, SAMPLE_STREAK_DAYS, SAMPLE_STREAK_DAYS);
+        String summary = getString(
+                R.string.profile_share_text_format,
+                name,
+                loadCompactAffiliation(),
+                streakText,
+                SAMPLE_MASTERY_PERCENT,
+                SAMPLE_CONCEPTS_COUNT
+        );
+
+        Intent sendIntent = new Intent(Intent.ACTION_SEND);
+        sendIntent.setType("text/plain");
+        sendIntent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.profile_share_subject));
+        sendIntent.putExtra(Intent.EXTRA_TEXT, summary);
+        try {
+            startActivity(Intent.createChooser(sendIntent, getString(R.string.profile_share_cd)));
+        } catch (ActivityNotFoundException e) {
+            showFeedback(R.string.profile_share_unavailable);
+        }
+    }
+
+    private void showLogoutConfirmationDialog() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.profile_logout_confirm_title)
+                .setMessage(R.string.profile_logout_confirm_message)
+                .setNegativeButton(R.string.profile_logout_cancel_action, null)
+                .setPositiveButton(R.string.profile_logout_confirm_action,
+                        (dialog, which) -> performLogout())
+                .show();
+    }
+
+    private void performLogout() {
+        appPreferences.clearSession();
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
+    private void showFeedback(@StringRes int messageResId) {
+        Snackbar.make(rootProfile, messageResId, Snackbar.LENGTH_SHORT)
+                .setAnchorView(bottomNav)
+                .show();
+    }
+}

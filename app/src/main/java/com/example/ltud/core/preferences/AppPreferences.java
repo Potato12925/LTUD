@@ -3,11 +3,27 @@ package com.example.ltud.core.preferences;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-/** Stores entry choices without changing keys used by existing installations. */
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+/** Stores entry choices, profile metadata, and lightweight user settings. */
 public final class AppPreferences {
     private static final String PREFS_NAME = "learngraph_entry";
     private static final String KEY_GUEST_SELECTED = "guest_selected";
     private static final String KEY_ONBOARDING_COMPLETED = "onboarding_completed";
+
+    private static final String KEY_PROFILE_NAME = "profile_name";
+    private static final String KEY_PROFILE_EMAIL = "profile_email";
+    private static final String KEY_PROFILE_SCHOOL_MAJOR = "profile_school_major";
+    private static final String KEY_PROFILE_AVATAR_PATH = "profile_avatar_path";
+    private static final String KEY_DAILY_GOAL_MINUTES = "daily_goal_minutes";
+    private static final String KEY_SPACED_REPETITION_REMINDER = "spaced_repetition_reminder";
+    private static final String KEY_SOCRATIC_AI_ENABLED = "socratic_ai_enabled";
+    private static final String KEY_DARK_MODE_CONFIGURED = "dark_mode_configured";
+    private static final String KEY_DARK_MODE_ENABLED = "dark_mode_enabled";
+
+    public static final int DEFAULT_DAILY_GOAL_MINUTES = 15;
+    public static final int[] DAILY_GOAL_OPTIONS = {15, 30, 45};
 
     private final SharedPreferences preferences;
 
@@ -27,11 +43,106 @@ public final class AppPreferences {
                 .apply();
     }
 
+    public void clearSession() {
+        preferences.edit()
+                .putBoolean(KEY_GUEST_SELECTED, false)
+                .apply();
+    }
+
     public boolean isOnboardingCompleted() {
         return preferences.getBoolean(KEY_ONBOARDING_COMPLETED, false);
     }
 
     public void completeOnboarding() {
         preferences.edit().putBoolean(KEY_ONBOARDING_COMPLETED, true).apply();
+    }
+
+    @NonNull
+    public String getProfileName(@NonNull String fallback) {
+        return preferences.getString(KEY_PROFILE_NAME, fallback);
+    }
+
+    @NonNull
+    public String getProfileEmail(@NonNull String fallback) {
+        return preferences.getString(KEY_PROFILE_EMAIL, fallback);
+    }
+
+    @NonNull
+    public String getProfileSchoolMajor(@NonNull String fallback) {
+        return preferences.getString(KEY_PROFILE_SCHOOL_MAJOR, fallback);
+    }
+
+    @Nullable
+    public String getProfileAvatarPath() {
+        return preferences.getString(KEY_PROFILE_AVATAR_PATH, null);
+    }
+
+    public int getDailyGoalMinutes() {
+        return normalizeDailyGoalMinutes(
+                preferences.getInt(KEY_DAILY_GOAL_MINUTES, DEFAULT_DAILY_GOAL_MINUTES));
+    }
+
+    public void setDailyGoalMinutes(int minutes) {
+        preferences.edit()
+                .putInt(KEY_DAILY_GOAL_MINUTES, normalizeDailyGoalMinutes(minutes))
+                .apply();
+    }
+
+    public void saveProfile(
+            @NonNull String name,
+            @NonNull String email,
+            @NonNull String schoolMajor,
+            int dailyGoalMinutes,
+            @Nullable String avatarPath
+    ) {
+        SharedPreferences.Editor editor = preferences.edit()
+                .putString(KEY_PROFILE_NAME, name)
+                .putString(KEY_PROFILE_EMAIL, email)
+                .putString(KEY_PROFILE_SCHOOL_MAJOR, schoolMajor)
+                .putInt(KEY_DAILY_GOAL_MINUTES, normalizeDailyGoalMinutes(dailyGoalMinutes));
+        if (avatarPath != null) {
+            editor.putString(KEY_PROFILE_AVATAR_PATH, avatarPath);
+        }
+        editor.apply();
+    }
+
+    public static int normalizeDailyGoalMinutes(int minutes) {
+        for (int option : DAILY_GOAL_OPTIONS) {
+            if (option == minutes) {
+                return minutes;
+            }
+        }
+        return DEFAULT_DAILY_GOAL_MINUTES;
+    }
+
+    public boolean isSpacedRepetitionReminderEnabled() {
+        return preferences.getBoolean(KEY_SPACED_REPETITION_REMINDER, true);
+    }
+
+    public void setSpacedRepetitionReminderEnabled(boolean enabled) {
+        preferences.edit().putBoolean(KEY_SPACED_REPETITION_REMINDER, enabled).apply();
+    }
+
+    public boolean isSocraticAiEnabled() {
+        return preferences.getBoolean(KEY_SOCRATIC_AI_ENABLED, true);
+    }
+
+    public void setSocraticAiEnabled(boolean enabled) {
+        preferences.edit().putBoolean(KEY_SOCRATIC_AI_ENABLED, enabled).apply();
+    }
+
+    public boolean hasDarkModePreference() {
+        return preferences.getBoolean(KEY_DARK_MODE_CONFIGURED, false);
+    }
+
+    public boolean isDarkModeEnabled() {
+        return preferences.getBoolean(KEY_DARK_MODE_ENABLED, false);
+    }
+
+    public void setDarkModeEnabled(boolean enabled) {
+        preferences.edit()
+                .putBoolean(KEY_DARK_MODE_CONFIGURED, true)
+                .putBoolean(KEY_DARK_MODE_ENABLED, enabled)
+                .apply();
     }
 }

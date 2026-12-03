@@ -217,7 +217,6 @@
     <string name="home_nav_review">Ôn tập</string>
     <string name="home_nav_profile">Hồ sơ</string>
     <string name="home_feature_in_development">Tính năng đang được phát triển trong các giai đoạn tiếp theo</string>
-    <string name="home_profile_replay_prompt">Bạn đang xem giao diện mẫu Trang chủ</string>
 
     <!-- Slide Scanner Screen -->
     <string name="scanner_back_cd">Quay lại</string>
@@ -589,4 +588,62 @@
     <string name="micro_celebration_subtitle">Bạn đã hoàn thành toàn bộ lộ trình khắc phục lỗ hổng kiến thức này.</string>
     <string name="micro_celebration_back_tutor">Quay lại AI Tutor</string>
     <string name="micro_celebration_review">Xem lại bài học</string>
+
+    <!-- Profile & Settings Screen -->
+    <string name="profile_header_title">Hồ sơ &amp; Cài đặt</string>
+    <string name="profile_share_cd">Chia sẻ hồ sơ</string>
+    <string name="profile_avatar_cd">Ảnh đại diện học viên</string>
+    <string name="profile_default_name">Nguyễn Minh Trí</string>
+    <string name="profile_default_email">tri.nm@ptit.edu.vn</string>
+    <string name="profile_default_school_major">Học viện CNBCVT (PTIT) - CNTT</string>
+    <string name="profile_default_short_major">CNTT • PTIT</string>
+    <string name="profile_edit_action">Chỉnh sửa</string>
+    <plurals name="profile_stat_streak_days">
+        <item quantity="other">%1$d ngày</item>
+    </plurals>
+    <string name="profile_stat_streak_label">Chuỗi</string>
+    <string name="profile_stat_mastery_value">%1$d%%</string>
+    <string name="profile_stat_mastery_label">Thành thạo</string>
+    <string name="profile_stat_concepts_value">%1$d</string>
+    <string name="profile_stat_concepts_label">Khái niệm</string>
+    <string name="profile_section_learning_ai">HỌC TẬP &amp; AI</string>
+    <string name="profile_daily_goal_title">Mục tiêu hàng ngày</string>
+    <string name="profile_goal_minutes_format">%1$d phút</string>
+    <string name="profile_goal_picker_title">Chọn mục tiêu học mỗi ngày</string>
+    <string name="profile_spaced_repetition_title">Nhắc nhở Spaced Repetition</string>
+    <string name="profile_socratic_ai_title">Trợ giảng Socratic AI</string>
+    <string name="profile_section_system">HỆ THỐNG</string>
+    <string name="profile_dark_mode_title">Giao diện tối (Dark Mode)</string>
+    <string name="profile_offline_sync_title">Đồng bộ dữ liệu Offline</string>
+    <string name="profile_offline_sync_status">Đã đồng bộ</string>
+    <string name="profile_offline_sync_message">Dữ liệu học tập offline đã được đồng bộ trên thiết bị</string>
+    <string name="profile_logout_title">Đăng xuất</string>
+    <string name="profile_logout_confirm_title">Xác nhận đăng xuất</string>
+    <string name="profile_logout_confirm_message">Bạn có chắc muốn đăng xuất khỏi phiên hiện tại? Dữ liệu học tập đã lưu trên máy vẫn được giữ nguyên.</string>
+    <string name="profile_logout_confirm_action">Đăng xuất</string>
+    <string name="profile_logout_cancel_action">Ở lại</string>
+    <string name="profile_share_subject">Hồ sơ học tập LearnGraph AI</string>
+    <string name="profile_share_text_format">%1$s (%2$s) trên LearnGraph AI: Chuỗi %3$s • Thành thạo %4$d%% • %5$d khái niệm.</string>
+    <string name="profile_share_unavailable">Không tìm thấy ứng dụng để chia sẻ hồ sơ</string>
+    <string name="profile_updated_message">Đã cập nhật thông tin hồ sơ</string>
+
+    <!-- Edit Profile Screen -->
+    <string name="profile_edit_header_title">Chỉnh sửa thông tin</string>
+    <string name="profile_edit_back_cd">Quay lại</string>
+    <string name="profile_edit_header_save">Lưu</string>
+    <string name="profile_edit_change_avatar_cd">Thay đổi ảnh đại diện</string>
+    <string name="profile_edit_student_meta">MSSV: 20210892 • ĐH Công nghệ</string>
+    <string name="profile_edit_full_name_label">Họ và tên</string>
+    <string name="profile_edit_full_name_hint">Nhập họ và tên</string>
+    <string name="profile_edit_email_label">Email sinh viên</string>
+    <string name="profile_edit_email_hint">Nhập email sinh viên</string>
+    <string name="profile_edit_email_verified">Đã xác thực</string>
+    <string name="profile_edit_school_label">Trường &amp; Chuyên ngành</string>
+    <string name="profile_edit_school_hint">Nhập trường và chuyên ngành</string>
+    <string name="profile_edit_daily_goal_label">Mục tiêu học mỗi ngày</string>
+    <string name="profile_edit_save_changes">Lưu thay đổi</string>
+    <string name="profile_edit_cancel">Hủy</string>
+    <string name="profile_edit_error_school_required">Vui lòng nhập trường và chuyên ngành</string>
+    <string name="profile_edit_avatar_updated">Đã chọn ảnh đại diện mới. Nhấn Lưu để áp dụng.</string>
+    <string name="profile_edit_avatar_error">Không thể tải ảnh đại diện đã chọn. Vui lòng thử ảnh khác.</string>
 </resources>
