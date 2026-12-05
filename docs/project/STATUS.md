@@ -1,5 +1,12 @@
 # Project status
 
+## Reusable Header & Bottom Navigation unification — 3 December 2026
+
+- Added `core/components/AppHeaderView.java` (`component_app_header.xml`, `bg_lg_pill_touch_target.xml`, `values/attrs.xml`) as a pure-UI configurable top header supporting back button vs. brand icon, overline/title/subtitle, optional pill badge/picker (with `48dp` touch target), icon or text action button, circular avatar via `AvatarBinder`, bottom divider, detach tag cleanup, and `applyTopBarInsets()`.
+- Added `component_bottom_nav.xml` and `feature/home/BottomNavHelper.java` (`bindProfileActivity`, `bindSectionSubActivity`, `bindSecondaryProfileAvatar`, `bindFragmentProfileAvatar`) to share bottom navigation layout, tab-reselection routing, and `MainActivity.createTabIntent(...)` navigation across `MainActivity`, `ProfileActivity`, and `AiTutorChatActivity`. Removed legacy `MainActivity.EXTRA_SELECTED_TAB` and orphaned header/nav resources.
+- Migrated `ProfileActivity`, `EditProfileActivity`, `SlideScannerActivity`, `AiTutorChatActivity`, `MicroSessionActivity`, `HomeFragment`, `SubjectsFragment`, `KnowledgeGraphFragment`, `ReviewAnalyticsFragment`, `CreateFlashcardFragment`, and `SpacedRepetitionFragment` to `AppHeaderView` and lifecycle-driven `ProfileAvatarStorage.bindHeaderOnResume()`.
+- Added `BottomNavHelperTest` (3 unit tests) and `SharedNavigationUiTest` (2 instrumented tests). Verified `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest --offline` passed (`BUILD SUCCESSFUL`; 20/20 JVM unit tests passed across 7 test suites, 0 failed, 0 skipped; 0 lint warnings on all new/updated header and bottom-nav components). Device/emulator visual inspection and `connectedDebugAndroidTest` were not run.
+
 ## Profile & Settings UI implementation — 3 December 2026
 
 - Implemented Figma section `05. Hồ sơ & Cài đặt (Profile & Settings)` (`3:2079` and `3:2014`) in `feature/profile/ProfileActivity.java` (`activity_profile.xml`) and `feature/profile/EditProfileActivity.java` (`activity_edit_profile.xml`), registered in `AndroidManifest.xml` with `exported="false"`, and wired from `MainActivity` (`nav_profile` and header avatar).

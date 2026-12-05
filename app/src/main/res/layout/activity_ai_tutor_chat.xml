@@ -8,92 +8,20 @@
     android:orientation="vertical">
 
     <!-- Top Header -->
-    <LinearLayout
+    <com.example.ltud.core.components.AppHeaderView
+        android:id="@+id/headerTutor"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:background="@color/tutor_panel_surface"
-        android:elevation="1dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp">
-
-        <FrameLayout
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="@drawable/bg_tutor_logo_box">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:layout_gravity="center"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_tutor_graph_logo" />
-        </FrameLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/tvTutorTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/inter_bold"
-                android:text="@string/tutor_title"
-                android:textColor="@color/tutor_heading"
-                android:textSize="16sp" />
-
-            <TextView
-                android:id="@+id/tvTutorSubtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/inter_medium"
-                android:text="@string/tutor_subtitle"
-                android:textColor="@color/tutor_subtitle"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvTopicBadge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_tutor_topic_pill"
-            android:ellipsize="end"
-            android:fontFamily="@font/inter_medium"
-            android:maxLines="1"
-            android:paddingHorizontal="10dp"
-            android:paddingVertical="4dp"
-            android:textColor="@color/welcome_primary"
-            android:textSize="11sp" />
-
-        <ImageButton
-            android:id="@+id/btnSearchChat"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="4dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/tutor_search_cd"
-            android:padding="10dp"
-            android:src="@drawable/ic_tutor_search" />
-
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/ivTutorAvatar"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="4dp"
-            android:contentDescription="@string/tutor_avatar_cd"
-            android:scaleType="centerCrop"
-            android:src="@drawable/ic_student_avatar"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
-    </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/tutor_panel_border" />
+        android:layout_height="wrap_content"
+        app:headerActionContentDescription="@string/tutor_search_cd"
+        app:headerActionIcon="@drawable/ic_tutor_search"
+        app:headerAvatarFallback="@drawable/ic_student_avatar"
+        app:headerBrandBackground="@drawable/bg_tutor_logo_box"
+        app:headerBrandIcon="@drawable/ic_tutor_graph_logo"
+        app:headerDividerColor="@color/tutor_panel_border"
+        app:headerShowAvatar="true"
+        app:headerSubtitle="@string/tutor_subtitle"
+        app:headerSurfaceColor="@color/tutor_panel_surface"
+        app:headerTitle="@string/tutor_title" />
 
     <!-- Dynamic Chat Timeline -->
     <androidx.recyclerview.widget.RecyclerView
@@ -192,14 +120,5 @@
     </LinearLayout>
 
     <!-- Material 3 Bottom Navigation Bar -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNavTutor"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/tutor_nav_bg"
-        app:itemActiveIndicatorStyle="@style/Widget.Material3.BottomNavigationView.ActiveIndicator"
-        app:itemIconTint="@color/tutor_nav_inactive"
-        app:itemTextColor="@color/tutor_nav_inactive"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/menu_tutor_bottom_nav" />
+    <include layout="@layout/component_bottom_nav" />
 </LinearLayout>

@@ -13,44 +13,19 @@
     android:orientation="vertical">
 
     <!-- Minimalist Top Navigation Bar -->
-    <LinearLayout
+    <com.example.ltud.core.components.AppHeaderView
+        android:id="@+id/headerMicroSession"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:background="@color/tutor_panel_surface"
-        android:elevation="1dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp">
-
-        <ImageButton
-            android:id="@+id/btnMicroBack"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:layout_marginStart="-4dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/micro_back_cd"
-            android:padding="10dp"
-            android:src="@drawable/ic_micro_back" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_weight="1"
-            android:fontFamily="@font/inter_semibold"
-            android:text="@string/micro_title"
-            android:textColor="@color/welcome_text"
-            android:textSize="16sp" />
-
-        <com.google.android.material.imageview.ShapeableImageView
-            android:id="@+id/ivMicroAvatar"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:contentDescription="@string/tutor_avatar_cd"
-            android:scaleType="centerCrop"
-            android:src="@drawable/ic_student_avatar"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full" />
-    </LinearLayout>
+        android:layout_height="wrap_content"
+        app:headerAvatarFallback="@drawable/ic_student_avatar"
+        app:headerBackContentDescription="@string/micro_back_cd"
+        app:headerBackIcon="@drawable/ic_micro_back"
+        app:headerCompact="true"
+        app:headerShowAvatar="true"
+        app:headerShowBack="true"
+        app:headerShowDivider="false"
+        app:headerSurfaceColor="@color/tutor_panel_surface"
+        app:headerTitle="@string/micro_title" />
 
     <!-- Scrollable Body Content -->
     <ScrollView

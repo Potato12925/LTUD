@@ -21,7 +21,10 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 
 import com.example.ltud.R;
+import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.ui.SystemBarInsets;
+import com.example.ltud.feature.home.BottomNavHelper;
+import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import com.example.ltud.feature.tutor.data.LocalSampleTutorDataSource;
 import com.example.ltud.feature.tutor.data.TutorDataSource;
 import com.example.ltud.feature.tutor.model.MicroSession;
@@ -50,6 +53,7 @@ public class MicroSessionActivity extends AppCompatActivity {
     private int currentStep = 1;
     private int selectedDurationMinutes = -1;
 
+    private AppHeaderView headerMicroSession;
     private TextView tvMicroTopicPill;
     private TextView tvMicroGoalTitle;
     private TextView tvMicroGoalSubtitle;
@@ -96,6 +100,7 @@ public class MicroSessionActivity extends AppCompatActivity {
     private void initViews() {
         View mainContent = findViewById(R.id.layoutMicroMain);
         SystemBarInsets.applyToPadding(mainContent);
+        headerMicroSession = findViewById(R.id.headerMicroSession);
         tvMicroTopicPill = findViewById(R.id.tvMicroTopicPill);
         tvMicroGoalTitle = findViewById(R.id.tvMicroGoalTitle);
         tvMicroGoalSubtitle = findViewById(R.id.tvMicroGoalSubtitle);
@@ -116,7 +121,9 @@ public class MicroSessionActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        findViewById(R.id.btnMicroBack).setOnClickListener(v -> finish());
+        ProfileAvatarStorage.bindHeaderOnResume(this, headerMicroSession);
+        headerMicroSession.setOnBackClickListener(v -> finish());
+        BottomNavHelper.bindSecondaryProfileAvatar(this, headerMicroSession);
         findViewById(R.id.btnAskAi).setOnClickListener(v -> navigateToAiTutor());
         findViewById(R.id.btnContinueStep).setOnClickListener(v -> handleContinueClick());
         findViewById(R.id.btnCelebrationBackTutor).setOnClickListener(v -> navigateToAiTutor());

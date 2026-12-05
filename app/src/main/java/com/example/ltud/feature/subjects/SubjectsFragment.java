@@ -19,7 +19,10 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
+import com.example.ltud.core.components.AppHeaderView;
+import com.example.ltud.feature.home.BottomNavHelper;
 import com.example.ltud.feature.home.MainActivity;
+import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.ArrayList;
@@ -63,6 +66,7 @@ public final class SubjectsFragment extends Fragment {
     }
 
     private View root;
+    private AppHeaderView headerTopBar;
     private LinearLayout layoutSubjectsList;
     private LinearLayout layoutSlidesContainer;
     private TextView tvSubjectCountBadge;
@@ -116,8 +120,7 @@ public final class SubjectsFragment extends Fragment {
     }
 
     private void bindViews(@NonNull View view) {
-        TextView tvTopBarTitle = view.findViewById(R.id.tvTopBarTitle);
-        tvTopBarTitle.setText(R.string.subjects_title);
+        headerTopBar = view.findViewById(R.id.headerTopBar);
 
         layoutSubjectsList = view.findViewById(R.id.layoutSubjectsList);
         layoutSlidesContainer = view.findViewById(R.id.layoutSlidesContainer);
@@ -139,8 +142,9 @@ public final class SubjectsFragment extends Fragment {
     }
 
     private void setupListeners(@NonNull View view) {
-        view.findViewById(R.id.btnTopBarSearch).setOnClickListener(v -> edtSubjectSearch.requestFocus());
-        view.findViewById(R.id.btnTopBarAvatar).setOnClickListener(v -> openProfile());
+        ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerTopBar);
+        headerTopBar.setOnActionClickListener(v -> edtSubjectSearch.requestFocus());
+        BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
         view.findViewById(R.id.btnSemesterPicker).setOnClickListener(v -> showPreviewNotice(v));
         view.findViewById(R.id.btnSubjectFilter).setOnClickListener(v -> showPreviewNotice(v));
         view.findViewById(R.id.btnSyncAi).setOnClickListener(v -> showPreviewNotice(v));
@@ -283,12 +287,6 @@ public final class SubjectsFragment extends Fragment {
         }
     }
 
-    private void openProfile() {
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) getActivity()).selectTab(R.id.nav_profile);
-        }
-    }
-
     private void showPreviewNotice(@NonNull View anchor) {
         if (getActivity() instanceof MainActivity) {
             ((MainActivity) getActivity()).showUiPreviewNotice(anchor);
@@ -306,6 +304,7 @@ public final class SubjectsFragment extends Fragment {
     @Override
     public void onDestroyView() {
         root = null;
+        headerTopBar = null;
         layoutSubjectsList = null;
         layoutSlidesContainer = null;
         tvSubjectCountBadge = null;

@@ -16,11 +16,15 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
+import com.example.ltud.core.components.AppHeaderView;
+import com.example.ltud.feature.home.BottomNavHelper;
 import com.example.ltud.feature.home.MainActivity;
+import com.example.ltud.feature.profile.ProfileAvatarStorage;
 
 public final class ReviewAnalyticsFragment extends Fragment {
 
     private View root;
+    private AppHeaderView headerTopBar;
     private LinearLayout layoutStreakDays;
     private LinearLayout layoutDueCards;
     private LinearLayout layoutWeakConcepts;
@@ -33,9 +37,7 @@ public final class ReviewAnalyticsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         root = view;
-
-        TextView tvTopBarTitle = view.findViewById(R.id.tvTopBarTitle);
-        tvTopBarTitle.setText(R.string.review_title);
+        headerTopBar = view.findViewById(R.id.headerTopBar);
 
         layoutStreakDays = view.findViewById(R.id.layoutStreakDays);
         layoutDueCards = view.findViewById(R.id.layoutDueCards);
@@ -48,12 +50,9 @@ public final class ReviewAnalyticsFragment extends Fragment {
     }
 
     private void setupListeners(@NonNull View view) {
-        view.findViewById(R.id.btnTopBarSearch).setOnClickListener(v -> showPreviewNotice(v));
-        view.findViewById(R.id.btnTopBarAvatar).setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).selectTab(R.id.nav_profile);
-            }
-        });
+        ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerTopBar);
+        headerTopBar.setOnActionClickListener(v -> showPreviewNotice(v));
+        BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
         view.findViewById(R.id.btnOpenSchedule).setOnClickListener(v -> {
             if (getActivity() instanceof MainActivity) {
                 ((MainActivity) getActivity()).openSpacedRepetition();
@@ -235,6 +234,7 @@ public final class ReviewAnalyticsFragment extends Fragment {
     @Override
     public void onDestroyView() {
         root = null;
+        headerTopBar = null;
         layoutStreakDays = null;
         layoutDueCards = null;
         layoutWeakConcepts = null;

@@ -10,9 +10,16 @@
         android:layout_height="match_parent"
         android:orientation="vertical">
 
-        <include
-            android:id="@+id/topBar"
-            layout="@layout/component_lg_top_bar" />
+        <com.example.ltud.core.components.AppHeaderView
+            android:id="@+id/headerTopBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:headerActionContentDescription="@string/common_search_desc"
+            app:headerActionIcon="@drawable/ic_search"
+            app:headerOverline="@string/common_brand_overline"
+            app:headerShowAvatar="true"
+            app:headerShowDivider="false"
+            app:headerTitle="@string/subjects_title" />
 
         <ScrollView
             android:layout_width="match_parent"

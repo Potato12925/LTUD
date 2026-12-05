@@ -13,18 +13,5 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/lg_border_card" />
-
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNavigation"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@color/lg_surface_nav"
-        app:itemIconTint="@color/selector_lg_nav_color"
-        app:itemTextColor="@color/selector_lg_nav_color"
-        app:labelVisibilityMode="labeled"
-        app:menu="@menu/menu_bottom_nav" />
+    <include layout="@layout/component_bottom_nav" />
 </LinearLayout>

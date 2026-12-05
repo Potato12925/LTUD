@@ -20,8 +20,10 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.ltud.R;
+import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.ui.SystemBarInsets;
-import com.example.ltud.feature.home.MainActivity;
+import com.example.ltud.feature.home.BottomNavHelper;
+import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import com.example.ltud.feature.tutor.data.LocalSampleTutorDataSource;
 import com.example.ltud.feature.tutor.data.TutorDataSource;
 import com.example.ltud.feature.tutor.model.TutorChatSession;
@@ -39,13 +41,11 @@ public class AiTutorChatActivity extends AppCompatActivity implements AiTutorCha
 
     public static final String EXTRA_CHAT_SESSION_ID = "extra_chat_session_id";
 
-    private TextView tvTutorTitle;
-    private TextView tvTutorSubtitle;
-    private TextView tvTopicBadge;
+    private AppHeaderView headerTutor;
     private RecyclerView rvChatMessages;
     private LinearLayout layoutQuickPrompts;
     private EditText edtChatMessage;
-    private BottomNavigationView bottomNavTutor;
+    private BottomNavigationView bottomNavigation;
 
     private AiTutorChatAdapter chatAdapter;
     private TutorDataSource dataSource;
@@ -65,14 +65,11 @@ public class AiTutorChatActivity extends AppCompatActivity implements AiTutorCha
     private void initViews() {
         View root = findViewById(R.id.rootAiTutorChat);
         SystemBarInsets.applyToPadding(root);
-        tvTutorTitle = findViewById(R.id.tvTutorTitle);
-        tvTutorSubtitle = findViewById(R.id.tvTutorSubtitle);
-        tvTopicBadge = findViewById(R.id.tvTopicBadge);
+        headerTutor = findViewById(R.id.headerTutor);
         rvChatMessages = findViewById(R.id.rvChatMessages);
         layoutQuickPrompts = findViewById(R.id.layoutQuickPrompts);
         edtChatMessage = findViewById(R.id.edtChatMessage);
-        bottomNavTutor = findViewById(R.id.bottomNavTutor);
-        bottomNavTutor.setSelectedItemId(R.id.nav_review);
+        bottomNavigation = findViewById(R.id.bottomNavigation);
     }
 
     private void setupDataSource() {
@@ -86,28 +83,16 @@ public class AiTutorChatActivity extends AppCompatActivity implements AiTutorCha
     }
 
     private void setupListeners() {
-        findViewById(R.id.btnSearchChat).setOnClickListener(v -> showServiceUnavailable());
+        ProfileAvatarStorage.bindHeaderOnResume(this, headerTutor);
+        headerTutor.setOnActionClickListener(v -> showServiceUnavailable());
+        BottomNavHelper.bindSecondaryProfileAvatar(this, headerTutor);
         findViewById(R.id.btnAttachFile).setOnClickListener(v -> showServiceUnavailable());
         findViewById(R.id.btnSendMessage).setOnClickListener(v -> {
             TutorAnimations.animatePop(v);
             showServiceUnavailable();
         });
 
-        bottomNavTutor.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_review) {
-                return true;
-            }
-            if (itemId == R.id.nav_home || itemId == R.id.nav_subjects || itemId == R.id.nav_profile) {
-                Intent intent = new Intent(this, MainActivity.class);
-                intent.putExtra(MainActivity.EXTRA_SELECTED_TAB, itemId);
-                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-                startActivity(intent);
-                finish();
-                return false;
-            }
-            return false;
-        });
+        BottomNavHelper.bindSectionSubActivity(this, bottomNavigation, R.id.nav_review);
     }
 
     private void showServiceUnavailable() {
@@ -139,9 +124,9 @@ public class AiTutorChatActivity extends AppCompatActivity implements AiTutorCha
     }
 
     private void renderSession(@NonNull TutorChatSession session) {
-        tvTutorTitle.setText(session.getTitle());
-        tvTutorSubtitle.setText(session.getSubtitle());
-        tvTopicBadge.setText(session.getTopicBadge());
+        headerTutor.setTitle(session.getTitle());
+        headerTutor.setSubtitle(session.getSubtitle());
+        headerTutor.setPillText(session.getTopicBadge());
         chatAdapter.submitList(session.getMessages());
         renderQuickPrompts(session.getQuickPrompts());
     }

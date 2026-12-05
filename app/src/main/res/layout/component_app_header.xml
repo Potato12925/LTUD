@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <LinearLayout
+        android:id="@+id/layoutHeaderContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/lg_header_height"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/lg_screen_padding"
+        android:paddingVertical="8dp">
+
+        <ImageButton
+            android:id="@+id/btnHeaderBack"
+            android:layout_width="@dimen/lg_min_touch_target"
+            android:layout_height="@dimen/lg_min_touch_target"
+            android:layout_marginStart="-12dp"
+            android:layout_marginEnd="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/common_back_desc"
+            android:padding="14dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_arrow_back"
+            android:visibility="gone" />
+
+        <FrameLayout
+            android:id="@+id/layoutHeaderBrand"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="10dp"
+            android:background="@drawable/bg_lg_brand_logo"
+            android:elevation="1dp">
+
+            <ImageView
+                android:id="@+id/ivHeaderBrandIcon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/common_brand_logo_desc"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_brand_graph" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvHeaderOverline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.05"
+                android:maxLines="1"
+                android:textAllCaps="true"
+                android:textColor="@color/lg_primary"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvHeaderTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/inter_bold"
+                android:maxLines="1"
+                android:textColor="@color/lg_text_primary"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/tvHeaderSubtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/inter_medium"
+                android:maxLines="1"
+                android:textColor="@color/lg_text_secondary"
+                android:textSize="11sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btnHeaderPill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="4dp"
+            android:background="@drawable/bg_lg_pill_touch_target"
+            android:gravity="center_vertical"
+            android:minHeight="@dimen/lg_min_touch_target"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvHeaderPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:fontFamily="@font/inter_semibold"
+                android:maxLines="1"
+                android:textColor="@color/lg_primary_accent"
+                android:textSize="12sp" />
+
+            <ImageView
+                android:id="@+id/ivHeaderPillChevron"
+                android:layout_width="8dp"
+                android:layout_height="5dp"
+                android:layout_marginStart="4dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_chevron_down"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnHeaderAction"
+            android:layout_width="@dimen/lg_min_touch_target"
+            android:layout_height="@dimen/lg_min_touch_target"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/common_action_desc"
+            android:padding="13dp"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnHeaderTextAction"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/inter_semibold"
+            android:letterSpacing="0.02"
+            android:minWidth="@dimen/lg_min_touch_target"
+            android:minHeight="@dimen/lg_min_touch_target"
+            android:paddingHorizontal="12dp"
+            android:textAllCaps="false"
+            android:textColor="@color/lg_primary"
+            android:textSize="15sp"
+            android:visibility="gone" />
+
+        <FrameLayout
+            android:id="@+id/btnHeaderAvatar"
+            android:layout_width="@dimen/lg_min_touch_target"
+            android:layout_height="@dimen/lg_min_touch_target"
+            android:layout_marginEnd="-6dp"
+            android:clickable="true"
+            android:contentDescription="@string/common_avatar_desc"
+            android:focusable="true"
+            android:visibility="gone">
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/ivHeaderAvatar"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                android:src="@drawable/img_avatar_student"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.LearnGraph.Circle" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <View
+        android:id="@+id/viewHeaderDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/lg_border_card" />
+</merge>

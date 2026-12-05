@@ -16,11 +16,11 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
 
 import com.example.ltud.R;
+import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.preferences.AppPreferences;
-import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.core.ui.ThemeModeHelper;
 import com.example.ltud.feature.auth.LoginActivity;
-import com.example.ltud.feature.home.MainActivity;
+import com.example.ltud.feature.home.BottomNavHelper;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.imageview.ShapeableImageView;
@@ -32,8 +32,7 @@ public class ProfileActivity extends AppCompatActivity {
     private static final int SAMPLE_CONCEPTS_COUNT = 124;
 
     private View rootProfile;
-    private View topProfileHeader;
-    private View btnShareProfile;
+    private AppHeaderView headerProfile;
     private ShapeableImageView ivProfileAvatar;
     private TextView tvProfileName;
     private TextView tvProfileSchoolMajor;
@@ -72,15 +71,14 @@ public class ProfileActivity extends AppCompatActivity {
         setContentView(R.layout.activity_profile);
         appPreferences = new AppPreferences(getApplicationContext());
         initViews();
-        SystemBarInsets.applyTopBarPadding(topProfileHeader);
+        headerProfile.applyTopBarInsets();
         setupData();
         setupListeners();
     }
 
     private void initViews() {
         rootProfile = findViewById(R.id.rootProfile);
-        topProfileHeader = findViewById(R.id.topProfileHeader);
-        btnShareProfile = findViewById(R.id.btnShareProfile);
+        headerProfile = findViewById(R.id.headerProfile);
         ivProfileAvatar = findViewById(R.id.ivProfileAvatar);
         tvProfileName = findViewById(R.id.tvProfileName);
         tvProfileSchoolMajor = findViewById(R.id.tvProfileSchoolMajor);
@@ -98,14 +96,13 @@ public class ProfileActivity extends AppCompatActivity {
         switchDarkMode = findViewById(R.id.switchDarkMode);
         rowOfflineSync = findViewById(R.id.rowOfflineSync);
         rowLogout = findViewById(R.id.rowLogout);
-        bottomNav = findViewById(R.id.bottomNav);
+        bottomNav = findViewById(R.id.bottomNavigation);
     }
 
     private void setupData() {
         renderProfileHeader();
         renderDailyGoalBadge();
         renderSettings();
-        bottomNav.setSelectedItemId(R.id.nav_profile);
     }
 
     private void renderProfileHeader() {
@@ -148,7 +145,7 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        btnShareProfile.setOnClickListener(v -> shareProfileSummary());
+        headerProfile.setOnActionClickListener(v -> shareProfileSummary());
         btnEditProfile.setOnClickListener(v ->
                 editProfileLauncher.launch(new Intent(this, EditProfileActivity.class)));
         rowDailyGoal.setOnClickListener(v -> showDailyGoalPicker());
@@ -179,18 +176,7 @@ public class ProfileActivity extends AppCompatActivity {
         rowOfflineSync.setOnClickListener(v -> showFeedback(R.string.profile_offline_sync_message));
         rowLogout.setOnClickListener(v -> showLogoutConfirmationDialog());
 
-        bottomNav.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_profile) {
-                return true;
-            }
-            if (itemId == R.id.nav_home || itemId == R.id.nav_subjects || itemId == R.id.nav_review) {
-                startActivity(MainActivity.createTabIntent(this, itemId));
-                finish();
-                return true;
-            }
-            return false;
-        });
+        BottomNavHelper.bindProfileActivity(this, bottomNav);
     }
 
     private boolean resolveCurrentDarkModeState() {

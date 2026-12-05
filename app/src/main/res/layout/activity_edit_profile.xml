@@ -7,69 +7,21 @@
     android:background="@color/profile_background">
 
     <!-- Fixed Top Header -->
-    <LinearLayout
-        android:id="@+id/topEditProfileHeader"
+    <com.example.ltud.core.components.AppHeaderView
+        android:id="@+id/headerEditProfile"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@color/profile_edit_header_bg"
-        android:gravity="center_vertical"
-        android:minHeight="56dp"
-        android:orientation="horizontal"
-        android:paddingStart="8dp"
-        android:paddingEnd="8dp"
-        android:paddingVertical="4dp"
+        app:headerBackContentDescription="@string/profile_edit_back_cd"
+        app:headerBackIcon="@drawable/ic_edit_back"
+        app:headerCompact="true"
+        app:headerDividerColor="@color/home_surface_chip"
+        app:headerShowBack="true"
+        app:headerSurfaceColor="@color/profile_edit_header_bg"
+        app:headerTextAction="@string/profile_edit_header_save"
+        app:headerTitle="@string/profile_edit_header_title"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-
-        <ImageButton
-            android:id="@+id/btnEditBack"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/profile_edit_back_cd"
-            android:padding="16dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_edit_back" />
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginEnd="8dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:fontFamily="@font/inter_semibold"
-            android:letterSpacing="0.01"
-            android:maxLines="1"
-            android:text="@string/profile_edit_header_title"
-            android:textColor="@color/profile_edit_title"
-            android:textSize="18sp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnHeaderSave"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:fontFamily="@font/inter_semibold"
-            android:letterSpacing="0.02"
-            android:minWidth="48dp"
-            android:minHeight="48dp"
-            android:paddingHorizontal="12dp"
-            android:text="@string/profile_edit_header_save"
-            android:textAllCaps="false"
-            android:textColor="@color/profile_accent"
-            android:textSize="15sp" />
-    </LinearLayout>
-
-    <View
-        android:id="@+id/topEditProfileDivider"
-        android:layout_width="0dp"
-        android:layout_height="1dp"
-        android:background="@color/home_surface_chip"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/topEditProfileHeader" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <!-- Scrollable Form -->
     <androidx.core.widget.NestedScrollView
@@ -81,7 +33,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/topEditProfileDivider">
+        app:layout_constraintTop_toBottomOf="@id/headerEditProfile">
 
         <LinearLayout
             android:layout_width="match_parent"
