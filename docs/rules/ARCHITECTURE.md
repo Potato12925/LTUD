@@ -7,21 +7,24 @@ This file defines the local architecture rules. The current entry flow uses `fea
 |---|---|
 | `feature/welcome`, `feature/home` | Existing Activities and welcome-specific custom view |
 | `feature/<name>` | Future feature-specific Activities, Fragments, adapters, and UI state when implemented |
+| `core/base`, `core/callback`, `core/state` | ViewBinding lifecycle bases, item click callback, and UI state |
 | `core/preferences`, `core/ui` | Existing entry preferences and system-bar inset helper |
-| `core/components` | Future shared views/dialogs only when reused |
-| `domain` | GraphMerger, RootCauseAnalyzer, TopologicalStudyPlanner; testable Java algorithms |
-| `data/model` | Domain POJOs and enums |
+| `core/components` | Existing shared views/dialogs; add only when reused |
+| `domain` | Future UI-independent models and algorithms when real consumers need them |
+| `data/model` | Data-layer POJOs and enums when local/remote sources need them |
 | `data/local` | Future DatabaseHelper and FileStorageManager; neither exists yet |
 | `data/local/dao` | UserDao, SubjectDao, DocumentScanDao, GraphDao, DiagnosticDao, StudySessionDao |
-| `data/remote` and `data/remote/dto` | ApiClient, AuthService, AiService, request/response DTOs |
-| `data/repository` | Local/remote coordination, transactions, cache, ownership |
-| `core/concurrency`, `core/utils` | Future executors and utilities when consumed |
+| `data/remote` and `data/remote/dto` | Shared ApiClient/configuration, contract-backed endpoint interfaces, transport DTOs, and generic response envelope |
+| `data/repository` | UI-facing use cases, local/remote coordination, transactions, cache, ownership, DTO-to-domain mapping |
+| `core/concurrency`, `core/utils` | Future shared executors and utilities when consumed |
 
 UI calls repositories/domain through clear interfaces when those layers exist; repositories call DAOs/services. Domain handles data and algorithms independently of Activities. DAOs must not depend on UI; adapters must not call networks. Do not create empty classes merely to match the diagram or impose MVVM/DI frameworks. Introduce a ViewModel for nontrivial asynchronous or retained screen state; the current entry flow does not need one.
 
+For Backend integration, follow `docs/patterns/API_CLIENT_PATTERN.md` and `docs/project/API_CONTRACT.md`. Keep one centrally configured base URL and one reusable HTTP/serialization client under `data/remote`; repositories own async calls and mapping. Activities, Fragments, adapters, and Views never call APIs directly. Retrofit/OkHttp/JSON libraries are not confirmed in the current Gradle configuration; inspect and obtain approval before adding dependencies.
+
 ## Activity/Fragment
 - Follow `initViews()`, `setupData()`/`loadData()`, `setupAdapter()`, and `setupListeners()` where applicable.
-- Keep `findViewById` consistent with existing code; do not migrate the entire project to View Binding without approval.
+- New screens normally use ViewBinding through `BaseActivity`/`BaseFragment`; existing screens may keep `findViewById` until intentionally migrated. `BaseActivity` enables edge-to-edge by default; each screen selects its inset target via `SystemBarInsets`. `BaseFragment` clears binding after `releaseViews()` on view destruction. Follow the matching patterns.
 - Register new Activities in Manifest; set `exported=false` for internal screens. Add launcher/deep links only when necessary.
 - Use explicit Intents, `EXTRA_*` keys in Constants or the owning screen, and pass IDs instead of large images/graphs via Bundle. Validate missing extras and invalid IDs.
 - Use ActivityResultLauncher for new camera/picker/permission flows. Preserve existing `startActivityForResult` calls until their owning flows are changed; do not add new uses.

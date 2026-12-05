@@ -2,14 +2,21 @@
 
 This file defines the local security and permission rules.
 
-## Authentication and secrets
-- Production: HTTPS Backend Gateway with Bearer JWT; server checks authorization, hashes passwords, and enforces OTP expiration/rate limits. Client validation does not replace server validation.
-- Guest is `guest_local`, offline; do not fake tokens or bypass authorization. Guest-to-account migration requires an approved merge/ownership policy.
-- Store tokens using Android Keystore-backed protection; inspect the existing implementation/dependencies. Source proposes EncryptedSharedPreferences, not verified as installed. Do not automatically add outdated dependency versions.
-- Do not log Authorization, passwords, OTPs, slide images, or full AI prompts containing personal data. Never commit local.properties, keys, tokens, or secret signing configurations.
-- Direct Gemini is dev/prototype-only with restricted keys/quotas; never ship keys in the APK. `BuildConfig` does not protect secrets against reverse engineering. Production requires a proxy or suitable credential design.
-- Use HTTPS, timeouts, bounded retries; never disable TLS validation. Refresh on 401 at most once when a real contract exists; prevent loops. If refresh fails, navigate to login while preserving correctly scoped offline data.
-- For unimplemented APIs, use clearly labeled interfaces/fakes in test/debug; do not claim OTP delivery or real login without a backend.
+## Backend authentication and transport
+- The current Backend contract in `docs/project/API_CONTRACT.md` is Flask REST/JSON and has no JWT requirement or login/registration endpoints. Do not attach Authorization headers, fabricate tokens, or wire auth UI to user CRUD as a substitute for authentication.
+- Auth, OTP, token refresh, logout, and session storage instructions apply only after an explicit Backend contract for those features exists. Until then, keep auth actions clearly unavailable; do not claim real login, OTP delivery, or secured sessions.
+- The current emulator base URL is local-development HTTP. Keep it confined to local development. Before production or exposure beyond the development network, use HTTPS and normal certificate validation; never disable TLS checks or enable unrestricted cleartext traffic.
+- If Android's cleartext policy blocks the local development URL, allow only the necessary development host in debug configuration. Do not enable cleartext globally for release builds.
+- Keep the base URL in one central environment configuration. Never hardcode hosts per endpoint. Device builds use the Backend computer's reachable IP, configured centrally; do not commit a developer-specific LAN address as a shared setting.
+- Use finite connection/read/write timeouts where supported. Retry only bounded, contract-safe operations; do not automatically retry POST/PATCH/DELETE when idempotency and duplicate-write behavior are unspecified. Preserve HTTP status and machine-readable response `code`; never branch on `message`.
+- Do not log authorization headers, passwords, OTPs, selected slide images, or personal prompts. Never commit local.properties, keys, tokens, or signing secrets.
+- No current Gemini/AI Backend endpoint is defined. Never ship Gemini keys in the APK; do not call direct Gemini or claim AI output is Backend data without an approved contract and credential design.
+
+## Authentication and secrets for a future secured API
+- If a future approved API introduces HTTPS Bearer tokens, follow its exact auth/refresh/revocation contract. Store tokens using approved Android Keystore-backed protection; inspect existing code/dependencies and do not add an outdated dependency automatically.
+- Refresh on 401 at most once only if the real refresh contract defines it; prevent loops. If refresh fails, route according to the approved session behavior while preserving correctly scoped offline data.
+- Guest is local/offline where the product uses that mode; do not fake cloud credentials or bypass future authorization. Guest-to-account migration needs an approved ownership/merge policy.
+- For APIs not implemented by Backend, use clearly labeled fakes only in tests/debug; never present them as live service results.
 
 ## Permissions / FileProvider
 - Request permissions only when needed; check API level (current min 24). INTERNET is a normal permission.

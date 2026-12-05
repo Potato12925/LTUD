@@ -1,6 +1,6 @@
 # SQLite and storage contract — planned schema v1
 
-The self-contained schema below defines the documented **local SQLite** DDL table/column names, defaults, and constraints on Android; inspect the actual schema before use. Do not migrate without approval. Backend/cloud persistence (e.g., user accounts, hashed passwords, OTPs, and server-side records) uses **SQL Server** behind the Spring Boot Backend Gateway (`docs/project/API_CONTRACT.md`). Read `docs/rules/DATA.md` for implementation rules.
+The self-contained schema below defines the documented **local SQLite** DDL table/column names, defaults, and constraints on Android; inspect the actual schema before use. Do not migrate without approval. The current Flask Backend and its user CRUD API are documented in `docs/project/API_CONTRACT.md`; the current Backend brief does not specify its database, so do not assume SQL Server or any other database technology. This Android schema is separate from Backend persistence. Read `docs/rules/DATA.md` for implementation rules.
 
 DB `learngraph.db`, DATABASE_VERSION = 1 per source. SQLite INTEGER IDs use long in Java; user IDs are TEXT; timestamps are epoch milliseconds; Booleans use 0/1. Enable foreign keys in onConfigure.
 
@@ -117,6 +117,7 @@ CREATE INDEX idx_attempts_node_time ON quiz_attempts(node_id,timestamp DESC);
 
 ## Field semantics and invariants
 - `users.id` is a backend ID or `guest_local`; providers EMAIL/GOOGLE/GUEST (source DDL defaults to GUEST; see DECISIONS).
+- The current Backend contract does not specify the wire type/format of `id`. The planned local `users.id TEXT` is not evidence of the Backend identifier type; map it only after the transport contract/type is confirmed.
 - `subjects.coverage_percent` is the percentage of MASTERED nodes; `color_hex` is subject-specific data, not the app palette.
 - `document_scans.image_path` is relative to files; status follows CHECK. `document_id` identifies the node's first source document; document deletion sets it to NULL.
 - `canonical_key` is lowercase and accent-free; nodes are unique per subject. PREREQUISITE source is the prerequisite; validate weight 0..1, scope, and cycles in domain/DAO because DDL does not guarantee these.

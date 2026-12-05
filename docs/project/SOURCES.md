@@ -9,7 +9,8 @@ Use this local documentation to guide implementation. Read only the files routed
 | Product and stack | `docs/project/OVERVIEW.md` |
 | Functional requirements | `docs/project/FEATURES.md` |
 | SQLite schema and storage keys | `docs/project/DATABASE_CONTRACT.md` |
-| REST and AI data contracts | `docs/project/API_CONTRACT.md` |
+| Current Backend REST contract and unresolved feature APIs | `docs/project/API_CONTRACT.md` |
+| Android API client integration sequence | `docs/patterns/API_CLIENT_PATTERN.md` |
 | Accepted and unresolved decisions | `docs/project/DECISIONS.md` |
 | Implementation evidence | `docs/project/STATUS.md` |
 | Implemented reusable components | `docs/project/COMPONENT_CATALOG.md` |

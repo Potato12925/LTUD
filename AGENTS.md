@@ -24,9 +24,12 @@ For implementation work, also read every matching row in the pattern table below
 | Features, flows, navigation | `docs/project/FEATURES.md`, `docs/rules/ARCHITECTURE.md` |
 | UI, layouts, colors, themes, components | `docs/rules/DESIGN_SYSTEM.md`, `docs/rules/COMPONENTS.md`, `docs/project/FEATURES.md` |
 | Activity, Fragment, Adapter, Intent, lifecycle | `docs/rules/ARCHITECTURE.md`, `docs/rules/COMPONENTS.md` |
+| New Activity, Fragment, adapter, model, feature, or UI state | Matching `docs/patterns/ACTIVITY_PATTERN.md`, `FRAGMENT_PATTERN.md`, `ADAPTER_PATTERN.md`, `MODEL_PATTERN.md`, `FEATURE_PATTERN.md`, or `UI_STATE_PATTERN.md`; inspect the corresponding core base and existing models first |
 | SQLite, DAO, models, file storage, preferences | `docs/rules/DATA.md`, `docs/project/DATABASE_CONTRACT.md`, `docs/rules/ARCHITECTURE.md` |
+| Backend database tables, relationships, constraints, or persistence | Read the relevant table specifications in `docs/database/` (start with the table named in the task; follow its linked table references when changing relationships), plus `docs/project/API_CONTRACT.md` and `docs/project/DECISIONS.md` when the Backend/API boundary or unresolved database choices matter. Verify the actual Backend schema and migration source before implementation; per-table docs identify their baseline and are not proof that it is deployed. |
 | Auth, sessions, permissions, camera, WebView | `docs/rules/SECURITY.md`, `docs/rules/DATA.md`, `docs/project/API_CONTRACT.md` |
 | API, Gemini, JSON, networking | `docs/rules/SECURITY.md`, `docs/project/API_CONTRACT.md`, `docs/rules/ARCHITECTURE.md` |
+| Backend API client, DTO, response parsing, or remote repository | `docs/patterns/API_CLIENT_PATTERN.md`, `docs/patterns/REPOSITORY_PATTERN.md`, `docs/project/API_CONTRACT.md`, `docs/rules/SECURITY.md`, `docs/rules/ARCHITECTURE.md` |
 | Scan, graph, diagnostic, study, review | `docs/rules/GRAPH_AND_LEARNING.md`, `docs/project/FEATURES.md`, `docs/project/DATABASE_CONTRACT.md`, `docs/project/API_CONTRACT.md` |
 | Architecture, stack, schema, or contract changes | `docs/project/DECISIONS.md`, and relevant files |
 | Build, Git, environment, testing | `docs/rules/TESTING.md`, `docs/project/DECISIONS.md` |
@@ -40,6 +43,8 @@ For implementation work, also read every matching row in the pattern table below
 | ListView, GridView, RecyclerView, or adapter | `docs/patterns/ADAPTER_PATTERN.md` |
 | SQLite helper, contract, DAO, or local persistence | `docs/patterns/DAO_PATTERN.md` |
 | Repository or coordination between sources | `docs/patterns/REPOSITORY_PATTERN.md` |
+| Backend API client, endpoint, DTO, or response envelope | `docs/patterns/API_CLIENT_PATTERN.md` |
+| API integration plan | `docs/patterns/API_INTEGRATION_PATTERN.md` and `docs/project/API_CONTRACT.md`; inspect existing remote/repository code |
 | ViewModel or retained asynchronous screen state | `docs/patterns/VIEWMODEL_PATTERN.md` |
 | New or extended CRUD feature | `docs/patterns/CRUD_FEATURE_PATTERN.md` and its linked layer patterns |
 | New or changed UI component or layout | `docs/patterns/UI_COMPONENT_PATTERN.md` |
@@ -47,7 +52,7 @@ For implementation work, also read every matching row in the pattern table below
 
 ## 3. Sources of truth and conflicts
 - Explicit user-confirmed requirements and accepted ADRs define scope; running code/configuration is evidence of implementation, not proof that every deviation is valid.
-- `FEATURES` defines behavior; `DATABASE_CONTRACT` and `API_CONTRACT` define planned contracts; `DESIGN_SYSTEM` defines resource usage. Actual visual values come from the repository and approved designs.
+- `FEATURES` defines product behavior; `DATABASE_CONTRACT` defines the planned Android SQLite schema; `docs/database/<table>.md` documents the corresponding database table specification and identifies its baseline, separately from Android SQLite; `API_CONTRACT` defines current user-provided Backend facts and explicitly unresolved future endpoints; `DESIGN_SYSTEM` defines resource usage. Verify documented database baselines against the actual schema/migrations before relying on them as deployed behavior. Actual visual values come from the repository and approved designs.
 - Documentation describes designs and snapshots, not verified working features. If code and docs disagree, report the discrepancy, preserve compatibility, and do not silently change contracts. Read unresolved items in `docs/project/DECISIONS.md`.
 - Use only this rule set as the project documentation baseline. Never require deleted legacy Markdown files or retrieve external rules. If information is missing, inspect the implementation, record the uncertainty, and request a decision when needed.
 
@@ -60,6 +65,8 @@ For implementation work, also read every matching row in the pattern table below
 6. Update `docs/project/COMPONENT_CATALOG.md` for new shared components and STATUS for verified changes; update contracts/ADRs only when agreed. Do not accumulate lengthy history in rule files.
    Keep the catalog limited to implemented components and record consumers, public APIs, and limitations.
 7. Respond in Vietnamese unless the user requests another language: summarize changes, files, checks actually performed, unrun tests, limitations, and open decisions. Keep repository rule documents in English.
+
+New single-view-type RecyclerView adapters use `core/base/BaseAdapter` when suitable; multiple-view-type or paging adapters may extend AndroidX directly with a concrete reason. New Activities and Fragments normally use ViewBinding through `BaseActivity` and `BaseFragment`. Do not create a second base class for the same responsibility. Legacy screens may retain `findViewById` until deliberately migrated. Before creating a model, check existing models and define identity, nullability, and immutability. Before creating a feature, check existing screens/components and follow `FEATURE_PATTERN.md`. Before integrating an API, use the exact contract and check existing network components. Explain any technical exception to a base class or pattern.
 
 ## 5. Definition of Done
 - Readable code, no duplicated logic/resources, preserved existing flows, and no secrets.

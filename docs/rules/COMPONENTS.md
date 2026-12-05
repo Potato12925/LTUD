@@ -9,10 +9,10 @@
 6. For list/grid items, use `item_*.xml` and model-specific adapters; do not build a generic framework for a single use case.
 
 ## Adapters
-- Advanced ListView/GridView: BaseAdapter + ViewHolder, `inflate(layout, parent, false)` only when convertView is null; use correct tag type and fully bind all states to avoid stale data.
-- RecyclerView/ViewPager2: ViewHolder and consistent list updates; use DiffUtil/ListAdapter if compatible with existing code. No API/DAO calls in bind/getView.
+- Use RecyclerView by default for dynamic lists and grids. A single-view-type adapter normally extends `core/base/BaseAdapter<T, VB>` with `DiffUtil.ItemCallback<T>` and immutable `submitList` snapshots. Choose vertical/horizontal `LinearLayoutManager` or `GridLayoutManager` in the host, not the adapter. Multiple view types and paging may use AndroidX directly with a concrete reason.
+- Legacy ListView/GridView can remain until a feature requires migration; do not add new ones for ordinary dynamic lists. Small fixed groups may retain inflate/addView. `ArrayAdapter` for `MaterialAutoCompleteTextView` remains valid. No API/DAO calls in binding.
 - Item callbacks use IDs or valid positions at click time; avoid stale indexes. Update UI on the main thread.
-- Keep an existing ListView/GridView when it fits the feature; migrate only for a concrete need.
+- Preserve existing ListView/GridView screens if any are found later; migrate only for a concrete need.
 
 ## Implemented catalog
 Read `docs/project/COMPONENT_CATALOG.md` and the linked source before adding a class or resource. Register only implemented, reusable components there, with their consumers and limitations. Do not create base classes, adapters, DAOs, or placeholder layouts without a real use case.

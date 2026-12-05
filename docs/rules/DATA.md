@@ -2,6 +2,8 @@
 
 Schema and keys: `docs/project/DATABASE_CONTRACT.md`. Do not change table/column names or versions without approval.
 
+Keep local entities, transport DTOs, and UI state separate. The current app has no backend repository or DTO implementation; follow `API_INTEGRATION_PATTERN.md` only after an endpoint is approved. Do not use a generic base model or repository without demonstrated shared logic.
+
 ## SQLite
 - Use one DatabaseHelper with applicationContext; enable FK constraints in `onConfigure` via `setForeignKeyConstraintsEnabled(true)`. Create tables in dependency order and create indexes.
 - Centralize CRUD in DAOs using ContentValues, parameterized selectionArgs `?`, and explicit projections. Never concatenate user input into SQL; whitelist dynamic column/sort names.

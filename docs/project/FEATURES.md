@@ -3,11 +3,12 @@
 This is the complete local functional baseline for the nine project modules. These are target requirements, not implementation status. Module IDs 0–8 are authoritative for this rule set.
 
 ## M0 — Auth and profile (P0)
-- RegisterActivity: full name, email, password and confirmation, minimum 8 characters, inline errors; optional university/major/year. OTP/email activation before completion according to backend.
+- RegisterActivity: full name, email, password and confirmation, minimum 8 characters, inline errors; optional university/major/year. OTP/email activation only when a future Backend contract supports it.
 - LoginActivity: email/password, show/hide, Remember Me (secure session), Guest Mode; Google Sign-In extension P3. Enter Main only with a valid session or explicit guest choice.
 - ForgotPasswordActivity: email, resend OTP after 60 seconds, verification and new password. Never fake OTP.
 - ProfileActivity: avatar, full name, university/major, password change (old/new/confirmation), logout confirmation/unsynced data warning, explicit confirmation for account deletion.
 - Acceptance: validation, loading/error, no cross-user access, no back navigation into protected screens after logout. See API_CONTRACT for missing endpoints.
+- Backend boundary: the current Flask Backend has user CRUD but no login, registration, OTP, JWT, or session endpoints. These M0 authentication requirements remain future requirements; do not treat `POST /users` as account registration or imply secure cloud authentication is implemented.
 
 ## M1 — Onboarding and entry flow
 - WelcomeActivity four steps: digitization, knowledge graph, knowledge gaps, personalized sessions. ViewPager2/dots, next/back/skip/start, replay via EXTRA_FORCE_SHOW.
@@ -25,6 +26,7 @@ This is the complete local functional baseline for the nine project modules. The
 - Compress images and save locally; AI extracts text, headings, LaTeX, tables/diagrams/code, concepts and prerequisites as JSON with existingNodes.
 - Preview Markdown/LaTeX, edit titles/concepts, remove noise before confirming merge.
 - Acceptance: cancellation/permission denial, network/blurry-image errors, retry, no image loss, no graph writes before confirmation.
+- Backend boundary: no current scan/AI endpoint is defined. Keep scanner AI actions unavailable or clearly labeled until a contract is supplied; do not call endpoints from prior API drafts as live services.
 
 ## M4 — Knowledge Graph (P0)
 - GraphMerger links new and existing nodes using canonical keys within the same subject without duplicates.
@@ -42,6 +44,7 @@ This is the complete local functional baseline for the nine project modules. The
 - Three steps: intuitive/analogy explanation, counterexamples, progressively challenging active recall.
 - AI Tutor uses node/document/recent mistake context; mastery updates depend on reinforcement results, not clicking Finish.
 - Acceptance: locally saved session, offline replay when content exists, retry on API failure, no fabricated grading.
+- Backend boundary: no current tutor, study-session, diagnostic, or grading endpoint is defined. Treat these as product requirements only until their Backend contracts are approved.
 
 ## M7 — Progress and review (P2)
 - Frequently missed concepts by subject, study streak, total study time; due nodes via next_review_at, prioritizing GAP/FRAGILE.

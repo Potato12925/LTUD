@@ -1,5 +1,16 @@
 # Project status
 
+## Shared ViewBinding and RecyclerView foundation — 5 December 2026
+
+- Enabled ViewBinding and declared RecyclerView directly. Added `BaseActivity`, `BaseFragment`, RecyclerView `BaseAdapter`, `OnItemClickListener`, and `UiState`. Migrated only `ForgotPasswordActivity` and `SpacedRepetitionFragment`; the existing Tutor adapter remains independent for multiple view types.
+- Updated core catalog, architecture rules, and coding patterns. No backend client or schema change was made. `:app:assembleDebug`, `:app:testDebugUnitTest` (including two `UiStateTest` cases), and `:app:lintDebug` passed after removing a pre-existing UTF-8 BOM from `fragment_home.xml` that ViewBinding's resource parser rejected. Added `CoreBaseAdapterTest` as an instrumented test without a production fake adapter; its APK was built, but no device run was performed. Lint reported warnings; device lifecycle and visual checks remain user testing.
+
+## Backend API contract and integration guidance — 5 December 2026
+
+- Updated the documented current Backend contract from the user-provided Flask REST/JSON specification: centralized `/api/v1` base URL, no JWT/login/register API, current health and user CRUD endpoints, six-field response envelope, pagination metadata, error codes, snake_case user fields, and epoch-millisecond `created_at`.
+- Added API client/repository integration rules for shared networking and serialization, generic response DTOs, nullability/PATCH semantics, pagination, HTTP and transport errors, and retry boundaries. Superseded the former Spring Boot/JWT/API assumptions in the docs; kept AI/auth product features marked as future/unavailable.
+- Documentation only. No Android networking source or dependency was added. The checked Gradle files contain no HTTP client/JSON serializer, and source search found no current API client; Backend connectivity remains unimplemented and runtime behavior was not tested.
+
 ## Codebase-wide Clean Code refactoring — 5 December 2026
 
 - Removed dead/superseded code and orphaned resources: deleted `ProfilePlaceholderFragment.java`, `fragment_profile_placeholder.xml`, `MainActivity.replayWelcome()`, `ExampleUnitTest.java`, 7 unused drawables (`bg_lg_avatar_circle`, `bg_lg_dot_primary`, `ic_check_circle_outline`, `ic_nav_graph`, `ic_nav_library`, `ic_nav_tutor`, `ic_welcome_arrow_right`), 13 unused color tokens (light & night), 25 unused strings, and unused Fragment `root` fields; relocated `welcome_socratic_tutor.png` and `welcome_study_roadmap.png` to `drawable-nodpi/`.

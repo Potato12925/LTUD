@@ -2,40 +2,41 @@ package com.example.ltud.feature.auth;
 
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.view.View;
+import android.view.LayoutInflater;
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
+import androidx.annotation.NonNull;
 
 import com.example.ltud.R;
+import com.example.ltud.core.base.BaseActivity;
 import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.SystemBarInsets;
+import com.example.ltud.databinding.ActivityForgotPasswordBinding;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
-public class ForgotPasswordActivity extends AppCompatActivity {
+public class ForgotPasswordActivity extends BaseActivity<ActivityForgotPasswordBinding> {
     public static final String EXTRA_PREFILL_EMAIL = "com.example.ltud.PREFILL_EMAIL";
 
-    private View rootForgotPassword;
     private TextInputLayout layoutEmail;
     private TextInputEditText edtEmail;
 
+    @NonNull
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_forgot_password);
-        initViews();
-        prefillEmailIfProvided(savedInstanceState);
-        setupListeners();
+    protected ActivityForgotPasswordBinding createBinding(@NonNull LayoutInflater inflater) {
+        return ActivityForgotPasswordBinding.inflate(inflater);
     }
 
-    private void initViews() {
-        rootForgotPassword = findViewById(R.id.rootForgotPassword);
-        SystemBarInsets.applyToPadding(rootForgotPassword);
-        layoutEmail = findViewById(R.id.layoutRecoveryEmail);
-        edtEmail = findViewById(R.id.edtRecoveryEmail);
+    @Override
+    protected void initViews() {
+        SystemBarInsets.applyToPadding(getBinding().rootForgotPassword);
+        layoutEmail = getBinding().layoutRecoveryEmail;
+        edtEmail = getBinding().edtRecoveryEmail;
+    }
+
+    @Override
+    protected void loadData() {
+        prefillEmailIfProvided(getInitialSavedInstanceState());
     }
 
     private void prefillEmailIfProvided(Bundle savedInstanceState) {
@@ -49,12 +50,13 @@ public class ForgotPasswordActivity extends AppCompatActivity {
         }
     }
 
-    private void setupListeners() {
-        findViewById(R.id.btnAuthBack).setOnClickListener(view -> finish());
-        findViewById(R.id.btnBackToLogin).setOnClickListener(view -> finish());
-        findViewById(R.id.btnSubmitRecovery).setOnClickListener(view -> submitRecovery());
-        findViewById(R.id.btnRecoverySupport).setOnClickListener(view ->
-                Snackbar.make(rootForgotPassword, R.string.auth_support_unavailable,
+    @Override
+    protected void initListeners() {
+        getBinding().getRoot().findViewById(R.id.btnAuthBack).setOnClickListener(view -> finish());
+        getBinding().btnBackToLogin.setOnClickListener(view -> finish());
+        getBinding().btnSubmitRecovery.setOnClickListener(view -> submitRecovery());
+        getBinding().btnRecoverySupport.setOnClickListener(view ->
+                Snackbar.make(getBinding().rootForgotPassword, R.string.auth_support_unavailable,
                         Snackbar.LENGTH_LONG).show());
     }
 
@@ -67,7 +69,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
             edtEmail.requestFocus();
             return;
         }
-        Snackbar.make(rootForgotPassword, R.string.auth_service_unavailable,
+        Snackbar.make(getBinding().rootForgotPassword, R.string.auth_service_unavailable,
                 Snackbar.LENGTH_LONG).show();
     }
 }

@@ -1,31 +1,36 @@
-# Activity pattern: instructions for a coding agent
+# Activity pattern
 
-## Apply this pattern
-Use this file when adding or changing an Activity, its Intent contract, or screen navigation. The implemented examples are `feature/welcome/WelcomeActivity.java` and `feature/home/MainActivity.java`. Read those files and `core/ui/SystemBarInsets.java` before copying an approach. The code excerpt below is from the implemented app; future feature classes are not present.
+## Purpose, scope, and location
+For a distinct Activity destination, use `feature/<feature>/<Name>Activity.java` with `activity_<name>.xml`. Search Manifest, catalog, and existing screens first. New ordinary screens extend `BaseActivity<Binding>`; legacy `AppCompatActivity` screens need no mass migration. A special lifecycle may justify direct inheritance; record why. Keep business work in data/domain.
 
-## Decide the smallest screen owner
-1. Search `feature/`, Manifest, and the component catalog for an existing screen that can own the flow. Extend it when the new behavior belongs there. Create `feature/<feature>/<Name>Activity.java` and `activity_<name>.xml` only for a distinct destination.
-2. If the screen has only local state, keep that state in the Activity and `onSaveInstanceState`. Introduce a ViewModel only for nontrivial asynchronous or retained state, after reading `VIEWMODEL_PATTERN.md` and checking its dependency.
-3. Keep UI concerns here: inflate views, bind resources, set listeners, navigate, and render state. Delegate persistence/network/algorithms to the data/domain layer. Do not run them on the main thread.
-
-## Implement in this order
-1. Define an explicit Intent contract in the destination: `EXTRA_*` constant, required ID type, and behavior for absent/invalid extras. Pass IDs rather than large objects. Validate ownership again in the data layer.
-2. Register the Activity in `app/src/main/AndroidManifest.xml`; internal destinations use `android:exported="false"`. Change launcher/deep link declarations only when required by the feature.
-3. Inflate the XML in `onCreate`, bind views, configure system bars once, restore transient state, attach listeners, then load/observe data. Match existing `initViews`/`setupListeners` style without adding empty methods.
-4. Render loading, empty, content, and error states only where asynchronous data exists. Disable duplicate submits; display success after repository confirmation. Give errors a retry path where useful.
-5. Save transient selection/step/scroll IDs in state. Durable edits go through the repository. Guard callbacks that could arrive after `finish()`/destroy or after a newer request.
-
-## Existing mechanism to reuse
+## Complete Java template
+`activity_example.xml` must contain a root with ID `rootExample` and a button `btnExample`, with visible text from `strings.xml`.
 ```java
-EdgeToEdge.enable(this);
-setContentView(R.layout.activity_main);
-View main = findViewById(R.id.main);
-SystemBarInsets.applyToPadding(main);
+package com.example.ltud.feature.example;
+
+import android.view.LayoutInflater;
+import androidx.annotation.NonNull;
+import com.example.ltud.core.base.BaseActivity;
+import com.example.ltud.core.ui.SystemBarInsets;
+import com.example.ltud.databinding.ActivityExampleBinding;
+
+public final class ExampleActivity extends BaseActivity<ActivityExampleBinding> {
+    @NonNull @Override protected ActivityExampleBinding createBinding(
+            @NonNull LayoutInflater inflater) {
+        return ActivityExampleBinding.inflate(inflater);
+    }
+
+    @Override protected void initViews() {
+        SystemBarInsets.applyToPadding(getBinding().rootExample);
+    }
+
+    @Override protected void initListeners() {
+        getBinding().btnExample.setOnClickListener(view -> finish());
+    }
+}
 ```
-This is the implemented `MainActivity` inset setup. Apply it once to the appropriate root. `SystemBarInsets` adds the initial XML padding and does not define an IME policy. For replay, follow the existing explicit Intent with `WelcomeActivity.EXTRA_FORCE_SHOW`; do not alter the installed guest preference.
 
-## Stop conditions and verification
-- If navigation requires an unresolved auth/session or contract change, report the exact mismatch before altering it. Do not fake access to protected screens.
-- Check Intent failure handling, back behavior, rotation/process recreation, insets, resource strings, and stale callbacks. Compile the changed variant and run focused tests per `TESTING.md`; report device checks separately.
-- Never put raw SQL, networking, image processing, graph algorithms, or a retained Activity reference in this class.
+## Sequence and use
+`BaseActivity.onCreate`: superclass → optional `EdgeToEdge.enable` → binding → `setContentView` → `initViews` → `initListeners` → `observeData` → `loadData`. Override only needed hooks. `getBinding()` is valid after inflation. Override `useEdgeToEdge()` only for a deliberate screen-specific policy; apply `SystemBarInsets` once to a chosen view. Use `getInitialSavedInstanceState()` during setup if required, then normal Android `onSaveInstanceState` for transient state. Add an internal Activity to Manifest with `exported=false`; define and validate `EXTRA_*` IDs. Use a ViewModel for nontrivial retained async state after checking dependencies.
 
+Correct: view binding, resource text, explicit intent, asynchronous repository. Wrong: reflection to inflate binding, SQL/network in Activity, duplicate inset listeners, mandatory empty hook overrides. Check rotation, missing extras, navigation, keyboard, and build before completion.

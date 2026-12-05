@@ -2,9 +2,11 @@
 
 This file defines graph and learning rules. Read with `docs/project/DATABASE_CONTRACT.md` and `docs/project/API_CONTRACT.md`.
 
+The learning/AI flows below describe product and domain behavior, not currently available Backend endpoints. The current Flask contract contains only health checks and user CRUD; do not add an `AiService` request until the Backend contract defines its route and payload.
+
 ## Scan-to-graph
 1. Receive camera/gallery images, compress and save locally; scan record PENDING/PROCESSING.
-2. AiService sends subjectName, documentTitle, image, mimeType, and existingNodes `{canonicalKey,title}` according to the API.
+2. Only when an approved Backend endpoint is added to `API_CONTRACT.md`, its data-layer service may send the exact contracted scan fields. No scan/AI endpoint is currently available; do not infer this request from the product flow.
 3. Parse structured JSON, validate nodes/edges, types and reasonable limits; display Markdown/LaTeX and let users edit/remove noisy concepts.
 4. Only after confirmation, GraphMerger merges within a transaction, updates scan to COMPLETED and coverage. On failure, roll back, set an appropriate state, and retain the image for retry.
 5. Do not assume AI results are correct or fabricate edges/concepts to fill gaps.
