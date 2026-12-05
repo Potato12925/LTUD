@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.ltud.R;
 import com.example.ltud.core.preferences.AppPreferences;
+import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.feature.home.MainActivity;
 import com.google.android.material.snackbar.Snackbar;
@@ -42,27 +43,15 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        findViewById(R.id.btnForgotPassword).setOnClickListener(view -> {
-            Intent intent = new Intent(this, ForgotPasswordActivity.class);
-            String email = edtEmail.getText() == null ? "" : edtEmail.getText().toString().trim();
-            if (!TextUtils.isEmpty(email)) {
-                intent.putExtra(ForgotPasswordActivity.EXTRA_PREFILL_EMAIL, email);
-            }
-            startActivity(intent);
-        });
+        findViewById(R.id.btnForgotPassword).setOnClickListener(view -> openForgotPassword());
         findViewById(R.id.btnOpenRegister).setOnClickListener(view ->
                 startActivity(new Intent(this, RegisterActivity.class)));
         findViewById(R.id.btnSubmitLogin).setOnClickListener(view -> submitLogin());
         findViewById(R.id.btnBiometricAuth).setOnClickListener(view ->
                 Snackbar.make(rootLogin, R.string.auth_biometric_unavailable,
                         Snackbar.LENGTH_LONG).show());
-        findViewById(R.id.btnContinueGuest).setOnClickListener(view -> {
-            new AppPreferences(getApplicationContext()).selectGuest();
-            Intent intent = new Intent(this, MainActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-            finish();
-        });
+        findViewById(R.id.btnContinueGuest).setOnClickListener(view -> continueAsGuest());
+
         View.OnClickListener unavailableProvider = view ->
                 Snackbar.make(rootLogin, R.string.auth_provider_unavailable,
                         Snackbar.LENGTH_LONG).show();
@@ -71,11 +60,28 @@ public class LoginActivity extends AppCompatActivity {
         findViewById(R.id.cardLoginApple).setOnClickListener(unavailableProvider);
     }
 
+    private void openForgotPassword() {
+        Intent intent = new Intent(this, ForgotPasswordActivity.class);
+        String email = FormValidator.getTrimmedText(edtEmail);
+        if (!TextUtils.isEmpty(email)) {
+            intent.putExtra(ForgotPasswordActivity.EXTRA_PREFILL_EMAIL, email);
+        }
+        startActivity(intent);
+    }
+
+    private void continueAsGuest() {
+        new AppPreferences(getApplicationContext()).selectGuest();
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
     private void submitLogin() {
         layoutEmail.setError(null);
         layoutPassword.setError(null);
-        String email = edtEmail.getText() == null ? "" : edtEmail.getText().toString().trim();
-        String password = edtPassword.getText() == null ? "" : edtPassword.getText().toString();
+        String email = FormValidator.getTrimmedText(edtEmail);
+        String password = FormValidator.getRawText(edtPassword);
 
         Integer emailError = AuthFormValidator.validateEmail(email);
         if (emailError != null) {

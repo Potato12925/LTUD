@@ -1,18 +1,19 @@
 package com.example.ltud.feature.graph;
 
 import android.app.Dialog;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;
-import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
-import android.text.style.UnderlineSpan;
-import android.graphics.Typeface;
 import android.view.View;
 import android.widget.TextView;
 
+import androidx.annotation.ColorRes;
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
@@ -20,6 +21,7 @@ import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.components.KnowledgeGraph3DView;
 import com.example.ltud.core.components.KnowledgeGraphFullscreenDialog;
+import com.example.ltud.core.ui.TextSpanHelper;
 import com.example.ltud.feature.home.BottomNavHelper;
 import com.example.ltud.feature.home.MainActivity;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
@@ -27,8 +29,8 @@ import com.example.ltud.feature.profile.ProfileAvatarStorage;
 public final class KnowledgeGraphFragment extends Fragment {
 
     private static final String ARG_SUBJECT_NAME = "arg_subject_name";
+    private static final String DEFAULT_FOCUSED_NODE_ID = "n-dp";
 
-    private View root;
     private AppHeaderView headerKnowledgeGraph;
     private KnowledgeGraph3DView canvasView;
     private KnowledgeGraph3DView.GraphData currentGraphData;
@@ -66,7 +68,6 @@ public final class KnowledgeGraphFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        root = view;
         initViews(view);
 
         if (getArguments() != null && getArguments().containsKey(ARG_SUBJECT_NAME)) {
@@ -83,6 +84,8 @@ public final class KnowledgeGraphFragment extends Fragment {
 
     private void initViews(@NonNull View view) {
         headerKnowledgeGraph = view.findViewById(R.id.headerKnowledgeGraph);
+        View canvasFrame = view.findViewById(R.id.frameKnowledgeGraphCanvas);
+        canvasFrame.setClipToOutline(true);
         canvasView = view.findViewById(R.id.knowledgeGraphCanvas);
         tvSelectedNodeTitle = view.findViewById(R.id.tvSelectedNodeTitle);
         tvSelectedNodeMeta = view.findViewById(R.id.tvSelectedNodeMeta);
@@ -116,17 +119,11 @@ public final class KnowledgeGraphFragment extends Fragment {
         filterMastered.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraph3DView.STATUS_MASTERED));
 
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerKnowledgeGraph);
-        headerKnowledgeGraph.setOnPillClickListener(v -> showPreviewNotice(v));
-        btnAskAiTutor.setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).openAiTutor();
-            }
-        });
-        btnStudyNow.setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).openMicroSession();
-            }
-        });
+        headerKnowledgeGraph.setOnPillClickListener(v -> MainActivity.showPreviewNotice(this, v));
+        btnAskAiTutor.setOnClickListener(v ->
+                MainActivity.withHost(this, MainActivity::openAiTutor));
+        btnStudyNow.setOnClickListener(v ->
+                MainActivity.withHost(this, MainActivity::openMicroSession));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerKnowledgeGraph);
 
         canvasView.setOnNodeSelectedListener(this::bindSelectedNode);
@@ -160,7 +157,7 @@ public final class KnowledgeGraphFragment extends Fragment {
     }
 
     private void bindSelectedNode(@NonNull KnowledgeGraph3DView.GraphNode node) {
-        if ("n-dp".equals(node.id)) {
+        if (DEFAULT_FOCUSED_NODE_ID.equals(node.id)) {
             tvSelectedNodeTitle.setText(R.string.graph_node_default_title);
             tvSelectedNodeMeta.setText(R.string.graph_node_default_meta);
             renderDefaultDiagnosticText();
@@ -169,51 +166,67 @@ public final class KnowledgeGraphFragment extends Fragment {
             tvSelectedNodeMeta.setText(node.meta);
             tvDiagnosticSummary.setText(getString(R.string.graph_diag_node_format, node.label));
         }
+        applyNodeSeverityBadge(node.status);
+    }
 
-        if (node.status == KnowledgeGraph3DView.STATUS_GAP) {
-            badgeNodeSeverity.setBackgroundResource(R.drawable.bg_lg_pill_gap);
-            tvNodeSeverity.setText(R.string.graph_severity_priority_gap);
-            tvNodeSeverity.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_gap_text));
-        } else if (node.status == KnowledgeGraph3DView.STATUS_FRAGILE) {
-            badgeNodeSeverity.setBackgroundResource(R.drawable.bg_lg_pill_fragile);
-            tvNodeSeverity.setText(R.string.graph_severity_fragile);
-            tvNodeSeverity.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_fragile_text));
-        } else if (node.status == KnowledgeGraph3DView.STATUS_MASTERED) {
-            badgeNodeSeverity.setBackgroundResource(R.drawable.bg_lg_pill_mastered);
-            tvNodeSeverity.setText(R.string.graph_severity_mastered);
-            tvNodeSeverity.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_mastered_text));
+    private void applyNodeSeverityBadge(int status) {
+        if (status == KnowledgeGraph3DView.STATUS_GAP) {
+            styleSeverityBadge(
+                    R.drawable.bg_lg_pill_gap,
+                    R.string.graph_severity_priority_gap,
+                    R.color.lg_gap_text
+            );
+        } else if (status == KnowledgeGraph3DView.STATUS_FRAGILE) {
+            styleSeverityBadge(
+                    R.drawable.bg_lg_pill_fragile,
+                    R.string.graph_severity_fragile,
+                    R.color.lg_fragile_text
+            );
+        } else if (status == KnowledgeGraph3DView.STATUS_MASTERED) {
+            styleSeverityBadge(
+                    R.drawable.bg_lg_pill_mastered,
+                    R.string.graph_severity_mastered,
+                    R.color.lg_mastered_text
+            );
         } else {
-            badgeNodeSeverity.setBackgroundResource(R.drawable.bg_lg_pill_surface);
-            tvNodeSeverity.setText(R.string.graph_severity_unexplored);
-            tvNodeSeverity.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_text_secondary));
+            styleSeverityBadge(
+                    R.drawable.bg_lg_pill_surface,
+                    R.string.graph_severity_unexplored,
+                    R.color.lg_text_secondary
+            );
         }
+    }
+
+    private void styleSeverityBadge(
+            @DrawableRes int backgroundRes,
+            @StringRes int labelRes,
+            @ColorRes int textColorRes
+    ) {
+        badgeNodeSeverity.setBackgroundResource(backgroundRes);
+        tvNodeSeverity.setText(labelRes);
+        tvNodeSeverity.setTextColor(ContextCompat.getColor(requireContext(), textColorRes));
     }
 
     private void renderDefaultDiagnosticText() {
         String prefix = getString(R.string.graph_diag_prefix);
         String body = getString(R.string.graph_diag_default_body);
-        String highlight = getString(R.string.graph_diag_default_highlight);
+        String fullText = prefix + body;
 
-        SpannableStringBuilder builder = new SpannableStringBuilder(prefix + body);
-        builder.setSpan(new StyleSpan(Typeface.BOLD), 0, prefix.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        builder.setSpan(new ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.lg_text_primary)),
-                0, prefix.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-        int start = builder.toString().indexOf(highlight);
-        if (start >= 0) {
-            int end = start + highlight.length();
-            builder.setSpan(new UnderlineSpan(), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            builder.setSpan(new StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            builder.setSpan(new ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.lg_fragile_text)),
-                    start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
+        SpannableStringBuilder builder = new SpannableStringBuilder(fullText);
+        TextSpanHelper.setRangeSpans(
+                builder,
+                0,
+                prefix.length(),
+                new StyleSpan(Typeface.BOLD),
+                new ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.lg_text_primary))
+        );
+        TextSpanHelper.applyBoldUnderlineColor(
+                builder,
+                fullText,
+                getString(R.string.graph_diag_default_highlight),
+                ContextCompat.getColor(requireContext(), R.color.lg_fragile_text)
+        );
         tvDiagnosticSummary.setText(builder);
-    }
-
-    private void showPreviewNotice(@NonNull View anchor) {
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) getActivity()).showUiPreviewNotice(anchor);
-        }
     }
 
     @Override
@@ -225,7 +238,6 @@ public final class KnowledgeGraphFragment extends Fragment {
         if (canvasView != null) {
             canvasView.setOnNodeSelectedListener(null);
         }
-        root = null;
         headerKnowledgeGraph = null;
         canvasView = null;
         tvSelectedNodeTitle = null;

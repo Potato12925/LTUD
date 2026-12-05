@@ -5,7 +5,6 @@ import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.SpannableString;
-import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
 import android.text.style.UnderlineSpan;
@@ -27,6 +26,7 @@ import androidx.core.view.ViewCompat;
 import com.example.ltud.R;
 import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.ui.SystemBarInsets;
+import com.example.ltud.core.ui.TextSpanHelper;
 import com.example.ltud.feature.auth.LoginActivity;
 import com.example.ltud.feature.home.MainActivity;
 import com.google.android.material.button.MaterialButton;
@@ -35,6 +35,8 @@ public class WelcomeActivity extends AppCompatActivity {
     public static final String EXTRA_FORCE_SHOW = "com.example.ltud.FORCE_SHOW_WELCOME";
     private static final String STATE_STEP = "step";
     private static final int STEP_COUNT = 3;
+    private static final int ACTIVE_DOT_WIDTH_DP = 28;
+    private static final int INACTIVE_DOT_SIZE_DP = 10;
     private static final int[] DOT_TARGET_IDS = {
             R.id.dotTargetOne, R.id.dotTargetTwo, R.id.dotTargetThree
     };
@@ -100,6 +102,8 @@ public class WelcomeActivity extends AppCompatActivity {
         knowledgeOrb = findViewById(R.id.knowledgeOrb);
         socraticPreview = findViewById(R.id.socraticPreview);
         roadmapPreview = findViewById(R.id.roadmapPreview);
+        socraticPreview.setClipToOutline(true);
+        roadmapPreview.setClipToOutline(true);
         tvTitle = findViewById(R.id.tvTitle);
         tvDescription = findViewById(R.id.tvDescription);
         layoutFeatures = findViewById(R.id.layoutFeatures);
@@ -115,16 +119,20 @@ public class WelcomeActivity extends AppCompatActivity {
         String prefix = getString(R.string.welcome_login_prefix);
         String action = getString(R.string.welcome_login_action);
         SpannableString spannable = new SpannableString(prefix + action);
-        int start = prefix.length();
-        int end = spannable.length();
-        spannable.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.auth_muted)),
-                0, start, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        spannable.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.auth_link)),
-                start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        spannable.setSpan(new StyleSpan(Typeface.BOLD),
-                start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        spannable.setSpan(new UnderlineSpan(),
-                start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        TextSpanHelper.setRangeSpans(
+                spannable,
+                0,
+                prefix.length(),
+                new ForegroundColorSpan(ContextCompat.getColor(this, R.color.auth_muted))
+        );
+        TextSpanHelper.setRangeSpans(
+                spannable,
+                prefix.length(),
+                spannable.length(),
+                new ForegroundColorSpan(ContextCompat.getColor(this, R.color.auth_link)),
+                new StyleSpan(Typeface.BOLD),
+                new UnderlineSpan()
+        );
         btnLogin.setText(spannable);
     }
 
@@ -136,19 +144,7 @@ public class WelcomeActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        btnNext.setOnClickListener(view -> {
-            if (currentStep == STEP_COUNT - 1) {
-                appPreferences.completeOnboarding();
-                if (forceShow && appPreferences.isGuestSelected()) {
-                    finish();
-                } else {
-                    openLogin(true);
-                }
-            } else {
-                currentStep++;
-                showStep();
-            }
-        });
+        btnNext.setOnClickListener(view -> handleNextStep());
         btnBack.setOnClickListener(view -> {
             if (currentStep > 0) {
                 currentStep--;
@@ -175,6 +171,20 @@ public class WelcomeActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    private void handleNextStep() {
+        if (currentStep < STEP_COUNT - 1) {
+            currentStep++;
+            showStep();
+            return;
+        }
+        appPreferences.completeOnboarding();
+        if (forceShow && appPreferences.isGuestSelected()) {
+            finish();
+        } else {
+            openLogin(true);
+        }
     }
 
     private void showStep() {
@@ -217,8 +227,8 @@ public class WelcomeActivity extends AppCompatActivity {
 
     private void renderDots() {
         float density = getResources().getDisplayMetrics().density;
-        int activeWidth = Math.round(28 * density);
-        int inactiveSize = Math.round(10 * density);
+        int activeWidth = Math.round(ACTIVE_DOT_WIDTH_DP * density);
+        int inactiveSize = Math.round(INACTIVE_DOT_SIZE_DP * density);
         for (int step = 0; step < STEP_COUNT; step++) {
             final int selectedStep = step;
             boolean selected = step == currentStep;

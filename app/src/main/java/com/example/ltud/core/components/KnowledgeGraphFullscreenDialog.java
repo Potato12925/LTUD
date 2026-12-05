@@ -9,11 +9,9 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.SystemBarInsets;
 
 /**
  * Shared fullscreen dialog host for {@link KnowledgeGraph3DView} with inset-aware top bar and zoom controls.
@@ -53,27 +51,8 @@ public final class KnowledgeGraphFullscreenDialog {
             tvTitle.setText(title);
         }
 
-        int topLeft = topBar.getPaddingLeft();
-        int topTop = topBar.getPaddingTop();
-        int topRight = topBar.getPaddingRight();
-        int topBottom = topBar.getPaddingBottom();
-        ViewCompat.setOnApplyWindowInsetsListener(topBar, (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(topLeft + bars.left, topTop + bars.top, topRight + bars.right, topBottom);
-            return insets;
-        });
-
-        ViewGroup.MarginLayoutParams controlParams = (ViewGroup.MarginLayoutParams) controls.getLayoutParams();
-        int baseRightMargin = controlParams.rightMargin;
-        int baseBottomMargin = controlParams.bottomMargin;
-        ViewCompat.setOnApplyWindowInsetsListener(controls, (v, insets) -> {
-            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) v.getLayoutParams();
-            lp.rightMargin = baseRightMargin + bars.right;
-            lp.bottomMargin = baseBottomMargin + bars.bottom;
-            v.setLayoutParams(lp);
-            return insets;
-        });
+        SystemBarInsets.applyTopBarPadding(topBar);
+        SystemBarInsets.applyBottomEndMargin(controls);
 
         fullscreenGraph.setGraphData(data);
         fullscreenGraph.setStatusFilter(statusFilter);

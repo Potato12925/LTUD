@@ -9,6 +9,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
@@ -21,9 +22,180 @@ import com.example.ltud.feature.home.BottomNavHelper;
 import com.example.ltud.feature.home.MainActivity;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
 
+import java.util.Arrays;
+import java.util.List;
+
 public final class ReviewAnalyticsFragment extends Fragment {
 
-    private View root;
+    private static final int TODAY_DAY_INDEX = 4;
+    private static final int STREAK_CIRCLE_SIZE_DP = 24;
+    private static final int STREAK_ICON_SIZE_DP = 12;
+    private static final int STREAK_CELL_GAP_DP = 6;
+    private static final int STREAK_CELL_PADDING_V_DP = 8;
+    private static final int STREAK_ICON_TOP_MARGIN_DP = 4;
+    private static final float STREAK_DAY_TEXT_SP = 11f;
+    private static final float UPCOMING_DAY_ALPHA = 0.6f;
+    private static final float CONSOLIDATED_CARD_ALPHA = 0.92f;
+
+    private static final int[] STREAK_DAY_LABELS = {
+            R.string.review_day_mon,
+            R.string.review_day_tue,
+            R.string.review_day_wed,
+            R.string.review_day_thu,
+            R.string.review_day_today,
+            R.string.review_day_sat,
+            R.string.review_day_sun
+    };
+
+    private enum StreakDayState {
+        COMPLETED(
+                R.drawable.bg_lg_card_subtle,
+                R.color.lg_text_secondary,
+                R.drawable.bg_lg_circle_mastered,
+                R.drawable.ic_check,
+                1f
+        ),
+        TODAY(
+                R.drawable.bg_lg_icon_box_primary,
+                R.color.lg_on_primary_container,
+                R.drawable.bg_lg_circle_primary,
+                R.drawable.ic_play,
+                1f
+        ),
+        UPCOMING(
+                R.drawable.bg_lg_card_subtle,
+                R.color.lg_text_secondary,
+                R.drawable.bg_lg_circle_pill,
+                R.drawable.ic_lock,
+                UPCOMING_DAY_ALPHA
+        );
+
+        @DrawableRes
+        final int cellBackgroundRes;
+        final int labelColorRes;
+        @DrawableRes
+        final int circleBackgroundRes;
+        @DrawableRes
+        final int iconRes;
+        final float cellAlpha;
+
+        StreakDayState(
+                @DrawableRes int cellBackgroundRes,
+                int labelColorRes,
+                @DrawableRes int circleBackgroundRes,
+                @DrawableRes int iconRes,
+                float cellAlpha
+        ) {
+            this.cellBackgroundRes = cellBackgroundRes;
+            this.labelColorRes = labelColorRes;
+            this.circleBackgroundRes = circleBackgroundRes;
+            this.iconRes = iconRes;
+            this.cellAlpha = cellAlpha;
+        }
+
+        static StreakDayState forDayIndex(int dayIndex) {
+            if (dayIndex == TODAY_DAY_INDEX) {
+                return TODAY;
+            }
+            return dayIndex > TODAY_DAY_INDEX ? UPCOMING : COMPLETED;
+        }
+    }
+
+    private enum DueCardVariant {
+        FRAGILE_DUE,
+        GAP_REPAIR,
+        CONSOLIDATED
+    }
+
+    private static final class DueCardSpec {
+        @StringRes
+        final int codeRes;
+        @StringRes
+        final int cycleRes;
+        @StringRes
+        final int titleRes;
+        @StringRes
+        final int descRes;
+        @StringRes
+        final int statusRes;
+        @StringRes
+        final int timeRes;
+        @StringRes
+        final int ctaRes;
+        @DrawableRes
+        final int ctaIconRes;
+        final DueCardVariant variant;
+
+        private DueCardSpec(
+                @StringRes int codeRes,
+                @StringRes int cycleRes,
+                @StringRes int titleRes,
+                @StringRes int descRes,
+                @StringRes int statusRes,
+                @StringRes int timeRes,
+                @StringRes int ctaRes,
+                @DrawableRes int ctaIconRes,
+                @NonNull DueCardVariant variant
+        ) {
+            this.codeRes = codeRes;
+            this.cycleRes = cycleRes;
+            this.titleRes = titleRes;
+            this.descRes = descRes;
+            this.statusRes = statusRes;
+            this.timeRes = timeRes;
+            this.ctaRes = ctaRes;
+            this.ctaIconRes = ctaIconRes;
+            this.variant = variant;
+        }
+
+        static DueCardSpec fragile(
+                @StringRes int codeRes,
+                @StringRes int cycleRes,
+                @StringRes int titleRes,
+                @StringRes int descRes,
+                @StringRes int statusRes,
+                @StringRes int timeRes,
+                @StringRes int ctaRes,
+                @DrawableRes int ctaIconRes
+        ) {
+            return new DueCardSpec(
+                    codeRes, cycleRes, titleRes, descRes, statusRes, timeRes, ctaRes,
+                    ctaIconRes, DueCardVariant.FRAGILE_DUE
+            );
+        }
+
+        static DueCardSpec gap(
+                @StringRes int codeRes,
+                @StringRes int cycleRes,
+                @StringRes int titleRes,
+                @StringRes int descRes,
+                @StringRes int statusRes,
+                @StringRes int timeRes,
+                @StringRes int ctaRes,
+                @DrawableRes int ctaIconRes
+        ) {
+            return new DueCardSpec(
+                    codeRes, cycleRes, titleRes, descRes, statusRes, timeRes, ctaRes,
+                    ctaIconRes, DueCardVariant.GAP_REPAIR
+            );
+        }
+
+        static DueCardSpec consolidated(
+                @StringRes int codeRes,
+                @StringRes int cycleRes,
+                @StringRes int titleRes,
+                @StringRes int descRes,
+                @StringRes int statusRes,
+                @StringRes int nextReviewRes,
+                @StringRes int ctaRes
+        ) {
+            return new DueCardSpec(
+                    codeRes, cycleRes, titleRes, descRes, statusRes, nextReviewRes, ctaRes,
+                    0, DueCardVariant.CONSOLIDATED
+            );
+        }
+    }
+
     private AppHeaderView headerTopBar;
     private LinearLayout layoutStreakDays;
     private LinearLayout layoutDueCards;
@@ -36,9 +208,7 @@ public final class ReviewAnalyticsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        root = view;
         headerTopBar = view.findViewById(R.id.headerTopBar);
-
         layoutStreakDays = view.findViewById(R.id.layoutStreakDays);
         layoutDueCards = view.findViewById(R.id.layoutDueCards);
         layoutWeakConcepts = view.findViewById(R.id.layoutWeakConcepts);
@@ -51,144 +221,189 @@ public final class ReviewAnalyticsFragment extends Fragment {
 
     private void setupListeners(@NonNull View view) {
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerTopBar);
-        headerTopBar.setOnActionClickListener(v -> showPreviewNotice(v));
+        headerTopBar.setOnActionClickListener(v -> MainActivity.showPreviewNotice(this, v));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
-        view.findViewById(R.id.btnOpenSchedule).setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).openSpacedRepetition();
-            }
-        });
-        view.findViewById(R.id.btnQuickCreateFlashcard).setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).openCreateFlashcard();
-            }
-        });
+
+        view.findViewById(R.id.btnOpenSchedule).setOnClickListener(v -> openSpacedRepetition());
+        view.findViewById(R.id.btnQuickCreateFlashcard).setOnClickListener(v ->
+                MainActivity.withHost(this, MainActivity::openCreateFlashcard));
         view.findViewById(R.id.btnQuickAiTutor).setOnClickListener(v -> openAiTutor());
-        view.findViewById(R.id.btnExportPdf).setOnClickListener(v -> showPreviewNotice(v));
-        view.findViewById(R.id.btnExportOptions).setOnClickListener(v -> showPreviewNotice(v));
+        view.findViewById(R.id.btnExportPdf).setOnClickListener(v -> MainActivity.showPreviewNotice(this, v));
+        view.findViewById(R.id.btnExportOptions).setOnClickListener(v -> MainActivity.showPreviewNotice(this, v));
     }
 
     private void renderStreakDays() {
         layoutStreakDays.removeAllViews();
-        int[] dayLabels = {
-                R.string.review_day_mon, R.string.review_day_tue, R.string.review_day_wed,
-                R.string.review_day_thu, R.string.review_day_today, R.string.review_day_sat,
-                R.string.review_day_sun
-        };
         float density = getResources().getDisplayMetrics().density;
-        int circleSize = Math.round(24 * density);
-        int iconSize = Math.round(12 * density);
-
-        for (int i = 0; i < dayLabels.length; i++) {
-            LinearLayout cell = new LinearLayout(requireContext());
-            LinearLayout.LayoutParams cellParams = new LinearLayout.LayoutParams(
-                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-            if (i > 0) {
-                cellParams.setMarginStart(Math.round(6 * density));
-            }
-            cell.setLayoutParams(cellParams);
-            cell.setOrientation(LinearLayout.VERTICAL);
-            cell.setGravity(Gravity.CENTER_HORIZONTAL);
-            int padV = Math.round(8 * density);
-            cell.setPadding(0, padV, 0, padV);
-
-            boolean isToday = i == 4;
-            boolean isFuture = i >= 5;
-            cell.setBackgroundResource(isToday ? R.drawable.bg_lg_icon_box_primary : R.drawable.bg_lg_card_subtle);
-            if (isFuture) {
-                cell.setAlpha(0.6f);
-            }
-
-            TextView tvDay = new TextView(requireContext());
-            tvDay.setText(dayLabels[i]);
-            tvDay.setTextSize(11f);
-            tvDay.setTextColor(ContextCompat.getColor(requireContext(),
-                    isToday ? R.color.lg_on_primary_container : R.color.lg_text_secondary));
-            cell.addView(tvDay);
-
-            FrameLayout circle = new FrameLayout(requireContext());
-            LinearLayout.LayoutParams circleParams = new LinearLayout.LayoutParams(circleSize, circleSize);
-            circleParams.topMargin = Math.round(4 * density);
-            circle.setLayoutParams(circleParams);
-            circle.setBackgroundResource(isToday
-                    ? R.drawable.bg_lg_circle_primary
-                    : (isFuture ? R.drawable.bg_lg_circle_pill : R.drawable.bg_lg_circle_mastered));
-
-            ImageView icon = new ImageView(requireContext());
-            FrameLayout.LayoutParams iconParams = new FrameLayout.LayoutParams(iconSize, iconSize);
-            iconParams.gravity = Gravity.CENTER;
-            icon.setLayoutParams(iconParams);
-            icon.setImageResource(isToday ? R.drawable.ic_play : (isFuture ? R.drawable.ic_lock : R.drawable.ic_check));
-            icon.setContentDescription(getString(dayLabels[i]));
-            circle.addView(icon);
-
-            cell.addView(circle);
-            layoutStreakDays.addView(cell);
+        for (int dayIndex = 0; dayIndex < STREAK_DAY_LABELS.length; dayIndex++) {
+            StreakDayState state = StreakDayState.forDayIndex(dayIndex);
+            layoutStreakDays.addView(
+                    createStreakDayCell(dayIndex, STREAK_DAY_LABELS[dayIndex], state, density));
         }
+    }
+
+    @NonNull
+    private LinearLayout createStreakDayCell(
+            int dayIndex,
+            @StringRes int labelRes,
+            @NonNull StreakDayState state,
+            float density
+    ) {
+        LinearLayout cell = new LinearLayout(requireContext());
+        LinearLayout.LayoutParams cellParams = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        if (dayIndex > 0) {
+            cellParams.setMarginStart(Math.round(STREAK_CELL_GAP_DP * density));
+        }
+        cell.setLayoutParams(cellParams);
+        cell.setOrientation(LinearLayout.VERTICAL);
+        cell.setGravity(Gravity.CENTER_HORIZONTAL);
+        int padV = Math.round(STREAK_CELL_PADDING_V_DP * density);
+        cell.setPadding(0, padV, 0, padV);
+        cell.setBackgroundResource(state.cellBackgroundRes);
+        cell.setAlpha(state.cellAlpha);
+
+        TextView tvDay = new TextView(requireContext());
+        tvDay.setText(labelRes);
+        tvDay.setTextSize(STREAK_DAY_TEXT_SP);
+        tvDay.setTextColor(ContextCompat.getColor(requireContext(), state.labelColorRes));
+        cell.addView(tvDay);
+
+        cell.addView(createStreakCircleBadge(labelRes, state, density));
+        return cell;
+    }
+
+    @NonNull
+    private FrameLayout createStreakCircleBadge(
+            @StringRes int labelRes,
+            @NonNull StreakDayState state,
+            float density
+    ) {
+        int circleSize = Math.round(STREAK_CIRCLE_SIZE_DP * density);
+        int iconSize = Math.round(STREAK_ICON_SIZE_DP * density);
+
+        FrameLayout circle = new FrameLayout(requireContext());
+        LinearLayout.LayoutParams circleParams = new LinearLayout.LayoutParams(circleSize, circleSize);
+        circleParams.topMargin = Math.round(STREAK_ICON_TOP_MARGIN_DP * density);
+        circle.setLayoutParams(circleParams);
+        circle.setBackgroundResource(state.circleBackgroundRes);
+
+        ImageView icon = new ImageView(requireContext());
+        FrameLayout.LayoutParams iconParams = new FrameLayout.LayoutParams(iconSize, iconSize);
+        iconParams.gravity = Gravity.CENTER;
+        icon.setLayoutParams(iconParams);
+        icon.setImageResource(state.iconRes);
+        icon.setContentDescription(getString(labelRes));
+        circle.addView(icon);
+        return circle;
     }
 
     private void renderDueCards() {
         layoutDueCards.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
-
-        addDueCard(inflater, R.string.review_due1_code, R.string.review_due1_cycle,
-                R.string.review_due1_title, R.string.review_due1_desc, R.string.review_due1_status,
-                R.string.review_due1_time, R.string.review_due1_cta, R.drawable.ic_bolt, 0);
-
-        addDueCard(inflater, R.string.review_due2_code, R.string.review_due2_cycle,
-                R.string.review_due2_title, R.string.review_due2_desc, R.string.review_due2_status,
-                R.string.review_due2_time, R.string.review_due2_cta, R.drawable.ic_wand_fix, 1);
-
-        addDueCard(inflater, R.string.review_due3_code, R.string.review_due3_cycle,
-                R.string.review_due3_title, R.string.review_due3_desc, R.string.review_due3_status,
-                R.string.review_due3_next, R.string.review_due3_cta, 0, 2);
+        List<DueCardSpec> specs = Arrays.asList(
+                DueCardSpec.fragile(
+                        R.string.review_due1_code,
+                        R.string.review_due1_cycle,
+                        R.string.review_due1_title,
+                        R.string.review_due1_desc,
+                        R.string.review_due1_status,
+                        R.string.review_due1_time,
+                        R.string.review_due1_cta,
+                        R.drawable.ic_bolt
+                ),
+                DueCardSpec.gap(
+                        R.string.review_due2_code,
+                        R.string.review_due2_cycle,
+                        R.string.review_due2_title,
+                        R.string.review_due2_desc,
+                        R.string.review_due2_status,
+                        R.string.review_due2_time,
+                        R.string.review_due2_cta,
+                        R.drawable.ic_wand_fix
+                ),
+                DueCardSpec.consolidated(
+                        R.string.review_due3_code,
+                        R.string.review_due3_cycle,
+                        R.string.review_due3_title,
+                        R.string.review_due3_desc,
+                        R.string.review_due3_status,
+                        R.string.review_due3_next,
+                        R.string.review_due3_cta
+                )
+        );
+        for (DueCardSpec spec : specs) {
+            layoutDueCards.addView(createDueCard(inflater, spec));
+        }
     }
 
-    private void addDueCard(LayoutInflater inflater, @StringRes int codeRes, @StringRes int cycleRes,
-                            @StringRes int titleRes, @StringRes int descRes, @StringRes int statusRes,
-                            @StringRes int timeRes, @StringRes int ctaRes, int ctaIconRes, int mode) {
+    @NonNull
+    private View createDueCard(@NonNull LayoutInflater inflater, @NonNull DueCardSpec spec) {
         View card = inflater.inflate(R.layout.item_review_due_card, layoutDueCards, false);
-        ((TextView) card.findViewById(R.id.tvDueSubjectCode)).setText(codeRes);
-        ((TextView) card.findViewById(R.id.tvDueCycle)).setText(cycleRes);
-        ((TextView) card.findViewById(R.id.tvDueTitle)).setText(titleRes);
-        ((TextView) card.findViewById(R.id.tvDueDesc)).setText(descRes);
-        ((TextView) card.findViewById(R.id.tvDueTime)).setText(timeRes);
+        ((TextView) card.findViewById(R.id.tvDueSubjectCode)).setText(spec.codeRes);
+        ((TextView) card.findViewById(R.id.tvDueCycle)).setText(spec.cycleRes);
+        ((TextView) card.findViewById(R.id.tvDueTitle)).setText(spec.titleRes);
+        ((TextView) card.findViewById(R.id.tvDueDesc)).setText(spec.descRes);
+        ((TextView) card.findViewById(R.id.tvDueTime)).setText(spec.timeRes);
+        ((TextView) card.findViewById(R.id.tvDueStatus)).setText(spec.statusRes);
 
-        View badge = card.findViewById(R.id.badgeDueStatus);
-        View dot = card.findViewById(R.id.dotDueStatus);
-        ImageView ivStatus = card.findViewById(R.id.ivDueStatus);
-        TextView tvStatus = card.findViewById(R.id.tvDueStatus);
-        tvStatus.setText(statusRes);
-
-        View primaryCta = card.findViewById(R.id.btnDuePrimaryCta);
-        View linkCta = card.findViewById(R.id.btnDueLinkCta);
-
-        if (mode == 0) {
-            badge.setBackgroundResource(R.drawable.bg_lg_pill_fragile);
-            dot.setBackgroundResource(R.drawable.bg_lg_dot_fragile_dark);
-            tvStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_fragile_text));
-            ((TextView) card.findViewById(R.id.tvDueCtaText)).setText(ctaRes);
-            ((ImageView) card.findViewById(R.id.ivDueCtaIcon)).setImageResource(ctaIconRes);
-            primaryCta.setOnClickListener(v -> openSpacedRepetition());
-        } else if (mode == 1) {
-            badge.setBackgroundResource(R.drawable.bg_lg_pill_gap);
-            dot.setBackgroundResource(R.drawable.bg_lg_dot_gap);
-            tvStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_gap_text));
-            ((TextView) card.findViewById(R.id.tvDueCtaText)).setText(ctaRes);
-            ((ImageView) card.findViewById(R.id.ivDueCtaIcon)).setImageResource(ctaIconRes);
-            primaryCta.setOnClickListener(v -> openAiTutor());
-        } else {
-            card.setAlpha(0.92f);
-            badge.setBackgroundResource(R.drawable.bg_lg_pill_mastered);
-            dot.setVisibility(View.GONE);
-            ivStatus.setVisibility(View.VISIBLE);
-            tvStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_mastered));
-            card.findViewById(R.id.ivDueTime).setVisibility(View.GONE);
-            primaryCta.setVisibility(View.GONE);
-            linkCta.setVisibility(View.VISIBLE);
-            linkCta.setOnClickListener(v -> showPreviewNotice(v));
+        switch (spec.variant) {
+            case FRAGILE_DUE:
+                bindActionableDueCard(
+                        card,
+                        spec,
+                        R.drawable.bg_lg_pill_fragile,
+                        R.drawable.bg_lg_dot_fragile_dark,
+                        R.color.lg_fragile_text,
+                        v -> openSpacedRepetition()
+                );
+                break;
+            case GAP_REPAIR:
+                bindActionableDueCard(
+                        card,
+                        spec,
+                        R.drawable.bg_lg_pill_gap,
+                        R.drawable.bg_lg_dot_gap,
+                        R.color.lg_gap_text,
+                        v -> openAiTutor()
+                );
+                break;
+            case CONSOLIDATED:
+                bindConsolidatedDueCard(card);
+                break;
         }
-        layoutDueCards.addView(card);
+        return card;
+    }
+
+    private void bindActionableDueCard(
+            @NonNull View card,
+            @NonNull DueCardSpec spec,
+            @DrawableRes int badgeBgRes,
+            @DrawableRes int dotBgRes,
+            int statusTextColorRes,
+            @NonNull View.OnClickListener ctaClickListener
+    ) {
+        card.findViewById(R.id.badgeDueStatus).setBackgroundResource(badgeBgRes);
+        card.findViewById(R.id.dotDueStatus).setBackgroundResource(dotBgRes);
+        ((TextView) card.findViewById(R.id.tvDueStatus))
+                .setTextColor(ContextCompat.getColor(requireContext(), statusTextColorRes));
+        ((TextView) card.findViewById(R.id.tvDueCtaText)).setText(spec.ctaRes);
+        ((ImageView) card.findViewById(R.id.ivDueCtaIcon)).setImageResource(spec.ctaIconRes);
+        card.findViewById(R.id.btnDuePrimaryCta).setOnClickListener(ctaClickListener);
+    }
+
+    private void bindConsolidatedDueCard(@NonNull View card) {
+        card.setAlpha(CONSOLIDATED_CARD_ALPHA);
+        card.findViewById(R.id.badgeDueStatus).setBackgroundResource(R.drawable.bg_lg_pill_mastered);
+        card.findViewById(R.id.dotDueStatus).setVisibility(View.GONE);
+        card.findViewById(R.id.ivDueStatus).setVisibility(View.VISIBLE);
+        ((TextView) card.findViewById(R.id.tvDueStatus))
+                .setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_mastered));
+        card.findViewById(R.id.ivDueTime).setVisibility(View.GONE);
+        card.findViewById(R.id.btnDuePrimaryCta).setVisibility(View.GONE);
+        View linkCta = card.findViewById(R.id.btnDueLinkCta);
+        linkCta.setVisibility(View.VISIBLE);
+        linkCta.setOnClickListener(v -> MainActivity.showPreviewNotice(this, v));
     }
 
     private void renderWeakConcepts() {
@@ -199,8 +414,13 @@ public final class ReviewAnalyticsFragment extends Fragment {
         addWeakRow(inflater, R.string.review_weak3_pct, R.string.review_weak3_title, R.string.review_weak3_root, false);
     }
 
-    private void addWeakRow(LayoutInflater inflater, @StringRes int pctRes, @StringRes int titleRes,
-                            @StringRes int rootRes, boolean isCritical) {
+    private void addWeakRow(
+            @NonNull LayoutInflater inflater,
+            @StringRes int pctRes,
+            @StringRes int titleRes,
+            @StringRes int rootRes,
+            boolean isCritical
+    ) {
         View row = inflater.inflate(R.layout.item_weak_concept, layoutWeakConcepts, false);
         TextView tvPct = row.findViewById(R.id.tvWeakPct);
         tvPct.setText(pctRes);
@@ -209,31 +429,20 @@ public final class ReviewAnalyticsFragment extends Fragment {
                 isCritical ? R.color.lg_gap_text : R.color.lg_fragile_text));
         ((TextView) row.findViewById(R.id.tvWeakTitle)).setText(titleRes);
         ((TextView) row.findViewById(R.id.tvWeakRoot)).setText(rootRes);
-        row.findViewById(R.id.btnWeakPractice).setOnClickListener(v -> showPreviewNotice(v));
+        row.findViewById(R.id.btnWeakPractice).setOnClickListener(v -> MainActivity.showPreviewNotice(this, v));
         layoutWeakConcepts.addView(row);
     }
 
     private void openSpacedRepetition() {
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) getActivity()).openSpacedRepetition();
-        }
+        MainActivity.withHost(this, MainActivity::openSpacedRepetition);
     }
 
     private void openAiTutor() {
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) getActivity()).openAiTutor();
-        }
-    }
-
-    private void showPreviewNotice(@NonNull View anchor) {
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) getActivity()).showUiPreviewNotice(anchor);
-        }
+        MainActivity.withHost(this, MainActivity::openAiTutor);
     }
 
     @Override
     public void onDestroyView() {
-        root = null;
         headerTopBar = null;
         layoutStreakDays = null;
         layoutDueCards = null;

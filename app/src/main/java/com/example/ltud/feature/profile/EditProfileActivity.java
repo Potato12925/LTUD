@@ -6,7 +6,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextUtils;
-import android.text.TextWatcher;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -24,6 +23,8 @@ import androidx.core.content.res.ResourcesCompat;
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.preferences.AppPreferences;
+import com.example.ltud.core.ui.FormValidator;
+import com.example.ltud.core.ui.SimpleTextWatcher;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.feature.auth.AuthFormValidator;
 import com.google.android.material.button.MaterialButton;
@@ -139,7 +140,7 @@ public class EditProfileActivity extends AppCompatActivity {
         }
 
         updateStudentMeta(savedSchoolMajor);
-        updateEmailVerifiedBadge(readTrimmedText(edtStudentEmail));
+        updateEmailVerifiedBadge(FormValidator.getTrimmedText(edtStudentEmail));
 
         String previewAvatarPath = stagedAvatarPath != null
                 ? stagedAvatarPath
@@ -266,9 +267,9 @@ public class EditProfileActivity extends AppCompatActivity {
             return;
         }
         clearErrors();
-        String fullName = readTrimmedText(edtFullName);
-        String email = readTrimmedText(edtStudentEmail);
-        String schoolMajor = readTrimmedText(edtSchoolMajor);
+        String fullName = FormValidator.getTrimmedText(edtFullName);
+        String email = FormValidator.getTrimmedText(edtStudentEmail);
+        String schoolMajor = FormValidator.getTrimmedText(edtSchoolMajor);
 
         if (TextUtils.isEmpty(fullName)) {
             showFieldError(tvFullNameError, edtFullName, R.string.auth_error_name_required);
@@ -357,20 +358,5 @@ public class EditProfileActivity extends AppCompatActivity {
         errorView.setText(errorMessageResId);
         errorView.setVisibility(View.VISIBLE);
         inputView.requestFocus();
-    }
-
-    @NonNull
-    private static String readTrimmedText(@NonNull EditText editText) {
-        return editText.getText() == null ? "" : editText.getText().toString().trim();
-    }
-
-    private abstract static class SimpleTextWatcher implements TextWatcher {
-        @Override
-        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-        }
-
-        @Override
-        public void onTextChanged(CharSequence s, int start, int before, int count) {
-        }
     }
 }

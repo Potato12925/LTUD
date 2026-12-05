@@ -39,6 +39,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:baselineAligned="false"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
@@ -132,6 +133,7 @@
                         android:background="@android:color/transparent"
                         android:hint="@string/subjects_search_hint"
                         android:imeOptions="actionSearch"
+                        android:importantForAutofill="no"
                         android:inputType="text"
                         android:maxLines="1"
                         android:textColor="@color/lg_text_primary"
@@ -280,6 +282,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
                         android:background="@drawable/bg_lg_segmented_track"
+                        android:baselineAligned="false"
                         android:orientation="horizontal"
                         android:padding="4dp">
 

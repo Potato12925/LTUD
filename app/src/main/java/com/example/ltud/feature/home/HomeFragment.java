@@ -76,24 +76,7 @@ public final class HomeFragment extends Fragment {
         layoutSubjects.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (int i = 0; i < count; i++) {
-            String subjectTitle = titles[i];
-            View itemView = inflater.inflate(R.layout.item_home_subject, layoutSubjects, false);
-            TextView tvTitle = itemView.findViewById(R.id.tvSubjectTitle);
-            TextView tvGpa = itemView.findViewById(R.id.tvSubjectGpa);
-            TextView tvPercent = itemView.findViewById(R.id.tvSubjectPercent);
-            LinearProgressIndicator progressBar = itemView.findViewById(R.id.progressSubjectCoverage);
-
-            tvTitle.setText(subjectTitle);
-            tvGpa.setText(getString(R.string.home_subject_gpa_format, gpas[i]));
-            tvPercent.setText(getString(R.string.home_subject_percent_format, coverages[i]));
-            progressBar.setProgress(coverages[i]);
-
-            itemView.setOnClickListener(v -> {
-                if (getActivity() instanceof MainActivity) {
-                    ((MainActivity) getActivity()).openKnowledgeGraph(subjectTitle);
-                }
-            });
-            layoutSubjects.addView(itemView);
+            layoutSubjects.addView(createSubjectCard(inflater, titles[i], gpas[i], coverages[i]));
         }
 
         // Temporary mock payload; replace with mapped backend MiniGraphData response when API is wired.
@@ -101,33 +84,45 @@ public final class HomeFragment extends Fragment {
         miniGraphView.setGraphData(currentGraphData);
     }
 
+    @NonNull
+    private View createSubjectCard(
+            @NonNull LayoutInflater inflater,
+            @NonNull String subjectTitle,
+            @NonNull String gpa,
+            int coverage
+    ) {
+        View itemView = inflater.inflate(R.layout.item_home_subject, layoutSubjects, false);
+        TextView tvTitle = itemView.findViewById(R.id.tvSubjectTitle);
+        TextView tvGpa = itemView.findViewById(R.id.tvSubjectGpa);
+        TextView tvPercent = itemView.findViewById(R.id.tvSubjectPercent);
+        LinearProgressIndicator progressBar = itemView.findViewById(R.id.progressSubjectCoverage);
+
+        tvTitle.setText(subjectTitle);
+        tvGpa.setText(getString(R.string.home_subject_gpa_format, gpa));
+        tvPercent.setText(getString(R.string.home_subject_percent_format, coverage));
+        progressBar.setProgress(coverage);
+
+        itemView.setOnClickListener(v ->
+                MainActivity.withHost(this, host -> host.openKnowledgeGraph(subjectTitle)));
+        return itemView;
+    }
+
     private void setupListeners() {
         View.OnClickListener openScannerListener = v -> openSlideScanner();
         fabScanSlide.setOnClickListener(openScannerListener);
         cardQuickScan.setOnClickListener(openScannerListener);
-        cardQuickTutor.setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).openAiTutor();
-            }
-        });
+        cardQuickTutor.setOnClickListener(v ->
+                MainActivity.withHost(this, MainActivity::openAiTutor));
+        btnViewGraphDetails.setOnClickListener(v -> MainActivity.withHost(
+                this, host -> host.openKnowledgeGraph(getString(R.string.graph_subject_pill))));
+        btnManageSubjects.setOnClickListener(v ->
+                MainActivity.withHost(this, host -> host.selectTab(R.id.nav_subjects)));
+        btnStartPath.setOnClickListener(v ->
+                MainActivity.withHost(this, MainActivity::openMicroSession));
 
-        btnViewGraphDetails.setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).openKnowledgeGraph(getString(R.string.graph_subject_pill));
-            }
-        });
-        btnManageSubjects.setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).selectTab(R.id.nav_subjects);
-            }
-        });
-        btnStartPath.setOnClickListener(v -> {
-            if (getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).openMicroSession();
-            }
-        });
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerHome);
         headerHome.setOnActionClickListener(v -> showInDevelopmentMessage());
+        BottomNavHelper.bindFragmentProfileAvatar(this, headerHome);
 
         miniGraphView.setOnNodeSelectedListener(node -> {
             if (tvHomeGraphStatus != null) {
@@ -135,8 +130,6 @@ public final class HomeFragment extends Fragment {
             }
         });
         btnExpandHomeGraph.setOnClickListener(v -> showFullscreenGraphDialog());
-
-        BottomNavHelper.bindFragmentProfileAvatar(this, headerHome);
     }
 
     private void showFullscreenGraphDialog() {

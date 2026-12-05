@@ -1,8 +1,6 @@
 package com.example.ltud.feature.subjects;
 
 import android.os.Bundle;
-import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
@@ -20,12 +18,15 @@ import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
+import com.example.ltud.core.ui.FormValidator;
+import com.example.ltud.core.ui.SimpleTextWatcher;
 import com.example.ltud.feature.home.BottomNavHelper;
 import com.example.ltud.feature.home.MainActivity;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -36,28 +37,46 @@ public final class SubjectsFragment extends Fragment {
     private static final String STATE_SELECTED_CODE = "state_selected_code";
     private static final String STATE_SORT_COVERAGE = "state_sort_coverage";
     private static final String STATE_DETAIL_TAB = "state_detail_tab";
+    private static final String DEFAULT_SUBJECT_CODE = "CS202";
 
-    static final class SubjectItem {
-        final String code;
-        final int titleRes;
+    private static final int TAB_SLIDES = 0;
+    private static final int TAB_GRAPH = 1;
+    private static final int TAB_HISTORY = 2;
+
+    interface TitleResolver {
+        @NonNull
+        String resolve(@NonNull SubjectItem item);
+    }
+
+    static final class SubjectStats {
         final int credits;
         final int gaps;
         final int lectures;
         final int coverage;
-        final int iconRes;
-        final int iconBgRes;
-        final int accentColorRes;
-        final boolean masteredStyle;
 
-        SubjectItem(String code, @StringRes int titleRes, int credits, int gaps, int lectures,
-                    int coverage, @DrawableRes int iconRes, @DrawableRes int iconBgRes,
-                    @ColorRes int accentColorRes, boolean masteredStyle) {
-            this.code = code;
-            this.titleRes = titleRes;
+        SubjectStats(int credits, int gaps, int lectures, int coverage) {
             this.credits = credits;
             this.gaps = gaps;
             this.lectures = lectures;
             this.coverage = coverage;
+        }
+    }
+
+    static final class SubjectVisualStyle {
+        @DrawableRes
+        final int iconRes;
+        @DrawableRes
+        final int iconBgRes;
+        @ColorRes
+        final int accentColorRes;
+        final boolean masteredStyle;
+
+        SubjectVisualStyle(
+                @DrawableRes int iconRes,
+                @DrawableRes int iconBgRes,
+                @ColorRes int accentColorRes,
+                boolean masteredStyle
+        ) {
             this.iconRes = iconRes;
             this.iconBgRes = iconBgRes;
             this.accentColorRes = accentColorRes;
@@ -65,7 +84,51 @@ public final class SubjectsFragment extends Fragment {
         }
     }
 
-    private View root;
+    static final class SubjectItem {
+        final String code;
+        @StringRes
+        final int titleRes;
+        final SubjectStats stats;
+        final SubjectVisualStyle visualStyle;
+
+        SubjectItem(
+                @NonNull String code,
+                @StringRes int titleRes,
+                @NonNull SubjectStats stats,
+                @NonNull SubjectVisualStyle visualStyle
+        ) {
+            this.code = code;
+            this.titleRes = titleRes;
+            this.stats = stats;
+            this.visualStyle = visualStyle;
+        }
+    }
+
+    private static final class SlideRowSpec {
+        @StringRes
+        final int titleRes;
+        final int pages;
+        final int concepts;
+        final int gaps;
+        final boolean completed;
+
+        private SlideRowSpec(@StringRes int titleRes, int pages, int concepts, int gaps, boolean completed) {
+            this.titleRes = titleRes;
+            this.pages = pages;
+            this.concepts = concepts;
+            this.gaps = gaps;
+            this.completed = completed;
+        }
+
+        static SlideRowSpec completed(@StringRes int titleRes, int pages, int concepts, int gaps) {
+            return new SlideRowSpec(titleRes, pages, concepts, gaps, true);
+        }
+
+        static SlideRowSpec extracting(@StringRes int titleRes, int pages) {
+            return new SlideRowSpec(titleRes, pages, 0, 0, false);
+        }
+    }
+
     private AppHeaderView headerTopBar;
     private LinearLayout layoutSubjectsList;
     private LinearLayout layoutSlidesContainer;
@@ -86,9 +149,9 @@ public final class SubjectsFragment extends Fragment {
     private View layoutTabHistory;
 
     private final List<SubjectItem> allSubjects = new ArrayList<>();
-    private String selectedSubjectCode = "CS202";
+    private String selectedSubjectCode = DEFAULT_SUBJECT_CODE;
     private boolean sortByCoverage = false;
-    private int detailTabIndex = 0;
+    private int detailTabIndex = TAB_SLIDES;
 
     public SubjectsFragment() {
         super(R.layout.fragment_subjects);
@@ -97,12 +160,11 @@ public final class SubjectsFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        root = view;
 
         if (savedInstanceState != null) {
-            selectedSubjectCode = savedInstanceState.getString(STATE_SELECTED_CODE, "CS202");
+            selectedSubjectCode = savedInstanceState.getString(STATE_SELECTED_CODE, DEFAULT_SUBJECT_CODE);
             sortByCoverage = savedInstanceState.getBoolean(STATE_SORT_COVERAGE, false);
-            detailTabIndex = savedInstanceState.getInt(STATE_DETAIL_TAB, 0);
+            detailTabIndex = savedInstanceState.getInt(STATE_DETAIL_TAB, TAB_SLIDES);
         }
 
         initSubjectsData();
@@ -145,11 +207,13 @@ public final class SubjectsFragment extends Fragment {
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerTopBar);
         headerTopBar.setOnActionClickListener(v -> edtSubjectSearch.requestFocus());
         BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
-        view.findViewById(R.id.btnSemesterPicker).setOnClickListener(v -> showPreviewNotice(v));
-        view.findViewById(R.id.btnSubjectFilter).setOnClickListener(v -> showPreviewNotice(v));
-        view.findViewById(R.id.btnSyncAi).setOnClickListener(v -> showPreviewNotice(v));
-        view.findViewById(R.id.btnUploadSlide).setOnClickListener(v -> showPreviewNotice(v));
-        view.findViewById(R.id.fabAddSubject).setOnClickListener(v -> showPreviewNotice(v));
+
+        View.OnClickListener previewNoticeListener = v -> MainActivity.showPreviewNotice(this, v);
+        view.findViewById(R.id.btnSemesterPicker).setOnClickListener(previewNoticeListener);
+        view.findViewById(R.id.btnSubjectFilter).setOnClickListener(previewNoticeListener);
+        view.findViewById(R.id.btnSyncAi).setOnClickListener(previewNoticeListener);
+        view.findViewById(R.id.btnUploadSlide).setOnClickListener(previewNoticeListener);
+        view.findViewById(R.id.fabAddSubject).setOnClickListener(previewNoticeListener);
 
         view.findViewById(R.id.btnOpenFullGraph).setOnClickListener(v -> openGraph());
         view.findViewById(R.id.btnOpenGraphFromTab).setOnClickListener(v -> openGraph());
@@ -160,37 +224,53 @@ public final class SubjectsFragment extends Fragment {
             renderSubjects();
         });
 
-        edtSubjectSearch.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
+        edtSubjectSearch.addTextChangedListener(new SimpleTextWatcher() {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 renderSubjects();
             }
-
-            @Override
-            public void afterTextChanged(Editable s) {}
         });
 
-        tabSlides.setOnClickListener(v -> selectDetailTab(0));
-        tabGraph.setOnClickListener(v -> selectDetailTab(1));
-        tabHistory.setOnClickListener(v -> selectDetailTab(2));
+        tabSlides.setOnClickListener(v -> selectDetailTab(TAB_SLIDES));
+        tabGraph.setOnClickListener(v -> selectDetailTab(TAB_GRAPH));
+        tabHistory.setOnClickListener(v -> selectDetailTab(TAB_HISTORY));
     }
 
-    private void renderSubjects() {
-        if (root == null) return;
-        String query = edtSubjectSearch.getText().toString().trim().toLowerCase(Locale.ROOT);
+    @NonNull
+    static List<SubjectItem> filterAndSortSubjects(
+            @NonNull List<SubjectItem> source,
+            @Nullable String rawQuery,
+            boolean sortByCoverage,
+            @NonNull TitleResolver titleResolver
+    ) {
+        String query = rawQuery == null ? "" : rawQuery.trim().toLowerCase(Locale.ROOT);
         List<SubjectItem> filtered = new ArrayList<>();
-        for (SubjectItem item : allSubjects) {
-            String title = getString(item.titleRes).toLowerCase(Locale.ROOT);
-            if (query.isEmpty() || title.contains(query) || item.code.toLowerCase(Locale.ROOT).contains(query)) {
+        for (SubjectItem item : source) {
+            String title = titleResolver.resolve(item).toLowerCase(Locale.ROOT);
+            String code = item.code.toLowerCase(Locale.ROOT);
+            if (query.isEmpty() || title.contains(query) || code.contains(query)) {
                 filtered.add(item);
             }
         }
         if (sortByCoverage) {
-            Collections.sort(filtered, Comparator.comparingInt((SubjectItem s) -> s.coverage).reversed());
+            Collections.sort(
+                    filtered,
+                    Comparator.comparingInt((SubjectItem s) -> s.stats.coverage).reversed()
+            );
         }
+        return filtered;
+    }
+
+    private void renderSubjects() {
+        if (layoutSubjectsList == null) {
+            return;
+        }
+        List<SubjectItem> filtered = filterAndSortSubjects(
+                allSubjects,
+                FormValidator.getTrimmedText(edtSubjectSearch),
+                sortByCoverage,
+                item -> getString(item.titleRes)
+        );
 
         tvSubjectCountBadge.setText(String.valueOf(filtered.size()));
         layoutSubjectsList.removeAllViews();
@@ -202,7 +282,7 @@ public final class SubjectsFragment extends Fragment {
             boolean isSelected = item.code.equals(selectedSubjectCode);
             card.setBackgroundResource(isSelected ? R.drawable.bg_lg_card_selected : R.drawable.bg_lg_card_outlined);
 
-            FrameLayoutHelper.bindSubjectCard(this, card, item);
+            SubjectCardBinder.bind(this, card, item);
             card.setOnClickListener(v -> {
                 selectedSubjectCode = item.code;
                 tvSelectedSubjectName.setText(item.titleRes);
@@ -215,16 +295,30 @@ public final class SubjectsFragment extends Fragment {
     private void renderSlides() {
         layoutSlidesContainer.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
-
-        addSlideRow(inflater, R.string.subjects_slide_1_title, 38, 32, 2, true);
-        addSlideRow(inflater, R.string.subjects_slide_2_title, 45, 28, 1, true);
-        addSlideRow(inflater, R.string.subjects_slide_3_title, 52, 0, 0, false);
+        List<SlideRowSpec> slides = Arrays.asList(
+                SlideRowSpec.completed(R.string.subjects_slide_1_title, 38, 32, 2),
+                SlideRowSpec.completed(R.string.subjects_slide_2_title, 45, 28, 1),
+                SlideRowSpec.extracting(R.string.subjects_slide_3_title, 52)
+        );
+        for (SlideRowSpec spec : slides) {
+            layoutSlidesContainer.addView(createSlideRow(inflater, spec));
+        }
     }
 
-    private void addSlideRow(LayoutInflater inflater, @StringRes int titleRes, int pages,
-                             int concepts, int gaps, boolean completed) {
+    @NonNull
+    private View createSlideRow(@NonNull LayoutInflater inflater, @NonNull SlideRowSpec spec) {
         View row = inflater.inflate(R.layout.item_subject_slide, layoutSlidesContainer, false);
         TextView tvTitle = row.findViewById(R.id.tvSlideTitle);
+        tvTitle.setText(spec.titleRes);
+        if (spec.completed) {
+            bindCompletedSlideRow(row, spec);
+        } else {
+            bindExtractingSlideRow(row, spec);
+        }
+        return row;
+    }
+
+    private void bindCompletedSlideRow(@NonNull View row, @NonNull SlideRowSpec spec) {
         TextView tvMeta = row.findViewById(R.id.tvSlideMeta);
         View badge = row.findViewById(R.id.badgeSlideStatus);
         ImageView ivStatus = row.findViewById(R.id.ivSlideStatus);
@@ -233,64 +327,65 @@ public final class SubjectsFragment extends Fragment {
         View iconBox = row.findViewById(R.id.boxSlideIcon);
         ImageView ivIcon = row.findViewById(R.id.ivSlideIcon);
 
-        tvTitle.setText(titleRes);
-        if (completed) {
-            String meta = getString(R.string.subjects_slide_pages_format, pages) + " • "
-                    + getString(R.string.subjects_slide_concepts_format, concepts);
-            tvMeta.setText(meta);
-            tvMeta.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_mastered));
-            badge.setBackgroundResource(R.drawable.bg_lg_pill_mastered_soft);
-            ivStatus.setImageResource(R.drawable.ic_check_circle);
-            tvStatus.setText(R.string.subjects_slide_status_done);
-            tvStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_mastered));
-            tvGapCount.setText(getString(R.string.subjects_gaps_format, gaps));
-            tvGapCount.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_gap));
-            iconBox.setBackgroundResource(R.drawable.bg_lg_icon_box_primary);
-            ivIcon.setImageResource(R.drawable.ic_pdf_doc);
-        } else {
-            String meta = getString(R.string.subjects_slide_pages_format, pages) + " • "
-                    + getString(R.string.subjects_slide_extracting);
-            tvMeta.setText(meta);
-            tvMeta.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_primary));
-            badge.setBackgroundResource(R.drawable.bg_lg_pill_primary_soft);
-            ivStatus.setImageResource(R.drawable.ic_ai_sync);
-            tvStatus.setText(R.string.subjects_slide_status_reading);
-            tvStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_primary));
-            tvGapCount.setText(R.string.subjects_slide_unchecked);
-            tvGapCount.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_text_secondary));
-            iconBox.setBackgroundResource(R.drawable.bg_lg_pill_info);
-            ivIcon.setImageResource(R.drawable.ic_media_play_doc);
-        }
-        layoutSlidesContainer.addView(row);
+        int masteredColor = ContextCompat.getColor(requireContext(), R.color.lg_mastered);
+        String meta = getString(R.string.subjects_slide_pages_format, spec.pages) + " • "
+                + getString(R.string.subjects_slide_concepts_format, spec.concepts);
+        tvMeta.setText(meta);
+        tvMeta.setTextColor(masteredColor);
+        badge.setBackgroundResource(R.drawable.bg_lg_pill_mastered_soft);
+        ivStatus.setImageResource(R.drawable.ic_check_circle);
+        tvStatus.setText(R.string.subjects_slide_status_done);
+        tvStatus.setTextColor(masteredColor);
+        tvGapCount.setText(getString(R.string.subjects_gaps_format, spec.gaps));
+        tvGapCount.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_gap));
+        iconBox.setBackgroundResource(R.drawable.bg_lg_icon_box_primary);
+        ivIcon.setImageResource(R.drawable.ic_pdf_doc);
+    }
+
+    private void bindExtractingSlideRow(@NonNull View row, @NonNull SlideRowSpec spec) {
+        TextView tvMeta = row.findViewById(R.id.tvSlideMeta);
+        View badge = row.findViewById(R.id.badgeSlideStatus);
+        ImageView ivStatus = row.findViewById(R.id.ivSlideStatus);
+        TextView tvStatus = row.findViewById(R.id.tvSlideStatus);
+        TextView tvGapCount = row.findViewById(R.id.tvSlideGapCount);
+        View iconBox = row.findViewById(R.id.boxSlideIcon);
+        ImageView ivIcon = row.findViewById(R.id.ivSlideIcon);
+
+        int primaryColor = ContextCompat.getColor(requireContext(), R.color.lg_primary);
+        String meta = getString(R.string.subjects_slide_pages_format, spec.pages) + " • "
+                + getString(R.string.subjects_slide_extracting);
+        tvMeta.setText(meta);
+        tvMeta.setTextColor(primaryColor);
+        badge.setBackgroundResource(R.drawable.bg_lg_pill_primary_soft);
+        ivStatus.setImageResource(R.drawable.ic_ai_sync);
+        tvStatus.setText(R.string.subjects_slide_status_reading);
+        tvStatus.setTextColor(primaryColor);
+        tvGapCount.setText(R.string.subjects_slide_unchecked);
+        tvGapCount.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_text_secondary));
+        iconBox.setBackgroundResource(R.drawable.bg_lg_pill_info);
+        ivIcon.setImageResource(R.drawable.ic_media_play_doc);
     }
 
     private void selectDetailTab(int index) {
         detailTabIndex = index;
-        tabSlides.setBackgroundResource(index == 0 ? R.drawable.bg_lg_segmented_selected : 0);
-        tabGraph.setBackgroundResource(index == 1 ? R.drawable.bg_lg_segmented_selected : 0);
-        tabHistory.setBackgroundResource(index == 2 ? R.drawable.bg_lg_segmented_selected : 0);
+        tabSlides.setBackgroundResource(index == TAB_SLIDES ? R.drawable.bg_lg_segmented_selected : 0);
+        tabGraph.setBackgroundResource(index == TAB_GRAPH ? R.drawable.bg_lg_segmented_selected : 0);
+        tabHistory.setBackgroundResource(index == TAB_HISTORY ? R.drawable.bg_lg_segmented_selected : 0);
 
         int activeColor = ContextCompat.getColor(requireContext(), R.color.lg_primary);
         int inactiveColor = ContextCompat.getColor(requireContext(), R.color.lg_text_secondary);
-        tvTabSlides.setTextColor(index == 0 ? activeColor : inactiveColor);
-        tvTabGraph.setTextColor(index == 1 ? activeColor : inactiveColor);
-        tvTabHistory.setTextColor(index == 2 ? activeColor : inactiveColor);
+        tvTabSlides.setTextColor(index == TAB_SLIDES ? activeColor : inactiveColor);
+        tvTabGraph.setTextColor(index == TAB_GRAPH ? activeColor : inactiveColor);
+        tvTabHistory.setTextColor(index == TAB_HISTORY ? activeColor : inactiveColor);
 
-        layoutTabSlides.setVisibility(index == 0 ? View.VISIBLE : View.GONE);
-        layoutTabGraph.setVisibility(index == 1 ? View.VISIBLE : View.GONE);
-        layoutTabHistory.setVisibility(index == 2 ? View.VISIBLE : View.GONE);
+        layoutTabSlides.setVisibility(index == TAB_SLIDES ? View.VISIBLE : View.GONE);
+        layoutTabGraph.setVisibility(index == TAB_GRAPH ? View.VISIBLE : View.GONE);
+        layoutTabHistory.setVisibility(index == TAB_HISTORY ? View.VISIBLE : View.GONE);
     }
 
     private void openGraph() {
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) getActivity()).openKnowledgeGraph(tvSelectedSubjectName.getText().toString());
-        }
-    }
-
-    private void showPreviewNotice(@NonNull View anchor) {
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) getActivity()).showUiPreviewNotice(anchor);
-        }
+        String subjectName = tvSelectedSubjectName.getText().toString();
+        MainActivity.withHost(this, host -> host.openKnowledgeGraph(subjectName));
     }
 
     @Override
@@ -303,7 +398,6 @@ public final class SubjectsFragment extends Fragment {
 
     @Override
     public void onDestroyView() {
-        root = null;
         headerTopBar = null;
         layoutSubjectsList = null;
         layoutSlidesContainer = null;
@@ -324,8 +418,8 @@ public final class SubjectsFragment extends Fragment {
         super.onDestroyView();
     }
 
-    private static final class FrameLayoutHelper {
-        static void bindSubjectCard(Fragment fragment, View card, SubjectItem item) {
+    private static final class SubjectCardBinder {
+        static void bind(@NonNull Fragment fragment, @NonNull View card, @NonNull SubjectItem item) {
             View iconBox = card.findViewById(R.id.boxSubjectIcon);
             ImageView ivIcon = card.findViewById(R.id.ivSubjectIcon);
             TextView tvCode = card.findViewById(R.id.tvSubjectCode);
@@ -337,24 +431,27 @@ public final class SubjectsFragment extends Fragment {
             TextView tvCoverage = card.findViewById(R.id.tvSubjectCoverage);
             LinearProgressIndicator progress = card.findViewById(R.id.progressSubjectCoverage);
 
-            iconBox.setBackgroundResource(item.iconBgRes);
-            ivIcon.setImageResource(item.iconRes);
+            SubjectStats stats = item.stats;
+            SubjectVisualStyle style = item.visualStyle;
+
+            iconBox.setBackgroundResource(style.iconBgRes);
+            ivIcon.setImageResource(style.iconRes);
             tvCode.setText(item.code);
-            tvCode.setTextColor(ContextCompat.getColor(fragment.requireContext(), item.accentColorRes));
-            tvCredits.setText(fragment.getString(R.string.subjects_credits_format, item.credits));
+            tvCode.setTextColor(ContextCompat.getColor(fragment.requireContext(), style.accentColorRes));
+            tvCredits.setText(fragment.getString(R.string.subjects_credits_format, stats.credits));
             tvTitle.setText(item.titleRes);
-            tvGaps.setText(fragment.getString(R.string.subjects_gaps_format, item.gaps));
-            tvLectures.setText(fragment.getString(R.string.subjects_lectures_format, item.lectures));
-            tvCoverage.setText(fragment.getString(R.string.subjects_coverage_format, item.coverage));
+            tvGaps.setText(fragment.getString(R.string.subjects_gaps_format, stats.gaps));
+            tvLectures.setText(fragment.getString(R.string.subjects_lectures_format, stats.lectures));
+            tvCoverage.setText(fragment.getString(R.string.subjects_coverage_format, stats.coverage));
 
             int progressColor = ContextCompat.getColor(fragment.requireContext(),
-                    item.masteredStyle ? R.color.lg_mastered : R.color.lg_primary_accent);
+                    style.masteredStyle ? R.color.lg_mastered : R.color.lg_primary_accent);
             int trackColor = ContextCompat.getColor(fragment.requireContext(), R.color.lg_surface_pill_info);
             tvCoverage.setTextColor(progressColor);
-            ivCoverage.setImageResource(item.masteredStyle ? R.drawable.ic_check_circle : R.drawable.ic_chart_bar);
+            ivCoverage.setImageResource(style.masteredStyle ? R.drawable.ic_check_circle : R.drawable.ic_chart_bar);
             progress.setIndicatorColor(progressColor);
             progress.setTrackColor(trackColor);
-            progress.setProgress(item.coverage);
+            progress.setProgress(stats.coverage);
         }
     }
 }

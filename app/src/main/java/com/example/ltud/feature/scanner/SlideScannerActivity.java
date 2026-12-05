@@ -5,10 +5,8 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.SpannableString;
-import android.text.Spanned;
 import android.text.style.ForegroundColorSpan;
 import android.text.style.StyleSpan;
-import android.text.style.UnderlineSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ImageView;
@@ -22,12 +20,11 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
+import com.example.ltud.core.ui.SystemBarInsets;
+import com.example.ltud.core.ui.TextSpanHelper;
 import com.example.ltud.feature.home.BottomNavHelper;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import com.google.android.material.snackbar.Snackbar;
@@ -35,6 +32,7 @@ import com.google.android.material.snackbar.Snackbar;
 public class SlideScannerActivity extends AppCompatActivity {
 
     private static final String STATE_SELECTED_IMAGE_URI = "state_selected_image_uri";
+    private static final String IMAGE_MIME_TYPE = "image/*";
 
     private View rootScanner;
     private AppHeaderView headerScanner;
@@ -102,18 +100,7 @@ public class SlideScannerActivity extends AppCompatActivity {
 
     private void applyInsets() {
         headerScanner.applyTopBarInsets();
-
-        int footerLeft = bottomCtaBar.getPaddingLeft();
-        int footerTop = bottomCtaBar.getPaddingTop();
-        int footerRight = bottomCtaBar.getPaddingRight();
-        int footerBottom = bottomCtaBar.getPaddingBottom();
-
-        ViewCompat.setOnApplyWindowInsetsListener(bottomCtaBar, (view, windowInsets) -> {
-            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-            view.setPadding(footerLeft + bars.left, footerTop,
-                    footerRight + bars.right, footerBottom + bars.bottom);
-            return windowInsets;
-        });
+        SystemBarInsets.applyBottomBarPadding(bottomCtaBar);
     }
 
     private void setupData() {
@@ -124,10 +111,13 @@ public class SlideScannerActivity extends AppCompatActivity {
         String prefix = getString(R.string.scanner_banner_page_prefix);
         String subject = getString(R.string.scanner_banner_subject);
         SpannableString bannerText = new SpannableString(prefix + subject);
-        bannerText.setSpan(new StyleSpan(Typeface.BOLD), prefix.length(), bannerText.length(),
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        bannerText.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.home_text_primary)),
-                prefix.length(), bannerText.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        TextSpanHelper.setRangeSpans(
+                bannerText,
+                prefix.length(),
+                bannerText.length(),
+                new StyleSpan(Typeface.BOLD),
+                new ForegroundColorSpan(ContextCompat.getColor(this, R.color.home_text_primary))
+        );
         tvBannerPageSubject.setText(bannerText);
 
         bindConceptNodes();
@@ -182,26 +172,18 @@ public class SlideScannerActivity extends AppCompatActivity {
 
     private void bindWarningBody() {
         String fullText = getString(R.string.scanner_warning_body);
-        String algoToken = getString(R.string.scanner_warning_highlight_algo);
-        String durationToken = getString(R.string.scanner_warning_highlight_duration);
-
         SpannableString styled = new SpannableString(fullText);
-        int algoIndex = fullText.indexOf(algoToken);
-        if (algoIndex >= 0) {
-            int algoEnd = algoIndex + algoToken.length();
-            styled.setSpan(new StyleSpan(Typeface.BOLD), algoIndex, algoEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            styled.setSpan(new UnderlineSpan(), algoIndex, algoEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            styled.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.status_rose_strong)),
-                    algoIndex, algoEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-
-        int durationIndex = fullText.indexOf(durationToken);
-        if (durationIndex >= 0) {
-            int durationEnd = durationIndex + durationToken.length();
-            styled.setSpan(new StyleSpan(Typeface.BOLD), durationIndex, durationEnd,
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-
+        TextSpanHelper.applyBoldUnderlineColor(
+                styled,
+                fullText,
+                getString(R.string.scanner_warning_highlight_algo),
+                ContextCompat.getColor(this, R.color.status_rose_strong)
+        );
+        TextSpanHelper.applyBold(
+                styled,
+                fullText,
+                getString(R.string.scanner_warning_highlight_duration)
+        );
         tvWarningBody.setText(styled);
     }
 
@@ -210,7 +192,7 @@ public class SlideScannerActivity extends AppCompatActivity {
         headerScanner.setOnBackClickListener(v -> finish());
         BottomNavHelper.bindSecondaryProfileAvatar(this, headerScanner);
 
-        View.OnClickListener pickImageListener = v -> pickImageLauncher.launch("image/*");
+        View.OnClickListener pickImageListener = v -> pickImageLauncher.launch(IMAGE_MIME_TYPE);
         btnPickImage.setOnClickListener(pickImageListener);
         chipUploadSlide.setOnClickListener(pickImageListener);
 

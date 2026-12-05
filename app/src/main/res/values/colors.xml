@@ -21,7 +21,6 @@
     <color name="welcome_dot_inactive">#DCE9FF</color>
     <color name="welcome_skip_bg">#DCE9FF</color>
     <color name="welcome_skip_text">#4A4459</color>
-    <color name="welcome_progress_track">#E8DEF8</color>
 
     <color name="auth_muted">#464554</color>
     <color name="auth_link">#2A14B4</color>
@@ -71,7 +70,6 @@
     <color name="status_rose_body">#9F1239</color>
     <color name="status_rose_strong">#4C0519</color>
     <color name="status_rose_icon_bg">#FFE4E6</color>
-    <color name="status_rose_underline">#FB7185</color>
 
     <color name="status_emerald_bg">#ECFDF5</color>
     <color name="status_emerald_border">#A7F3D0</color>
@@ -110,9 +108,7 @@
     <color name="lg_primary_container">#E3DFFF</color>
     <color name="lg_on_primary">#FFFFFF</color>
     <color name="lg_on_primary_container">#100069</color>
-    <color name="lg_primary_tint_05">#0D2A14B4</color>
     <color name="lg_primary_tint_10">#1A2A14B4</color>
-    <color name="lg_primary_tint_20">#332A14B4</color>
 
     <color name="lg_surface">#F8F9FF</color>
     <color name="lg_surface_card">#FFFFFF</color>
@@ -149,16 +145,9 @@
     <color name="lg_graph_text_bright">#FAFAFF</color>
     <color name="lg_graph_text_mid">#E0BFC7D6</color>
     <color name="lg_graph_text_dim">#B8858FA1</color>
-    <color name="lg_graph_edge">#4D64748B</color>
-    <color name="lg_graph_edge_active">#99818CF8</color>
-    <color name="lg_graph_node_gap">#EF4444</color>
-    <color name="lg_graph_node_fragile">#F59E0B</color>
-    <color name="lg_graph_node_mastered">#10B981</color>
-    <color name="lg_graph_node_unexplored">#64748B</color>
 
     <color name="lg_overlay_white_10">#1AFFFFFF</color>
     <color name="lg_overlay_white_20">#33FFFFFF</color>
-    <color name="lg_nav_active_indicator">#E8DEF8</color>
     <color name="lg_nav_icon_active">#2A14B4</color>
     <color name="lg_nav_icon_inactive">#49454F</color>
 
@@ -169,11 +158,9 @@
     <color name="tutor_indigo_border">#C7D2FE</color>
     <color name="tutor_indigo_border_subtle">#E0E7FF</color>
     <color name="tutor_indigo_dark_text">#312E81</color>
-    <color name="tutor_heading">#0F172A</color>
     <color name="tutor_body">#1E293B</color>
     <color name="tutor_tip_text">#334155</color>
     <color name="tutor_icon_muted">#475569</color>
-    <color name="tutor_subtitle">#64748B</color>
     <color name="tutor_caption">#94A3B8</color>
     <color name="tutor_bullet">#CBD5E1</color>
     <color name="tutor_input_bg">#F8FAFC</color>
