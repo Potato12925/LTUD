@@ -171,6 +171,27 @@ public final class ProfileAvatarStorage {
             @NonNull Context context,
             @NonNull Uri sourceUri
     ) {
+        BitmapFactory.Options bounds = decodeImageBounds(context, sourceUri);
+        if (bounds == null) {
+            return null;
+        }
+        int sampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight);
+        Bitmap decoded = decodeDownsampledBitmap(context, sourceUri, sampleSize);
+        if (decoded == null) {
+            return null;
+        }
+        try {
+            return writeStagingJpeg(context, decoded);
+        } finally {
+            decoded.recycle();
+        }
+    }
+
+    @Nullable
+    private static BitmapFactory.Options decodeImageBounds(
+            @NonNull Context context,
+            @NonNull Uri sourceUri
+    ) {
         BitmapFactory.Options bounds = new BitmapFactory.Options();
         bounds.inJustDecodeBounds = true;
         try (InputStream boundsStream = context.getContentResolver().openInputStream(sourceUri)) {
@@ -181,38 +202,37 @@ public final class ProfileAvatarStorage {
         } catch (IOException | SecurityException e) {
             return null;
         }
+        return (bounds.outWidth > 0 && bounds.outHeight > 0) ? bounds : null;
+    }
 
-        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-            return null;
-        }
-
+    @Nullable
+    private static Bitmap decodeDownsampledBitmap(
+            @NonNull Context context,
+            @NonNull Uri sourceUri,
+            int inSampleSize
+    ) {
         BitmapFactory.Options decodeOptions = new BitmapFactory.Options();
-        decodeOptions.inSampleSize = calculateInSampleSize(bounds.outWidth, bounds.outHeight);
-
-        Bitmap decoded;
+        decodeOptions.inSampleSize = inSampleSize;
         try (InputStream imageStream = context.getContentResolver().openInputStream(sourceUri)) {
             if (imageStream == null) {
                 return null;
             }
-            decoded = BitmapFactory.decodeStream(imageStream, null, decodeOptions);
+            return BitmapFactory.decodeStream(imageStream, null, decodeOptions);
         } catch (IOException | SecurityException e) {
             return null;
         }
+    }
 
-        if (decoded == null) {
-            return null;
-        }
-
+    @Nullable
+    private static String writeStagingJpeg(@NonNull Context context, @NonNull Bitmap bitmap) {
         File stagingDir = new File(context.getCacheDir(), AVATAR_DIR);
         if (!stagingDir.exists() && !stagingDir.mkdirs()) {
-            decoded.recycle();
             return null;
         }
-
         File stagingFile = new File(
                 stagingDir, STAGING_PREFIX + System.currentTimeMillis() + FILE_EXTENSION);
         try (FileOutputStream outputStream = new FileOutputStream(stagingFile)) {
-            boolean compressed = decoded.compress(
+            boolean compressed = bitmap.compress(
                     Bitmap.CompressFormat.JPEG, JPEG_QUALITY, outputStream);
             outputStream.flush();
             if (!compressed) {
@@ -223,8 +243,6 @@ public final class ProfileAvatarStorage {
         } catch (IOException e) {
             deleteIfExists(stagingFile);
             return null;
-        } finally {
-            decoded.recycle();
         }
     }
 

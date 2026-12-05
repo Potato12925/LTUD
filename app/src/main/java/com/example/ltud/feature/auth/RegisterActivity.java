@@ -1,15 +1,9 @@
 package com.example.ltud.feature.auth;
 
 import android.content.res.ColorStateList;
-import android.graphics.Typeface;
 import android.os.Bundle;
-import android.text.Editable;
 import android.text.SpannableString;
-import android.text.Spanned;
 import android.text.TextUtils;
-import android.text.TextWatcher;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.StyleSpan;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.ArrayAdapter;
@@ -17,13 +11,17 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.ColorRes;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 import androidx.core.view.ViewCompat;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.FormValidator;
+import com.example.ltud.core.ui.SimpleTextWatcher;
 import com.example.ltud.core.ui.SystemBarInsets;
+import com.example.ltud.core.ui.TextSpanHelper;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
@@ -31,6 +29,9 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 public class RegisterActivity extends AppCompatActivity {
+    private static final float BRAND_PILL_TEXT_SIZE_SP = 14f;
+    private static final int GOOD_STRENGTH_SCORE_THRESHOLD = 3;
+
     private View rootRegister;
     private TextInputLayout layoutName;
     private TextInputLayout layoutEmail;
@@ -94,31 +95,19 @@ public class RegisterActivity extends AppCompatActivity {
         findViewById(R.id.ivAuthTopRightIcon).setVisibility(View.VISIBLE);
         TextView tvBrand = findViewById(R.id.tvAuthBrand);
         tvBrand.setText(R.string.welcome_brand);
-        tvBrand.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        tvBrand.setTextSize(TypedValue.COMPLEX_UNIT_SP, BRAND_PILL_TEXT_SIZE_SP);
         tvBrand.setTypeface(ResourcesCompat.getFont(this, R.font.inter_semibold));
     }
 
     private void styleTermsText() {
         String fullText = getString(R.string.auth_terms_full);
-        String tos = getString(R.string.auth_terms_highlight_tos);
-        String privacy = getString(R.string.auth_terms_highlight_privacy);
         SpannableString spannable = new SpannableString(fullText);
         int linkColor = ContextCompat.getColor(this, R.color.auth_link);
-        highlightTermSpan(spannable, fullText, tos, linkColor);
-        highlightTermSpan(spannable, fullText, privacy, linkColor);
+        TextSpanHelper.applyBoldColor(
+                spannable, fullText, getString(R.string.auth_terms_highlight_tos), linkColor);
+        TextSpanHelper.applyBoldColor(
+                spannable, fullText, getString(R.string.auth_terms_highlight_privacy), linkColor);
         checkTerms.setText(spannable);
-    }
-
-    private void highlightTermSpan(SpannableString spannable, String fullText,
-                                   String phrase, int color) {
-        int start = fullText.indexOf(phrase);
-        if (start >= 0) {
-            int end = start + phrase.length();
-            spannable.setSpan(new ForegroundColorSpan(color),
-                    start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            spannable.setSpan(new StyleSpan(Typeface.BOLD),
-                    start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
     }
 
     private void setupUniversityDropdown() {
@@ -127,11 +116,15 @@ public class RegisterActivity extends AppCompatActivity {
                 android.R.layout.simple_dropdown_item_1line, options);
         actvUniversityMajor.setAdapter(adapter);
         actvUniversityMajor.setOnItemClickListener((parent, view, position, id) -> {
-            if (position == options.length - 1) {
+            if (isCustomInputOption(position, options.length)) {
                 actvUniversityMajor.setText("", false);
                 actvUniversityMajor.requestFocus();
             }
         });
+    }
+
+    private static boolean isCustomInputOption(int position, int totalOptions) {
+        return position == totalOptions - 1;
     }
 
     private void setupListeners() {
@@ -150,97 +143,77 @@ public class RegisterActivity extends AppCompatActivity {
             }
         });
 
-        TextWatcher passwordWatcher = new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
+        edtPassword.addTextChangedListener(new SimpleTextWatcher() {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 updatePasswordStrength();
                 updateConfirmMatchIndicator();
             }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-            }
-        };
-        edtPassword.addTextChangedListener(passwordWatcher);
-        edtConfirm.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
+        });
+        edtConfirm.addTextChangedListener(new SimpleTextWatcher() {
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 updateConfirmMatchIndicator();
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
             }
         });
     }
 
     private void updatePasswordStrength() {
-        String password = textOf(edtPassword);
-        int score = 0;
-        if (password.length() >= 8) score++;
-        if (password.matches(".*[A-Z].*")) score++;
-        if (password.matches(".*[0-9].*")) score++;
-        if (password.matches(".*[^A-Za-z0-9].*")) score++;
+        String password = FormValidator.getRawText(edtPassword);
+        AuthFormValidator.PasswordEvaluation evaluation =
+                AuthFormValidator.evaluatePasswordStrength(password);
+        renderStrengthSegments(evaluation.getScore());
+        renderStrengthLabel(evaluation.getStrength());
+    }
 
+    private void renderStrengthSegments(int score) {
         int activeColor = ContextCompat.getColor(this,
-                score >= 3 ? R.color.auth_success : R.color.auth_strength_weak);
-        int fourthColor = ContextCompat.getColor(this, R.color.auth_strength_strong);
+                score >= GOOD_STRENGTH_SCORE_THRESHOLD
+                        ? R.color.auth_success
+                        : R.color.auth_strength_weak);
+        int strongAccentColor = ContextCompat.getColor(this, R.color.auth_strength_strong);
         int inactiveColor = ContextCompat.getColor(this, R.color.auth_blue_tint);
+        int maxScore = AuthFormValidator.STRENGTH_SEGMENT_COUNT;
+
         for (int index = 0; index < strengthSegments.length; index++) {
             int segmentColor = inactiveColor;
             if (index < score) {
-                segmentColor = (score == 4 && index == 3) ? fourthColor : activeColor;
+                boolean isFinalStrongSegment = (score == maxScore && index == maxScore - 1);
+                segmentColor = isFinalStrongSegment ? strongAccentColor : activeColor;
             }
             ViewCompat.setBackgroundTintList(strengthSegments[index],
                     ColorStateList.valueOf(segmentColor));
         }
+    }
 
-        if (password.isEmpty()) {
-            ivPasswordStrengthIcon.setVisibility(View.GONE);
-            tvPasswordStrength.setText(R.string.auth_strength_default);
-            tvPasswordStrength.setTextColor(ContextCompat.getColor(this, R.color.auth_muted));
-        } else if (score == 4) {
-            ivPasswordStrengthIcon.setVisibility(View.VISIBLE);
-            tvPasswordStrength.setText(R.string.auth_strength_strong);
-            tvPasswordStrength.setTextColor(ContextCompat.getColor(this, R.color.auth_success));
-        } else if (AuthFormValidator.isValidNewPassword(password) && score >= 2) {
-            ivPasswordStrengthIcon.setVisibility(View.VISIBLE);
-            tvPasswordStrength.setText(score == 3
-                    ? R.string.auth_strength_ready : R.string.auth_strength_medium);
-            tvPasswordStrength.setTextColor(ContextCompat.getColor(this, R.color.auth_success));
+    private void renderStrengthLabel(AuthFormValidator.PasswordStrength strength) {
+        ivPasswordStrengthIcon.setVisibility(strength.isAcceptable() ? View.VISIBLE : View.GONE);
+        tvPasswordStrength.setText(strength.getLabelResId());
+        @ColorRes int colorRes;
+        if (strength == AuthFormValidator.PasswordStrength.EMPTY) {
+            colorRes = R.color.auth_muted;
+        } else if (strength.isAcceptable()) {
+            colorRes = R.color.auth_success;
         } else {
-            ivPasswordStrengthIcon.setVisibility(View.GONE);
-            tvPasswordStrength.setText(R.string.auth_strength_weak);
-            tvPasswordStrength.setTextColor(ContextCompat.getColor(this, R.color.auth_strength_weak));
+            colorRes = R.color.auth_strength_weak;
         }
+        tvPasswordStrength.setTextColor(ContextCompat.getColor(this, colorRes));
     }
 
     private void updateConfirmMatchIndicator() {
-        String password = textOf(edtPassword);
-        String confirmation = textOf(edtConfirm);
-        boolean matched = AuthFormValidator.isValidNewPassword(password)
-                && password.equals(confirmation);
+        boolean matched = AuthFormValidator.passwordsMatch(
+                FormValidator.getRawText(edtPassword),
+                FormValidator.getRawText(edtConfirm)
+        );
         ivConfirmMatchCheck.setVisibility(matched ? View.VISIBLE : View.GONE);
     }
 
     private void submitRegistration() {
-        layoutName.setError(null);
-        layoutEmail.setError(null);
-        layoutPassword.setError(null);
-        layoutConfirm.setError(null);
-        tvTermsError.setVisibility(View.GONE);
-        String name = textOf(edtName).trim();
-        String email = textOf(edtEmail).trim();
-        String password = textOf(edtPassword);
-        String confirmation = textOf(edtConfirm);
+        clearValidationErrors();
+        String name = FormValidator.getTrimmedText(edtName);
+        String email = FormValidator.getTrimmedText(edtEmail);
+        String password = FormValidator.getRawText(edtPassword);
+        String confirmation = FormValidator.getRawText(edtConfirm);
 
         if (TextUtils.isEmpty(name)) {
             layoutName.setError(getString(R.string.auth_error_name_required));
@@ -277,7 +250,11 @@ public class RegisterActivity extends AppCompatActivity {
                 Snackbar.LENGTH_LONG).show();
     }
 
-    private String textOf(TextInputEditText field) {
-        return field.getText() == null ? "" : field.getText().toString();
+    private void clearValidationErrors() {
+        layoutName.setError(null);
+        layoutEmail.setError(null);
+        layoutPassword.setError(null);
+        layoutConfirm.setError(null);
+        tvTermsError.setVisibility(View.GONE);
     }
 }

@@ -8,6 +8,7 @@ import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
@@ -59,7 +60,7 @@ public class ForgotPasswordActivity extends AppCompatActivity {
 
     private void submitRecovery() {
         layoutEmail.setError(null);
-        String email = edtEmail.getText() == null ? "" : edtEmail.getText().toString().trim();
+        String email = FormValidator.getTrimmedText(edtEmail);
         Integer emailError = AuthFormValidator.validateEmail(email);
         if (emailError != null) {
             layoutEmail.setError(getString(emailError));

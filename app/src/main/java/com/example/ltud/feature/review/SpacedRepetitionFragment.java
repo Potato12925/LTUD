@@ -15,7 +15,6 @@ import com.example.ltud.feature.profile.ProfileAvatarStorage;
 
 public final class SpacedRepetitionFragment extends Fragment {
 
-    private View root;
     private AppHeaderView headerTopBar;
 
     public SpacedRepetitionFragment() {
@@ -25,24 +24,17 @@ public final class SpacedRepetitionFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        root = view;
         headerTopBar = view.findViewById(R.id.headerTopBar);
 
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerTopBar);
-        headerTopBar.setOnActionClickListener(v -> showPreviewNotice(v));
+        headerTopBar.setOnActionClickListener(v -> MainActivity.showPreviewNotice(this, v));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
-        view.findViewById(R.id.btnStartSpacedSession).setOnClickListener(v -> showPreviewNotice(v));
-    }
-
-    private void showPreviewNotice(@NonNull View anchor) {
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) getActivity()).showUiPreviewNotice(anchor);
-        }
+        view.findViewById(R.id.btnStartSpacedSession)
+                .setOnClickListener(v -> MainActivity.showPreviewNotice(this, v));
     }
 
     @Override
     public void onDestroyView() {
-        root = null;
         headerTopBar = null;
         super.onDestroyView();
     }

@@ -23,11 +23,14 @@ import com.example.ltud.feature.review.SpacedRepetitionFragment;
 import com.example.ltud.feature.subjects.SubjectsFragment;
 import com.example.ltud.feature.tutor.AiTutorChatActivity;
 import com.example.ltud.feature.tutor.MicroSessionActivity;
-import com.example.ltud.feature.welcome.WelcomeActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.snackbar.Snackbar;
 
 public class MainActivity extends AppCompatActivity {
+
+    public interface HostAction {
+        void execute(@NonNull MainActivity host);
+    }
 
     public static final String EXTRA_TARGET_TAB = "com.example.ltud.EXTRA_TARGET_TAB";
     private static final String STATE_SELECTED_TAB = "state_selected_tab";
@@ -42,6 +45,16 @@ public class MainActivity extends AppCompatActivity {
         intent.putExtra(EXTRA_TARGET_TAB, tabId);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         return intent;
+    }
+
+    public static void withHost(@NonNull Fragment fragment, @NonNull HostAction action) {
+        if (fragment.getActivity() instanceof MainActivity) {
+            action.execute((MainActivity) fragment.getActivity());
+        }
+    }
+
+    public static void showPreviewNotice(@NonNull Fragment fragment, @NonNull View anchor) {
+        withHost(fragment, host -> host.showUiPreviewNotice(anchor));
     }
 
     @Override
@@ -125,10 +138,7 @@ public class MainActivity extends AppCompatActivity {
             openProfileSettings();
             return;
         }
-        selectedTabId = menuItemId;
-        updatingSelectionProgrammatically = true;
-        bottomNavigation.setSelectedItemId(menuItemId);
-        updatingSelectionProgrammatically = false;
+        setBottomNavChecked(menuItemId);
         switchToTab(menuItemId);
     }
 
@@ -136,19 +146,20 @@ public class MainActivity extends AppCompatActivity {
         selectedTabId = menuItemId;
         FragmentManager fm = getSupportFragmentManager();
         fm.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE);
-
-        Fragment target;
-        if (menuItemId == R.id.nav_subjects) {
-            target = new SubjectsFragment();
-        } else if (menuItemId == R.id.nav_review) {
-            target = new ReviewAnalyticsFragment();
-        } else {
-            target = new HomeFragment();
-        }
-
         fm.beginTransaction()
-                .replace(R.id.fragmentContainer, target)
+                .replace(R.id.fragmentContainer, createRootTabFragment(menuItemId))
                 .commit();
+    }
+
+    @NonNull
+    private static Fragment createRootTabFragment(@IdRes int menuItemId) {
+        if (menuItemId == R.id.nav_subjects) {
+            return new SubjectsFragment();
+        }
+        if (menuItemId == R.id.nav_review) {
+            return new ReviewAnalyticsFragment();
+        }
+        return new HomeFragment();
     }
 
     public void openProfileSettings() {
@@ -156,30 +167,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void openKnowledgeGraph(@Nullable String subjectName) {
-        setBottomNavChecked(R.id.nav_subjects);
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragmentContainer, KnowledgeGraphFragment.newInstance(subjectName))
-                .addToBackStack(null)
-                .commit();
+        openSubFragment(R.id.nav_subjects, KnowledgeGraphFragment.newInstance(subjectName));
     }
 
     public void openCreateFlashcard() {
-        setBottomNavChecked(R.id.nav_review);
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragmentContainer, new CreateFlashcardFragment())
-                .addToBackStack(null)
-                .commit();
+        openSubFragment(R.id.nav_review, new CreateFlashcardFragment());
     }
 
     public void openSpacedRepetition() {
-        setBottomNavChecked(R.id.nav_review);
-        getSupportFragmentManager()
-                .beginTransaction()
-                .replace(R.id.fragmentContainer, new SpacedRepetitionFragment())
-                .addToBackStack(null)
-                .commit();
+        openSubFragment(R.id.nav_review, new SpacedRepetitionFragment());
     }
 
     public void openAiTutor() {
@@ -190,14 +186,17 @@ public class MainActivity extends AppCompatActivity {
         startActivity(new Intent(this, MicroSessionActivity.class));
     }
 
-    public void replayWelcome() {
-        Intent intent = new Intent(this, WelcomeActivity.class);
-        intent.putExtra(WelcomeActivity.EXTRA_FORCE_SHOW, true);
-        startActivity(intent);
-    }
-
     public void showUiPreviewNotice(@NonNull View anchor) {
         Snackbar.make(anchor, R.string.common_ui_preview_notice, Snackbar.LENGTH_SHORT).show();
+    }
+
+    private void openSubFragment(@IdRes int parentTabId, @NonNull Fragment fragment) {
+        setBottomNavChecked(parentTabId);
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragmentContainer, fragment)
+                .addToBackStack(null)
+                .commit();
     }
 
     private void setBottomNavChecked(@IdRes int menuItemId) {

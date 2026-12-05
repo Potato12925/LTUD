@@ -21,7 +21,6 @@ import com.google.android.material.textfield.TextInputLayout;
 
 public final class CreateFlashcardFragment extends Fragment {
 
-    private View root;
     private AppHeaderView headerTopBar;
     private TextView tvLinkedNodePill;
     private TextInputLayout tilFront;
@@ -40,14 +39,12 @@ public final class CreateFlashcardFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        root = view;
         initViews(view);
         setupListeners();
     }
 
     private void initViews(@NonNull View view) {
         headerTopBar = view.findViewById(R.id.headerTopBar);
-
         tvLinkedNodePill = view.findViewById(R.id.tvLinkedNodePill);
         tilFront = view.findViewById(R.id.tilFlashcardFront);
         tilBack = view.findViewById(R.id.tilFlashcardBack);
@@ -61,7 +58,9 @@ public final class CreateFlashcardFragment extends Fragment {
 
     private void setupListeners() {
         chipSubjects.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) return;
+            if (checkedIds.isEmpty()) {
+                return;
+            }
             int id = checkedIds.get(0);
             if (id == R.id.chipSubjectMath204) {
                 tvLinkedNodePill.setText(R.string.flashcard_linked_math204);
@@ -73,13 +72,13 @@ public final class CreateFlashcardFragment extends Fragment {
         });
 
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerTopBar);
-        headerTopBar.setOnActionClickListener(v -> showPreviewNotice(v));
+        headerTopBar.setOnActionClickListener(v -> MainActivity.showPreviewNotice(this, v));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
-        btnAiGenerateFlashcard.setOnClickListener(v -> showPreviewNotice(v));
+        btnAiGenerateFlashcard.setOnClickListener(v -> MainActivity.showPreviewNotice(this, v));
 
         btnSaveAndStart.setOnClickListener(v -> {
-            if (validateInputs() && getActivity() instanceof MainActivity) {
-                ((MainActivity) getActivity()).openSpacedRepetition();
+            if (validateInputs()) {
+                MainActivity.withHost(this, MainActivity::openSpacedRepetition);
             }
         });
 
@@ -100,15 +99,8 @@ public final class CreateFlashcardFragment extends Fragment {
         return isFrontValid && isBackValid;
     }
 
-    private void showPreviewNotice(@NonNull View anchor) {
-        if (getActivity() instanceof MainActivity) {
-            ((MainActivity) getActivity()).showUiPreviewNotice(anchor);
-        }
-    }
-
     @Override
     public void onDestroyView() {
-        root = null;
         headerTopBar = null;
         tvLinkedNodePill = null;
         tilFront = null;

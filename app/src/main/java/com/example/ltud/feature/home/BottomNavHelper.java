@@ -68,11 +68,8 @@ public final class BottomNavHelper {
             @NonNull Fragment fragment,
             @NonNull AppHeaderView header
     ) {
-        header.setOnAvatarClickListener(v -> {
-            if (fragment.getActivity() instanceof MainActivity) {
-                ((MainActivity) fragment.getActivity()).selectTab(R.id.nav_profile);
-            }
-        });
+        header.setOnAvatarClickListener(v ->
+                MainActivity.withHost(fragment, host -> host.selectTab(R.id.nav_profile)));
     }
 
     /**

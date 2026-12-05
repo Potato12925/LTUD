@@ -71,6 +71,10 @@ public class MicroSessionActivity extends AppCompatActivity {
     private TutorDataSource dataSource;
     @Nullable
     private MicroSession currentSession;
+    @Nullable
+    private Typeface interSemiBold;
+    @Nullable
+    private Typeface interMedium;
     private final List<DurationOptionBinding> durationBindings = new ArrayList<>();
     private final List<View> progressSegmentViews = new ArrayList<>();
     private final List<StepViewHolder> stepHolders = new ArrayList<>();
@@ -114,6 +118,8 @@ public class MicroSessionActivity extends AppCompatActivity {
         layoutCelebrationIcon = findViewById(R.id.layoutCelebrationIcon);
         tvCelebrationXp = findViewById(R.id.tvCelebrationXp);
         confettiCelebrationView = findViewById(R.id.confettiCelebrationView);
+        interSemiBold = ResourcesCompat.getFont(this, R.font.inter_semibold);
+        interMedium = ResourcesCompat.getFont(this, R.font.inter_medium);
     }
 
     private void setupDataSource() {
@@ -221,8 +227,6 @@ public class MicroSessionActivity extends AppCompatActivity {
         float selectedElevation = TutorAnimations.dpToPx(this, SELECTED_ELEVATION_DP);
         @ColorInt int selectedTextColor = ContextCompat.getColor(this, R.color.welcome_primary);
         @ColorInt int unselectedTextColor = ContextCompat.getColor(this, R.color.auth_muted);
-        Typeface selectedTypeface = ResourcesCompat.getFont(this, R.font.inter_semibold);
-        Typeface unselectedTypeface = ResourcesCompat.getFont(this, R.font.inter_medium);
 
         for (DurationOptionBinding binding : durationBindings) {
             boolean selected = binding.minutes == selectedDurationMinutes;
@@ -231,12 +235,12 @@ public class MicroSessionActivity extends AppCompatActivity {
                 view.setBackgroundResource(R.drawable.bg_micro_duration_selected);
                 view.setElevation(selectedElevation);
                 view.setTextColor(selectedTextColor);
-                view.setTypeface(selectedTypeface);
+                view.setTypeface(interSemiBold);
             } else {
                 view.setBackground(null);
                 view.setElevation(0f);
                 view.setTextColor(unselectedTextColor);
-                view.setTypeface(unselectedTypeface);
+                view.setTypeface(interMedium);
             }
         }
     }
