@@ -6,6 +6,8 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.example.ltud.R;
+import com.example.ltud.feature.auth.AuthFormValidator.PasswordEvaluation;
+import com.example.ltud.feature.auth.AuthFormValidator.PasswordStrength;
 
 import org.junit.Test;
 
@@ -31,5 +33,49 @@ public class AuthFormValidatorTest {
         assertFalse(AuthFormValidator.isValidEmail("   "));
         assertFalse(AuthFormValidator.isValidEmail("invalid@"));
         assertTrue(AuthFormValidator.isValidEmail("  user.name+1@example.com  "));
+    }
+
+    @Test
+    public void isValidNewPassword_enforcesMinimumLengthBoundary() {
+        assertFalse(AuthFormValidator.isValidNewPassword(null));
+        assertFalse(AuthFormValidator.isValidNewPassword(""));
+        assertFalse(AuthFormValidator.isValidNewPassword("1234567"));
+        assertTrue(AuthFormValidator.isValidNewPassword("12345678"));
+    }
+
+    @Test
+    public void passwordsMatch_requiresValidLengthAndExactEquality() {
+        assertFalse(AuthFormValidator.passwordsMatch(null, null));
+        assertFalse(AuthFormValidator.passwordsMatch("short1!", "short1!"));
+        assertFalse(AuthFormValidator.passwordsMatch("ValidPass1", "ValidPass2"));
+        assertTrue(AuthFormValidator.passwordsMatch("ValidPass1", "ValidPass1"));
+    }
+
+    @Test
+    public void evaluatePasswordStrength_classifiesAllTiersAndShortComplexPasswords() {
+        PasswordEvaluation empty = AuthFormValidator.evaluatePasswordStrength("");
+        assertEquals(0, empty.getScore());
+        assertEquals(PasswordStrength.EMPTY, empty.getStrength());
+        assertFalse(empty.getStrength().isAcceptable());
+
+        PasswordEvaluation shortWithVariety = AuthFormValidator.evaluatePasswordStrength("Aa1!");
+        assertEquals(3, shortWithVariety.getScore());
+        assertEquals(PasswordStrength.WEAK, shortWithVariety.getStrength());
+        assertFalse(shortWithVariety.getStrength().isAcceptable());
+
+        PasswordEvaluation medium = AuthFormValidator.evaluatePasswordStrength("abcdefg1");
+        assertEquals(2, medium.getScore());
+        assertEquals(PasswordStrength.MEDIUM, medium.getStrength());
+        assertTrue(medium.getStrength().isAcceptable());
+
+        PasswordEvaluation ready = AuthFormValidator.evaluatePasswordStrength("Abcdefg1");
+        assertEquals(3, ready.getScore());
+        assertEquals(PasswordStrength.READY, ready.getStrength());
+        assertTrue(ready.getStrength().isAcceptable());
+
+        PasswordEvaluation strong = AuthFormValidator.evaluatePasswordStrength("Abcdefg1!");
+        assertEquals(4, strong.getScore());
+        assertEquals(PasswordStrength.STRONG, strong.getStrength());
+        assertTrue(strong.getStrength().isAcceptable());
     }
 }
