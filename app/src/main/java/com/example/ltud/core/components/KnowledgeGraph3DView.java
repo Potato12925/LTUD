@@ -41,9 +41,26 @@ public class KnowledgeGraph3DView extends View {
 
     private static final float MIN_SCALE = 0.7f;
     private static final float MAX_SCALE = 3.0f;
+    private static final float ZOOM_STEP = 0.25f;
     private static final float DEFAULT_ROTATION_X = -0.18f;
     private static final float DEFAULT_ROTATION_Y = 0.24f;
     private static final float MAX_ROTATION_X = 1.15f;
+    private static final float ROTATION_SENSITIVITY = 0.0085f;
+    private static final float TOUCH_SLOP_DP = 6f;
+    private static final float HIT_RADIUS_DP = 26f;
+    private static final float BOUNDS_PADDING_X_DP = 48f;
+    private static final float BOUNDS_PADDING_Y_DP = 44f;
+    private static final float HALO_RADIUS_MULTIPLIER = 1.65f;
+    private static final float SPECULAR_OFFSET_RATIO = 0.28f;
+    private static final float SPECULAR_RADIUS_RATIO = 0.32f;
+    private static final float FOCUS_RING_OFFSET_DP = 1.5f;
+    private static final float LABEL_OFFSET_DP = 10f;
+    private static final float PRIMARY_TEXT_SP = 9.5f;
+    private static final float SECONDARY_TEXT_SP = 8.5f;
+    private static final float MUTED_TEXT_SP = 7.5f;
+    private static final int FILTERED_EDGE_ALPHA = 18;
+    private static final int FILTERED_NODE_ALPHA = 35;
+    private static final int MAX_ALPHA = 255;
     private static final long ORBIT_DURATION_MS = 45000L;
 
     public static final class GraphNode {
@@ -112,13 +129,12 @@ public class KnowledgeGraph3DView extends View {
         }
 
         private static float defaultZFor(@NonNull String id, int tier) {
-            int hash = Math.abs(id.hashCode());
-            float base = (hash % 100) / 100f;
-            float spread = 0.22f + base * 0.56f;
             if (tier == TIER_PRIMARY) {
                 return 0.65f;
             }
-            return spread;
+            int hash = Math.abs(id.hashCode());
+            float base = (hash % 100) / 100f;
+            return 0.22f + base * 0.56f;
         }
     }
 
@@ -208,8 +224,14 @@ public class KnowledgeGraph3DView extends View {
         density = getResources().getDisplayMetrics().density;
         scaledDensity = getResources().getDisplayMetrics().scaledDensity;
 
+        initPaints(context);
+        initColors(context);
+        initGesturesAndAnimation(context);
+    }
+
+    private void initPaints(Context context) {
         edgePaint.setStyle(Paint.Style.STROKE);
-        edgePaint.setStrokeWidth(1f * density);
+        edgePaint.setStrokeWidth(density);
         edgePaint.setColor(ContextCompat.getColor(context, R.color.graph_edge_stroke));
 
         edgeHighlightPaint.setStyle(Paint.Style.STROKE);
@@ -222,11 +244,13 @@ public class KnowledgeGraph3DView extends View {
         specularPaint.setColor(Color.WHITE);
 
         ringPaint.setStyle(Paint.Style.STROKE);
-        ringPaint.setStrokeWidth(1.5f * density);
+        ringPaint.setStrokeWidth(FOCUS_RING_OFFSET_DP * density);
         ringPaint.setColor(ContextCompat.getColor(context, R.color.graph_label_primary));
 
         labelPaint.setTextAlign(Paint.Align.CENTER);
+    }
 
+    private void initColors(Context context) {
         paletteColors = new int[]{
                 ContextCompat.getColor(context, R.color.status_emerald_dot),
                 ContextCompat.getColor(context, R.color.status_amber_dot),
@@ -236,7 +260,9 @@ public class KnowledgeGraph3DView extends View {
         labelPrimaryColor = ContextCompat.getColor(context, R.color.graph_label_primary);
         labelSecondaryColor = ContextCompat.getColor(context, R.color.graph_label_secondary);
         labelMutedColor = ContextCompat.getColor(context, R.color.graph_label_muted);
+    }
 
+    private void initGesturesAndAnimation(Context context) {
         scaleDetector = new ScaleGestureDetector(context, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
             @Override
             public boolean onScale(@NonNull ScaleGestureDetector detector) {
@@ -290,6 +316,21 @@ public class KnowledgeGraph3DView extends View {
         edges.clear();
         focusedNodeId = null;
 
+        Map<String, Integer> idToIndex = indexNodes(nodeList);
+        indexEdges(edgeList, idToIndex);
+
+        int count = nodes.size();
+        projX = new float[count];
+        projY = new float[count];
+        projZ = new float[count];
+        projScale = new float[count];
+        drawOrder = new int[count];
+
+        recenter();
+    }
+
+    @NonNull
+    private Map<String, Integer> indexNodes(@NonNull List<GraphNode> nodeList) {
         Map<String, Integer> idToIndex = new HashMap<>();
         for (GraphNode node : nodeList) {
             if (node == null) {
@@ -303,35 +344,26 @@ public class KnowledgeGraph3DView extends View {
             }
             nodes.add(node);
         }
-
         if (focusedNodeId == null && !nodes.isEmpty()) {
             focusedNodeId = nodes.get(0).id;
         }
+        return idToIndex;
+    }
 
-        if (edgeList != null) {
-            for (GraphEdge edge : edgeList) {
-                if (edge == null || edge.sourceId == null || edge.targetId == null) {
-                    continue;
-                }
-                Integer from = idToIndex.get(edge.sourceId);
-                Integer to = idToIndex.get(edge.targetId);
-                if (from != null && to != null) {
-                    edges.add(new int[]{from, to});
-                }
+    private void indexEdges(@Nullable List<GraphEdge> edgeList, @NonNull Map<String, Integer> idToIndex) {
+        if (edgeList == null) {
+            return;
+        }
+        for (GraphEdge edge : edgeList) {
+            if (edge == null || edge.sourceId == null || edge.targetId == null) {
+                continue;
+            }
+            Integer from = idToIndex.get(edge.sourceId);
+            Integer to = idToIndex.get(edge.targetId);
+            if (from != null && to != null) {
+                edges.add(new int[]{from, to});
             }
         }
-
-        int count = nodes.size();
-        projX = new float[count];
-        projY = new float[count];
-        projZ = new float[count];
-        projScale = new float[count];
-        drawOrder = new int[count];
-
-        scale = 1.0f;
-        rotationX = DEFAULT_ROTATION_X;
-        rotationY = DEFAULT_ROTATION_Y;
-        invalidate();
     }
 
     public void setStatusFilter(int status) {
@@ -358,12 +390,12 @@ public class KnowledgeGraph3DView extends View {
     }
 
     public void zoomIn() {
-        scale = Math.min(MAX_SCALE, scale + 0.25f);
+        scale = Math.min(MAX_SCALE, scale + ZOOM_STEP);
         invalidate();
     }
 
     public void zoomOut() {
-        scale = Math.max(MIN_SCALE, scale - 0.25f);
+        scale = Math.max(MIN_SCALE, scale - ZOOM_STEP);
         invalidate();
     }
 
@@ -384,100 +416,148 @@ public class KnowledgeGraph3DView extends View {
         }
 
         projectNodes(w, h);
-
         float maxHalfDepth = Math.max(1f, graphBounds[3] * 0.55f);
+        drawEdges(canvas, maxHalfDepth);
+        drawNodesBackToFront(canvas, maxHalfDepth);
+    }
 
+    private void drawEdges(@NonNull Canvas canvas, float maxHalfDepth) {
         for (int[] edge : edges) {
-            if (edge == null || edge.length < 2
-                    || edge[0] < 0 || edge[0] >= nodes.size()
-                    || edge[1] < 0 || edge[1] >= nodes.size()) {
+            if (!isValidEdge(edge)) {
                 continue;
             }
             int from = edge[0];
             int to = edge[1];
-            GraphNode a = nodes.get(from);
-            GraphNode b = nodes.get(to);
-            boolean isFocusEdge = isFocusedNode(a) || isFocusedNode(b);
+            GraphNode source = nodes.get(from);
+            GraphNode target = nodes.get(to);
+            boolean isFocusEdge = isFocusedNode(source) || isFocusedNode(target);
             boolean isFilteredOut = statusFilter != STATUS_ALL
-                    && (!matchesFilter(a) || !matchesFilter(b));
+                    && (!matchesFilter(source) || !matchesFilter(target));
 
             float avgZ = (projZ[from] + projZ[to]) * 0.5f;
             float depthFactor = clamp01((avgZ + maxHalfDepth) / (2f * maxHalfDepth));
-            Paint p = isFocusEdge && !isFilteredOut ? edgeHighlightPaint : edgePaint;
-            if (isFilteredOut) {
-                p.setAlpha(18);
-                p.setStrokeWidth(1.0f * density * (0.75f + 0.4f * depthFactor));
-            } else {
-                int minAlpha = isFocusEdge ? 110 : 40;
-                int maxAlpha = isFocusEdge ? 235 : 135;
-                p.setAlpha(Math.round(minAlpha + depthFactor * (maxAlpha - minAlpha)));
-                p.setStrokeWidth((isFocusEdge ? 1.35f : 1.0f) * density * (0.75f + 0.4f * depthFactor));
-            }
-
-            canvas.drawLine(projX[from], projY[from], projX[to], projY[to], p);
+            Paint paint = isFocusEdge && !isFilteredOut ? edgeHighlightPaint : edgePaint;
+            configureEdgePaint(paint, isFocusEdge, isFilteredOut, depthFactor);
+            canvas.drawLine(projX[from], projY[from], projX[to], projY[to], paint);
         }
+    }
 
-        for (int orderIdx = 0; orderIdx < drawOrder.length; orderIdx++) {
-            int i = drawOrder[orderIdx];
-            GraphNode node = nodes.get(i);
-            float cx = projX[i];
-            float cy = projY[i];
-            float pScale = projScale[i];
+    private boolean isValidEdge(@Nullable int[] edge) {
+        int nodeCount = nodes.size();
+        return edge != null
+                && edge.length >= 2
+                && edge[0] >= 0 && edge[0] < nodeCount
+                && edge[1] >= 0 && edge[1] < nodeCount;
+    }
+
+    private void configureEdgePaint(
+            @NonNull Paint paint,
+            boolean isFocusEdge,
+            boolean isFilteredOut,
+            float depthFactor
+    ) {
+        float depthScale = 0.75f + 0.4f * depthFactor;
+        if (isFilteredOut) {
+            paint.setAlpha(FILTERED_EDGE_ALPHA);
+            paint.setStrokeWidth(density * depthScale);
+            return;
+        }
+        int minAlpha = isFocusEdge ? 110 : 40;
+        int maxAlpha = isFocusEdge ? 235 : 135;
+        paint.setAlpha(Math.round(minAlpha + depthFactor * (maxAlpha - minAlpha)));
+        paint.setStrokeWidth((isFocusEdge ? 1.35f : 1.0f) * density * depthScale);
+    }
+
+    private void drawNodesBackToFront(@NonNull Canvas canvas, float maxHalfDepth) {
+        for (int idx : drawOrder) {
+            GraphNode node = nodes.get(idx);
+            float cx = projX[idx];
+            float cy = projY[idx];
+            float pScale = projScale[idx];
             float radius = node.radiusDp * density * pScale * scale;
             boolean focused = isFocusedNode(node);
             boolean matches = matchesFilter(node) || focused;
+            float depthFactor = clamp01((projZ[idx] + maxHalfDepth) / (2f * maxHalfDepth));
 
-            float depthFactor = clamp01((projZ[i] + maxHalfDepth) / (2f * maxHalfDepth));
-            int alpha = matches
-                    ? (focused ? 255 : Math.round(125 + depthFactor * 130))
-                    : 35;
-
-            int colorIndex = (node.status >= 0 && node.status < paletteColors.length)
-                    ? node.status
-                    : STATUS_UNEXPLORED;
-            int baseColor = paletteColors[colorIndex];
-
-            haloPaint.setColor(baseColor);
-            haloPaint.setAlpha(matches
-                    ? (focused ? 65 : Math.round(20 + depthFactor * 35))
-                    : 10);
-            canvas.drawCircle(cx, cy, radius * 1.65f, haloPaint);
-
-            nodePaint.setColor(baseColor);
-            nodePaint.setAlpha(alpha);
-            canvas.drawCircle(cx, cy, radius, nodePaint);
-
-            specularPaint.setAlpha(matches ? Math.round(55 + depthFactor * 75) : 15);
-            canvas.drawCircle(cx - radius * 0.28f, cy - radius * 0.28f, radius * 0.32f, specularPaint);
-
-            if (focused) {
-                ringPaint.setAlpha(255);
-                canvas.drawCircle(cx, cy, radius + 1.5f * density, ringPaint);
-            }
-
-            if (node.label != null && !node.label.isEmpty()) {
-                float textScale = Math.max(0.75f, Math.min(1.25f, pScale));
-                int labelAlpha = matches
-                        ? (focused ? 255 : Math.round(115 + depthFactor * 140))
-                        : 35;
-                if (node.tier == TIER_PRIMARY || focused) {
-                    labelPaint.setColor(labelPrimaryColor);
-                    labelPaint.setTextSize(9.5f * scaledDensity * textScale);
-                    labelPaint.setTypeface(Typeface.DEFAULT_BOLD);
-                } else if (node.tier == TIER_SECONDARY) {
-                    labelPaint.setColor(labelSecondaryColor);
-                    labelPaint.setTextSize(8.5f * scaledDensity * textScale);
-                    labelPaint.setTypeface(Typeface.DEFAULT);
-                } else {
-                    labelPaint.setColor(labelMutedColor);
-                    labelPaint.setTextSize(7.5f * scaledDensity * textScale);
-                    labelPaint.setTypeface(Typeface.DEFAULT);
-                }
-                labelPaint.setAlpha(labelAlpha);
-                float labelY = cy + radius + (10f * density * textScale);
-                canvas.drawText(node.label, cx, labelY, labelPaint);
-            }
+            drawNodeBodyAndEffects(canvas, node, cx, cy, radius, focused, matches, depthFactor);
+            drawNodeLabel(canvas, node, cx, cy, radius, pScale, focused, matches, depthFactor);
         }
+    }
+
+    private void drawNodeBodyAndEffects(
+            @NonNull Canvas canvas,
+            @NonNull GraphNode node,
+            float cx,
+            float cy,
+            float radius,
+            boolean focused,
+            boolean matches,
+            float depthFactor
+    ) {
+        int colorIndex = (node.status >= 0 && node.status < paletteColors.length)
+                ? node.status
+                : STATUS_UNEXPLORED;
+        int baseColor = paletteColors[colorIndex];
+
+        haloPaint.setColor(baseColor);
+        haloPaint.setAlpha(matches ? (focused ? 65 : Math.round(20 + depthFactor * 35)) : 10);
+        canvas.drawCircle(cx, cy, radius * HALO_RADIUS_MULTIPLIER, haloPaint);
+
+        int nodeAlpha = matches
+                ? (focused ? MAX_ALPHA : Math.round(125 + depthFactor * 130))
+                : FILTERED_NODE_ALPHA;
+        nodePaint.setColor(baseColor);
+        nodePaint.setAlpha(nodeAlpha);
+        canvas.drawCircle(cx, cy, radius, nodePaint);
+
+        specularPaint.setAlpha(matches ? Math.round(55 + depthFactor * 75) : 15);
+        canvas.drawCircle(
+                cx - radius * SPECULAR_OFFSET_RATIO,
+                cy - radius * SPECULAR_OFFSET_RATIO,
+                radius * SPECULAR_RADIUS_RATIO,
+                specularPaint
+        );
+
+        if (focused) {
+            ringPaint.setAlpha(MAX_ALPHA);
+            canvas.drawCircle(cx, cy, radius + FOCUS_RING_OFFSET_DP * density, ringPaint);
+        }
+    }
+
+    private void drawNodeLabel(
+            @NonNull Canvas canvas,
+            @NonNull GraphNode node,
+            float cx,
+            float cy,
+            float radius,
+            float perspectiveScale,
+            boolean focused,
+            boolean matches,
+            float depthFactor
+    ) {
+        if (node.label == null || node.label.isEmpty()) {
+            return;
+        }
+        float textScale = Math.max(0.75f, Math.min(1.25f, perspectiveScale));
+        if (node.tier == TIER_PRIMARY || focused) {
+            labelPaint.setColor(labelPrimaryColor);
+            labelPaint.setTextSize(PRIMARY_TEXT_SP * scaledDensity * textScale);
+            labelPaint.setTypeface(Typeface.DEFAULT_BOLD);
+        } else if (node.tier == TIER_SECONDARY) {
+            labelPaint.setColor(labelSecondaryColor);
+            labelPaint.setTextSize(SECONDARY_TEXT_SP * scaledDensity * textScale);
+            labelPaint.setTypeface(Typeface.DEFAULT);
+        } else {
+            labelPaint.setColor(labelMutedColor);
+            labelPaint.setTextSize(MUTED_TEXT_SP * scaledDensity * textScale);
+            labelPaint.setTypeface(Typeface.DEFAULT);
+        }
+        int labelAlpha = matches
+                ? (focused ? MAX_ALPHA : Math.round(115 + depthFactor * 140))
+                : FILTERED_NODE_ALPHA;
+        labelPaint.setAlpha(labelAlpha);
+        float labelY = cy + radius + (LABEL_OFFSET_DP * density * textScale);
+        canvas.drawText(node.label, cx, labelY, labelPaint);
     }
 
     private boolean matchesFilter(@NonNull GraphNode node) {
@@ -506,11 +586,9 @@ public class KnowledgeGraph3DView extends View {
             float ly = (node.normY - 0.5f) * graphH;
             float lz = (node.normZ - 0.5f) * graphD;
 
-            // Rotate around Y axis
             float x1 = lx * cosY + lz * sinY;
             float z1 = -lx * sinY + lz * cosY;
 
-            // Rotate around X axis
             float y2 = ly * cosX - z1 * sinX;
             float z2 = ly * sinX + z1 * cosX;
 
@@ -524,7 +602,10 @@ public class KnowledgeGraph3DView extends View {
             drawOrder[i] = i;
         }
 
-        // Back-to-front painter's sort (ascending Z)
+        sortDrawOrderAscendingByDepth(count);
+    }
+
+    private void sortDrawOrderAscendingByDepth(int count) {
         for (int i = 1; i < count; i++) {
             int key = drawOrder[i];
             float keyZ = projZ[key];
@@ -562,11 +643,11 @@ public class KnowledgeGraph3DView extends View {
                 if (!scaleDetector.isInProgress()) {
                     float dx = event.getX() - lastTouchX;
                     float dy = event.getY() - lastTouchY;
-                    if (Math.hypot(event.getX() - downTouchX, event.getY() - downTouchY) > 6f * density) {
+                    if (Math.hypot(event.getX() - downTouchX, event.getY() - downTouchY) > TOUCH_SLOP_DP * density) {
                         isDragging = true;
                     }
-                    rotationY += dx * 0.0085f;
-                    rotationX = Math.max(-MAX_ROTATION_X, Math.min(MAX_ROTATION_X, rotationX - dy * 0.0085f));
+                    rotationY += dx * ROTATION_SENSITIVITY;
+                    rotationX = Math.max(-MAX_ROTATION_X, Math.min(MAX_ROTATION_X, rotationX - dy * ROTATION_SENSITIVITY));
                     lastTouchX = event.getX();
                     lastTouchY = event.getY();
                     invalidate();
@@ -607,7 +688,7 @@ public class KnowledgeGraph3DView extends View {
 
         projectNodes(w, h);
 
-        float hitRadius = 26f * density;
+        float hitRadius = HIT_RADIUS_DP * density;
         GraphNode bestNode = null;
         float bestZ = -Float.MAX_VALUE;
         float bestDist = Float.MAX_VALUE;
@@ -634,8 +715,8 @@ public class KnowledgeGraph3DView extends View {
     }
 
     private void computeGraphBounds(float w, float h, @NonNull float[] outBounds) {
-        float graphW = Math.max(1f, w - 48f * density);
-        float graphH = Math.max(1f, h - 44f * density);
+        float graphW = Math.max(1f, w - BOUNDS_PADDING_X_DP * density);
+        float graphH = Math.max(1f, h - BOUNDS_PADDING_Y_DP * density);
         outBounds[0] = (w - graphW) * 0.5f;
         outBounds[1] = (h - graphH) * 0.5f;
         outBounds[2] = graphW;

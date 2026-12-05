@@ -228,11 +228,11 @@
 
             <!-- 2D Topological Graph Canvas -->
             <FrameLayout
+                android:id="@+id/frameKnowledgeGraphCanvas"
                 android:layout_width="match_parent"
                 android:layout_height="380dp"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/bg_lg_graph_canvas"
-                android:clipToOutline="true">
+                android:background="@drawable/bg_lg_graph_canvas">
 
                 <com.example.ltud.core.components.KnowledgeGraph3DView
                     android:id="@+id/knowledgeGraphCanvas"
@@ -294,7 +294,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="4dp"
-                        android:text="|"
+                        android:text="@string/graph_zoom_divider"
                         android:textColor="@color/lg_graph_text_dim"
                         android:textSize="10sp" />
 
@@ -314,7 +314,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingHorizontal="4dp"
-                        android:text="|"
+                        android:text="@string/graph_zoom_divider"
                         android:textColor="@color/lg_graph_text_dim"
                         android:textSize="10sp" />
 
@@ -367,6 +367,7 @@
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:baselineAligned="false"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 

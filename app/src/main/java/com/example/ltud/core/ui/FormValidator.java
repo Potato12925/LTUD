@@ -9,18 +9,23 @@ import androidx.annotation.StringRes;
 
 import com.google.android.material.textfield.TextInputLayout;
 
-/** Shared form input helpers for trimming text and validating required fields. */
+/** Shared form input helpers for reading text and validating required fields. */
 public final class FormValidator {
 
     private FormValidator() {
     }
 
     @NonNull
-    public static String getTrimmedText(@Nullable EditText editText) {
+    public static String getRawText(@Nullable EditText editText) {
         if (editText == null || editText.getText() == null) {
             return "";
         }
-        return editText.getText().toString().trim();
+        return editText.getText().toString();
+    }
+
+    @NonNull
+    public static String getTrimmedText(@Nullable EditText editText) {
+        return getRawText(editText).trim();
     }
 
     public static boolean validateRequired(

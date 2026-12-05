@@ -48,10 +48,6 @@
     </string-array>
     <string name="welcome_socratic_preview_description">Minh họa trợ giảng Socratic</string>
     <string name="welcome_roadmap_preview_description">Minh họa lộ trình ôn tập</string>
-    <string name="home_welcome">Chào mừng đến LearnGraph AI</string>
-    <string name="home_guest_placeholder">Bạn đang ở chế độ khách. Các tính năng học tập sẽ được bổ sung trong các bước phát triển tiếp theo.</string>
-    <string name="home_replay_welcome">Xem lại giới thiệu</string>
-    <string name="home_open_login">Đăng nhập tài khoản</string>
 
     <string name="auth_brand">LearnGraph AI</string>
     <string name="auth_back">Quay lại</string>
@@ -228,7 +224,7 @@
     <string name="scanner_preview_title">Khung hình quét bài giảng</string>
     <string name="scanner_preview_auto_deskew">Khử lệch tự động</string>
     <string name="scanner_preview_image_cd">Khung xem trước slide bài giảng</string>
-    <string name="scanner_preview_status_pill">AI đang quét slide &amp; công thức...</string>
+    <string name="scanner_preview_status_pill">AI đang quét slide &amp; công thức…</string>
     <string name="scanner_chip_retake">Chụp lại góc</string>
     <string name="scanner_chip_upload">Tải lên Slide</string>
     <string name="scanner_chip_crop">Cắt &amp; xoay</string>
@@ -274,12 +270,6 @@
     <string name="scanner_image_selected">Đã chọn ảnh slide mới để xem trước</string>
     <string name="scanner_ai_unavailable">Dịch vụ AI trích xuất và xử lý ảnh chưa được kết nối</string>
 
-    <!-- Bottom Navigation -->
-    <string name="nav_home">Trang chủ</string>
-    <string name="nav_subjects">Môn học</string>
-    <string name="nav_review">Ôn tập</string>
-    <string name="nav_profile">Hồ sơ</string>
-
     <!-- Common Header & Notices -->
     <string name="common_back_desc">Quay lại</string>
     <string name="common_action_desc">Thao tác</string>
@@ -287,31 +277,14 @@
     <string name="common_brand_logo_desc">Logo LearnGraph AI</string>
     <string name="common_search_desc">Tìm kiếm khóa học</string>
     <string name="common_avatar_desc">Tài khoản học viên</string>
-    <string name="common_avatar_initials">LG</string>
     <string name="common_ui_preview_notice">Tính năng dữ liệu/AI đang ở bản giao diện mẫu (chưa kết nối cơ sở dữ liệu)</string>
-
-    <!-- Home & Profile Hub -->
-    <string name="home_screens_section_title">Giao diện học tập đã triển khai</string>
-    <string name="home_open_subjects">Thư viện Môn học</string>
-    <string name="home_open_subjects_sub">Danh sách môn học, tìm kiếm &amp; chi tiết tài liệu</string>
-    <string name="home_open_graph">Bản đồ Tri thức 2D</string>
-    <string name="home_open_graph_sub">Đồ thị tiên quyết tương tác &amp; chẩn đoán lỗ hổng</string>
-    <string name="home_open_review">Ôn tập &amp; Tiến độ</string>
-    <string name="home_open_review_sub">Chuỗi học tập, Memory Curve &amp; lỗ hổng cần vá</string>
-    <string name="home_open_flashcard">Tạo Flashcard Ôn tập</string>
-    <string name="home_open_flashcard_sub">Tạo thẻ Active Recall thủ công hoặc từ AI</string>
-    <string name="home_open_spaced_rep">Spaced Repetition (SM-2)</string>
-    <string name="home_open_spaced_rep_sub">Hàng đợi ôn tập, nhắc nhở &amp; lịch lặp lại</string>
-    <string name="profile_title">Hồ sơ học tập</string>
-    <string name="profile_guest_name">Khách (Guest Mode)</string>
-    <string name="profile_guest_subtitle">Dữ liệu học tập cục bộ trên thiết bị</string>
 
     <!-- Frame 1: Danh sách Môn học -->
     <string name="subjects_title">Thư Viện Môn Học</string>
-    <string name="subjects_semester_current">Học kỳ 1, 2024 - 2025</string>
+    <string name="subjects_semester_current">Học kỳ 1, 2024 – 2025</string>
     <string name="subjects_semester_desc">Chọn học kỳ</string>
     <string name="subjects_active_count_badge">4 Môn Đang Học</string>
-    <string name="subjects_search_hint">Tìm tên môn học, mã học phần, khái niệm...</string>
+    <string name="subjects_search_hint">Tìm tên môn học, mã học phần, khái niệm…</string>
     <string name="subjects_filter_desc">Bộ lọc tìm kiếm</string>
     <string name="subjects_section_title">Danh Sách Môn Học</string>
     <string name="subjects_sort_progress">Sắp xếp theo tiến độ</string>
@@ -331,7 +304,7 @@
     <string name="subjects_slide_status_done">Hoàn tất</string>
     <string name="subjects_slide_status_reading">AI Đang đọc</string>
     <string name="subjects_slide_unchecked">Chưa kiểm tra</string>
-    <string name="subjects_slide_extracting">Đang trích xuất quan hệ...</string>
+    <string name="subjects_slide_extracting">Đang trích xuất quan hệ…</string>
     <string name="subjects_slide_pages_format">%1$d trang</string>
     <string name="subjects_slide_concepts_format">%1$d Khái niệm</string>
     <string name="subjects_slide_1_title">Chương 04: Cây Nhị phân &amp; Cây AVL</string>
@@ -345,11 +318,8 @@
 
     <string name="subject_cs202_code">CS202</string>
     <string name="subject_cs202_name">Cấu trúc Dữ liệu &amp; Giải thuật</string>
-    <string name="subject_math204_code">MATH204</string>
     <string name="subject_math204_name">Xác suất Thống kê &amp; Học máy</string>
-    <string name="subject_cs201_code">CS201</string>
     <string name="subject_cs201_name">Kiến trúc Máy tính &amp; HĐH</string>
-    <string name="subject_cs301_code">CS301</string>
     <string name="subject_cs301_name">Cơ sở Dữ liệu Quan hệ</string>
 
     <!-- Frame 2: Bản đồ Tri thức -->
@@ -367,6 +337,7 @@
     <string name="graph_legend_unexplored">Chưa học</string>
     <string name="graph_canvas_mode">Graph view</string>
     <string name="graph_zoom_out">−</string>
+    <string name="graph_zoom_divider">|</string>
     <string name="graph_zoom_in">+</string>
     <string name="graph_zoom_recenter">Tâm</string>
     <string name="graph_canvas_hint">24 khái niệm • 44 liên kết • Kéo để xoay &amp; thu phóng</string>

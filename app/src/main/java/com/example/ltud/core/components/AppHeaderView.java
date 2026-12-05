@@ -225,21 +225,15 @@ public class AppHeaderView extends LinearLayout {
     }
 
     public void setTitle(@Nullable CharSequence title) {
-        boolean hasText = !TextUtils.isEmpty(title);
-        tvHeaderTitle.setText(hasText ? title : "");
-        tvHeaderTitle.setVisibility(hasText ? VISIBLE : GONE);
+        bindOptionalText(tvHeaderTitle, tvHeaderTitle, title);
     }
 
     public void setOverline(@Nullable CharSequence overline) {
-        boolean hasText = !TextUtils.isEmpty(overline);
-        tvHeaderOverline.setText(hasText ? overline : "");
-        tvHeaderOverline.setVisibility(hasText ? VISIBLE : GONE);
+        bindOptionalText(tvHeaderOverline, tvHeaderOverline, overline);
     }
 
     public void setSubtitle(@Nullable CharSequence subtitle) {
-        boolean hasText = !TextUtils.isEmpty(subtitle);
-        tvHeaderSubtitle.setText(hasText ? subtitle : "");
-        tvHeaderSubtitle.setVisibility(hasText ? VISIBLE : GONE);
+        bindOptionalText(tvHeaderSubtitle, tvHeaderSubtitle, subtitle);
     }
 
     public void setPillText(@StringRes int resId) {
@@ -247,9 +241,17 @@ public class AppHeaderView extends LinearLayout {
     }
 
     public void setPillText(@Nullable CharSequence text) {
+        bindOptionalText(tvHeaderPill, btnHeaderPill, text);
+    }
+
+    private static void bindOptionalText(
+            @NonNull TextView textView,
+            @NonNull View visibilityTarget,
+            @Nullable CharSequence text
+    ) {
         boolean hasText = !TextUtils.isEmpty(text);
-        tvHeaderPill.setText(hasText ? text : "");
-        btnHeaderPill.setVisibility(hasText ? VISIBLE : GONE);
+        textView.setText(hasText ? text : "");
+        visibilityTarget.setVisibility(hasText ? VISIBLE : GONE);
     }
 
     @NonNull
