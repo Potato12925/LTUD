@@ -6,7 +6,7 @@ import android.content.SharedPreferences;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-/** Stores entry choices, profile metadata, and lightweight user settings. */
+/** Stores entry choices, isolated guest/user profile metadata, and lightweight user settings. */
 public final class AppPreferences {
     private static final String PREFS_NAME = "learngraph_entry";
     private static final String KEY_GUEST_SELECTED = "guest_selected";
@@ -16,12 +16,22 @@ public final class AppPreferences {
     private static final String KEY_PROFILE_EMAIL = "profile_email";
     private static final String KEY_PROFILE_SCHOOL_MAJOR = "profile_school_major";
     private static final String KEY_PROFILE_AVATAR_PATH = "profile_avatar_path";
+    private static final String KEY_GUEST_PROFILE_NAME = "guest_profile_name";
+    private static final String KEY_GUEST_PROFILE_SCHOOL_MAJOR = "guest_profile_school_major";
+    private static final String KEY_GUEST_PROFILE_AVATAR_PATH = "guest_profile_avatar_path";
+
     private static final String KEY_DAILY_GOAL_MINUTES = "daily_goal_minutes";
     private static final String KEY_SPACED_REPETITION_REMINDER = "spaced_repetition_reminder";
     private static final String KEY_SOCRATIC_AI_ENABLED = "socratic_ai_enabled";
     private static final String KEY_DARK_MODE_CONFIGURED = "dark_mode_configured";
     private static final String KEY_DARK_MODE_ENABLED = "dark_mode_enabled";
+    private static final String KEY_LANGUAGE_TAG = "app_language_tag";
 
+    public static final String GUEST_USER_ID = "guest_local";
+    public static final String GUEST_DISPLAY_NAME = "John Doe";
+    public static final String GUEST_EMAIL = "guest@local.offline";
+    public static final String LANGUAGE_VI = "vi";
+    public static final String LANGUAGE_EN = "en";
     public static final int DEFAULT_DAILY_GOAL_MINUTES = 15;
     public static final int[] DAILY_GOAL_OPTIONS = {15, 30, 45};
 
@@ -34,6 +44,11 @@ public final class AppPreferences {
 
     public boolean isGuestSelected() {
         return preferences.getBoolean(KEY_GUEST_SELECTED, false);
+    }
+
+    @NonNull
+    public String getActiveUserId(@NonNull String authenticatedUserId) {
+        return isGuestSelected() ? GUEST_USER_ID : authenticatedUserId;
     }
 
     public void selectGuest() {
@@ -59,21 +74,33 @@ public final class AppPreferences {
 
     @NonNull
     public String getProfileName(@NonNull String fallback) {
+        if (isGuestSelected()) {
+            return preferences.getString(KEY_GUEST_PROFILE_NAME, GUEST_DISPLAY_NAME);
+        }
         return preferences.getString(KEY_PROFILE_NAME, fallback);
     }
 
     @NonNull
     public String getProfileEmail(@NonNull String fallback) {
+        if (isGuestSelected()) {
+            return GUEST_EMAIL;
+        }
         return preferences.getString(KEY_PROFILE_EMAIL, fallback);
     }
 
     @NonNull
     public String getProfileSchoolMajor(@NonNull String fallback) {
+        if (isGuestSelected()) {
+            return preferences.getString(KEY_GUEST_PROFILE_SCHOOL_MAJOR, fallback);
+        }
         return preferences.getString(KEY_PROFILE_SCHOOL_MAJOR, fallback);
     }
 
     @Nullable
     public String getProfileAvatarPath() {
+        if (isGuestSelected()) {
+            return preferences.getString(KEY_GUEST_PROFILE_AVATAR_PATH, null);
+        }
         return preferences.getString(KEY_PROFILE_AVATAR_PATH, null);
     }
 
@@ -96,12 +123,20 @@ public final class AppPreferences {
             @Nullable String avatarPath
     ) {
         SharedPreferences.Editor editor = preferences.edit()
-                .putString(KEY_PROFILE_NAME, name)
-                .putString(KEY_PROFILE_EMAIL, email)
-                .putString(KEY_PROFILE_SCHOOL_MAJOR, schoolMajor)
                 .putInt(KEY_DAILY_GOAL_MINUTES, normalizeDailyGoalMinutes(dailyGoalMinutes));
-        if (avatarPath != null) {
-            editor.putString(KEY_PROFILE_AVATAR_PATH, avatarPath);
+        if (isGuestSelected()) {
+            editor.putString(KEY_GUEST_PROFILE_NAME, name)
+                    .putString(KEY_GUEST_PROFILE_SCHOOL_MAJOR, schoolMajor);
+            if (avatarPath != null) {
+                editor.putString(KEY_GUEST_PROFILE_AVATAR_PATH, avatarPath);
+            }
+        } else {
+            editor.putString(KEY_PROFILE_NAME, name)
+                    .putString(KEY_PROFILE_EMAIL, email)
+                    .putString(KEY_PROFILE_SCHOOL_MAJOR, schoolMajor);
+            if (avatarPath != null) {
+                editor.putString(KEY_PROFILE_AVATAR_PATH, avatarPath);
+            }
         }
         editor.apply();
     }
@@ -144,5 +179,24 @@ public final class AppPreferences {
                 .putBoolean(KEY_DARK_MODE_CONFIGURED, true)
                 .putBoolean(KEY_DARK_MODE_ENABLED, enabled)
                 .apply();
+    }
+
+    @NonNull
+    public String getLanguageTag() {
+        return normalizeLanguageTag(preferences.getString(KEY_LANGUAGE_TAG, LANGUAGE_VI));
+    }
+
+    public void setLanguageTag(@NonNull String languageTag) {
+        preferences.edit()
+                .putString(KEY_LANGUAGE_TAG, normalizeLanguageTag(languageTag))
+                .apply();
+    }
+
+    @NonNull
+    public static String normalizeLanguageTag(@Nullable String languageTag) {
+        if (languageTag != null && LANGUAGE_EN.equalsIgnoreCase(languageTag.trim())) {
+            return LANGUAGE_EN;
+        }
+        return LANGUAGE_VI;
     }
 }

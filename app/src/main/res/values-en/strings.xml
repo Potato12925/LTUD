@@ -1,0 +1,652 @@
+<resources>
+    <!-- App & Welcome Onboarding -->
+    <string name="app_name">LearnGraph AI</string>
+    <string name="welcome_brand">LearnGraph AI</string>
+    <string name="welcome_tagline">Academic Knowledge Map</string>
+    <string name="welcome_skip">Skip</string>
+    <string name="welcome_hero_description">2D knowledge graph illustration</string>
+    <string name="welcome_graph_2d_badge">2D Knowledge Graph</string>
+    <string name="welcome_legend_mastered">Mastered</string>
+    <string name="welcome_legend_fragile">Fragile</string>
+    <string name="welcome_legend_gap">Gap</string>
+    <string-array name="welcome_graph_preview_nodes">
+        <item>Dynamic Programming</item>
+        <item>Recursion</item>
+        <item>Memoization</item>
+        <item>Binary Tree</item>
+        <item>0/1 Knapsack (Gap)</item>
+        <item>Divide &amp; Conquer</item>
+        <item>Array</item>
+        <item>LIS</item>
+    </string-array>
+    <string name="welcome_back">Back</string>
+    <string name="welcome_login_action">Sign in</string>
+    <string name="welcome_login">Already have an account? Sign in</string>
+    <string name="welcome_continue_guest">Get started →</string>
+    <string name="welcome_continue_step">Continue (%1$d/%2$d) →</string>
+    <string name="welcome_step_description">Step %1$d of %2$d</string>
+    <string name="welcome_preview_text">text</string>
+    <string-array name="welcome_titles">
+        <item>Map Your Knowledge, Personalize Learning with AI</item>
+        <item>Socratic AI Tutor, Deep Conceptual Mastery</item>
+        <item>Personalized Roadmap, Boost Your Grades</item>
+    </string-array>
+    <string-array name="welcome_descriptions">
+        <item>Discover knowledge gaps, learn interactively with a Socratic tutor, and excel in university courses.</item>
+        <item>Instead of giving away answers, AI guides you step-by-step so you discover solutions yourself and retain them longer.</item>
+        <item>Automatically builds 15-minute micro-sessions and active recall drills focused on your weak concepts.</item>
+    </string-array>
+    <string-array name="welcome_feature_titles">
+        <item>Visual 2D Knowledge Graph</item>
+        <item>1-on-1 Socratic Tutor</item>
+        <item>Spaced Repetition Roadmap</item>
+        <item>Prerequisite Gap Detection</item>
+        <item>Heatmap Diagnosis</item>
+        <item>Slide-Contextual Explanations</item>
+        <item>15-Minute Micro-Sessions</item>
+        <item>Instant Lecture Sync</item>
+        <item>Works Offline</item>
+    </string-array>
+    <string-array name="welcome_feature_descriptions">
+        <item>Connect lecture concepts visually, tap any node for details</item>
+        <item>Guided Q&amp;A to understand the core principles</item>
+        <item>Review at the optimal memory interval before exams</item>
+        <item>Pinpoint missing prerequisite links accurately</item>
+        <item>Color-coded mastery tracking across 4 states</item>
+        <item>Linked directly to your slides and study notes</item>
+        <item>Quick focused sessions tailored to a university schedule</item>
+        <item>Snap a slide photo to expand your graph automatically</item>
+        <item>Review graphs and flashcards without internet access</item>
+    </string-array>
+    <string name="welcome_socratic_preview_description">Socratic tutor illustration</string>
+    <string name="welcome_roadmap_preview_description">Study roadmap illustration</string>
+
+    <!-- Authentication -->
+    <string name="auth_brand">LearnGraph AI</string>
+    <string name="auth_back">Back</string>
+    <string name="auth_login_title">LearnGraph AI</string>
+    <string name="auth_login_subtitle">Sign in to continue your knowledge mastery journey.</string>
+    <string name="auth_email_label">Student Email</string>
+    <string name="auth_email_hint">e.g. student@university.edu</string>
+    <string name="auth_email_recommendation">Supports .edu / .edu.vn</string>
+    <string name="auth_password_label">Password</string>
+    <string name="auth_password_hint">Enter your password</string>
+    <string name="auth_remember_login">Remember me</string>
+    <string name="auth_forgot_link">Forgot password?</string>
+    <string name="auth_login_button">Sign in</string>
+    <string name="auth_biometric_title">Biometrics</string>
+    <string name="auth_biometric_subtitle">Fingerprint or Face ID</string>
+    <string name="auth_biometric_action">Verify</string>
+    <string name="auth_social_divider">OR CONTINUE WITH</string>
+    <string name="auth_social_google_continue">Continue with Google</string>
+    <string name="auth_social_google_edu_pill">Edu .edu.vn</string>
+    <string name="auth_social_google_caption">Supports Google Workspace for Education (.edu / .edu.vn)</string>
+    <string name="auth_create_prompt">Don\'t have an account? </string>
+    <string name="auth_create_link">Create free account</string>
+    <string name="auth_guest_button">Continue as Guest (Offline)</string>
+
+    <string name="auth_register_badge">Learn smarter</string>
+    <string name="auth_register_title">Create New Account</string>
+    <string name="auth_register_subtitle">Start mastering your courses with your AI Tutor.</string>
+    <string name="auth_name_label">Full Name</string>
+    <string name="auth_name_hint">Enter your full name</string>
+    <string name="auth_university_major_label">University &amp; Major</string>
+    <string name="auth_university_major_hint">Select university &amp; major (optional)</string>
+    <string-array name="auth_university_major_options">
+        <item>HUST - Computer Science</item>
+        <item>UET - Information Technology</item>
+        <item>HCMUS - Artificial Intelligence</item>
+        <item>NEU - Information Systems</item>
+        <item>Other (Custom)</item>
+    </string-array>
+    <string name="auth_confirm_password_label">Confirm Password</string>
+    <string name="auth_confirm_password_hint">Re-enter password</string>
+    <string name="auth_password_requirement">8+ chars, uppercase &amp; digit</string>
+    <string name="auth_password_show_cd">Show password</string>
+    <string name="auth_password_hide_cd">Hide password</string>
+    <string name="auth_req_min_length">At least 8 characters</string>
+    <string name="auth_req_uppercase">At least 1 uppercase letter (A–Z)</string>
+    <string name="auth_req_lowercase">At least 1 lowercase letter (a–z)</string>
+    <string name="auth_req_digit">At least 1 numeric digit (0–9)</string>
+    <string name="auth_req_special">At least 1 special character (!@#$%^&amp;*)</string>
+    <string name="auth_error_password_requirements">Password does not meet all security requirements</string>
+    <string name="auth_strength_default">Enter at least 8 characters</string>
+    <string name="auth_strength_weak">Strength: Needs to be stronger</string>
+    <string name="auth_strength_medium">Strength: Medium</string>
+    <string name="auth_strength_ready">Strength: Good</string>
+    <string name="auth_strength_strong">Strength: Very strong</string>
+    <string name="auth_terms_full">I agree to LearnGraph AI\'s Terms of Service and Academic Privacy Policy.</string>
+    <string name="auth_terms_highlight_tos">Terms of Service</string>
+    <string name="auth_terms_highlight_privacy">Academic Privacy Policy</string>
+    <string name="auth_register_button">Create Account →</string>
+    <string name="auth_register_divider">Or sign up with</string>
+    <string name="auth_have_account">Already have an account? </string>
+    <string name="auth_login_link">Sign in now</string>
+
+    <string name="auth_forgot_title">Recover Password</string>
+    <string name="auth_forgot_subtitle">No worries! Enter the email address linked to your account. We will send a 6-digit OTP code to verify and reset your password.</string>
+    <string name="auth_recovery_email_label">Registered or Student Email (.edu)</string>
+    <string name="auth_recovery_email_note">We will send a verification code to this inbox.</string>
+    <string name="auth_security_title">Information Security</string>
+    <string name="auth_security_note">The verification code is valid for 10 minutes. Check your Spam or Promotions folder if you don\'t see the email.</string>
+    <string name="auth_recovery_button">Send recovery link →</string>
+    <string name="auth_support_link">Lost access to this email? Contact academic support</string>
+    <string name="auth_remember_password">Remembered your password? </string>
+    <string name="auth_back_to_login">Back to Sign In</string>
+
+    <string name="auth_error_name_required">Please enter your full name</string>
+    <string name="auth_error_email_required">Please enter your email</string>
+    <string name="auth_error_email_invalid">Invalid email address</string>
+    <string name="auth_error_password_required">Please enter your password</string>
+    <string name="auth_error_password_mismatch">Confirmation password does not match</string>
+    <string name="auth_error_terms_required">Please agree to the terms before registering</string>
+    <string name="auth_service_unavailable">Authentication service is not connected yet. Your data was not sent.</string>
+    <string name="auth_biometric_unavailable">Biometric authentication is not available on this device.</string>
+    <string name="auth_biometric_prompt_title">Sign in to LearnGraph AI</string>
+    <string name="auth_biometric_prompt_subtitle">Verify using fingerprint or face recognition to unlock your session</string>
+    <string name="auth_biometric_fallback">Use password</string>
+    <string name="auth_biometric_no_credential">No bound account session found. Sign in and enable biometrics in Settings first.</string>
+    <string name="auth_biometric_not_enrolled">No fingerprint or face biometrics are enrolled on this device.</string>
+    <string name="auth_biometric_lockout">Biometric authentication is temporarily locked. Please sign in with your password.</string>
+    <string name="auth_biometric_cancelled">Biometric authentication cancelled. You can sign in with your password.</string>
+    <string name="auth_biometric_error_format">Biometric authentication error: %1$s</string>
+    <string name="auth_google_edu_unavailable">Google Educational Sign-In requires an active authentication server.</string>
+    <string name="auth_google_edu_invalid_domain">This Google account does not belong to an eligible school or Google Workspace for Education domain.</string>
+    <string name="auth_google_edu_unverified">This Google account has an unverified email or lacks a trusted organization claim.</string>
+    <string name="auth_support_unavailable">Academic support channel is not connected yet.</string>
+
+    <!-- Home Screen -->
+    <string name="home_search_cd">Search subjects or concepts</string>
+    <string name="home_greeting_title">Good morning, Tri 👋</string>
+    <string name="home_greeting_subtitle">Ready for today\'s micro-session?</string>
+    <string name="home_streak_emoji">🔥</string>
+    <string name="home_streak_days">14-day streak</string>
+    <string name="home_bullet_sep">•</string>
+    <string name="home_weekly_goal">78% weekly goal</string>
+
+    <string name="home_graph_title">Core Knowledge Graph</string>
+    <string name="home_graph_subtitle">Real-time concept link analysis</string>
+    <string name="home_graph_gaps_badge">2 gaps to fix</string>
+    <string name="home_graph_cd">Core knowledge graph preview</string>
+    <string name="home_graph_fullscreen_cd">Open fullscreen graph</string>
+    <string name="home_graph_fullscreen_close_cd">Close fullscreen</string>
+    <string name="home_graph_zoom_in_cd">Zoom in</string>
+    <string name="home_graph_zoom_out_cd">Zoom out</string>
+    <string name="home_graph_recenter_cd">Recenter graph</string>
+    <string name="home_graph_selected_node_format">Selected: %1$s</string>
+    <string name="home_graph_fullscreen_hint">Drag to pan • Pinch to zoom • Tap a node to inspect</string>
+    <string name="home_graph_footer_status">Bellman-Ford &amp; 0/1 Knapsack links broken</string>
+    <string name="home_graph_view_details">View details</string>
+    <string-array name="home_graph_node_labels">
+        <item>DSA (92%)</item>
+        <item>Array</item>
+        <item>Hash</item>
+        <item>Balanced Tree</item>
+        <item>AVL</item>
+        <item>Heap</item>
+        <item>Graphs (68%)</item>
+        <item>BFS/DFS</item>
+        <item>Dijkstra</item>
+        <item>Bellman-Ford</item>
+        <item>Dynamic Prog. (35%)</item>
+        <item>Recursion</item>
+        <item>0/1 Knapsack</item>
+        <item>LIS</item>
+        <item>Bitmask</item>
+        <item>Trie</item>
+    </string-array>
+
+    <string name="home_path_section_title">Recommended Path Today</string>
+    <string name="home_path_ai_tag">AI Optimized</string>
+    <string name="home_path_badge">Priority Gap</string>
+    <string name="home_path_duration">8 min</string>
+    <string name="home_path_title">Fix Gap: Dijkstra &amp; Bellman-Ford</string>
+    <string name="home_path_description">Master negative edge weights and negative cycle detection through interactive Socratic AI analysis.</string>
+    <string name="home_path_start_cta">Start learning</string>
+
+    <string name="home_quick_scan_title">Scan Lecture Slide</string>
+    <string name="home_quick_scan_subtitle">Auto-generate knowledge graph &amp; summary</string>
+    <string name="home_quick_tutor_title">Ask Socratic AI Tutor</string>
+    <string name="home_quick_tutor_subtitle">1-on-1 Q&amp;A &amp; contextual gap repair</string>
+
+    <string name="home_subjects_section_title">Followed Subjects</string>
+    <string name="home_subjects_manage">Manage (%1$d)</string>
+    <string name="home_subject_coverage_label">Knowledge coverage</string>
+    <string name="home_subject_gpa_format">GPA %1$s</string>
+    <string name="home_subject_percent_format">%1$d%%</string>
+    <string-array name="home_subject_titles">
+        <item>Data Structures &amp; Algorithms</item>
+        <item>Machine Learning Foundations</item>
+        <item>Database Systems</item>
+    </string-array>
+    <string-array name="home_subject_gpas">
+        <item>3.8</item>
+        <item>3.4</item>
+        <item>4.0</item>
+    </string-array>
+    <integer-array name="home_subject_coverages">
+        <item>78</item>
+        <item>54</item>
+        <item>88</item>
+    </integer-array>
+
+    <string name="home_fab_scan">Scan Slide</string>
+    <string name="home_nav_home">Home</string>
+    <string name="home_nav_subjects">Subjects</string>
+    <string name="home_nav_review">Review</string>
+    <string name="home_nav_profile">Profile</string>
+    <string name="home_feature_in_development">This feature is under development</string>
+
+    <!-- Slide Scanner Screen -->
+    <string name="scanner_back_cd">Back</string>
+    <string name="scanner_header_title">Scan Lecture Slide</string>
+    <string name="scanner_header_subtitle">LearnGraph AI • Study Assistant</string>
+    <string name="scanner_banner_page_prefix">Page 14/48 • </string>
+    <string name="scanner_banner_subject">Data Structures &amp; Algorithms</string>
+    <string name="scanner_banner_ai_confidence">AI confidence 98%</string>
+
+    <string name="scanner_preview_title">Lecture Scan Frame</string>
+    <string name="scanner_preview_auto_deskew">Auto-deskew</string>
+    <string name="scanner_preview_image_cd">Lecture slide preview</string>
+    <string name="scanner_preview_status_pill">AI is scanning slide &amp; formulas…</string>
+    <string name="scanner_chip_retake">Retake angle</string>
+    <string name="scanner_chip_upload">Upload Slide</string>
+    <string name="scanner_chip_crop">Crop &amp; rotate</string>
+
+    <string name="scanner_extraction_title">Extracted Concepts\n(ConceptNodes)</string>
+    <string name="scanner_extraction_subtitle">Modeling knowledge entities from the slide</string>
+    <string name="scanner_extraction_count_badge">4 new\nnodes</string>
+    <string-array name="scanner_concept_titles">
+        <item>Dynamic Programming (DP)</item>
+        <item>BFS/DFS Graph Traversal</item>
+        <item>Bellman-Ford Algorithm</item>
+        <item>AVL Tree &amp; Balancing</item>
+    </string-array>
+    <string-array name="scanner_concept_descriptions">
+        <item>Optimal substructure &amp; overlapping subproblems</item>
+        <item>Adjacency matrix &amp; list traversal</item>
+        <item>Relax |V|-1 times with negative weights</item>
+        <item>Balance factor {-1, 0, 1}</item>
+    </string-array>
+    <string-array name="scanner_concept_badges">
+        <item>Core concept</item>
+        <item>Solid prerequisite</item>
+        <item>Needs review</item>
+        <item>Related concept</item>
+    </string-array>
+
+    <string name="scanner_edges_title">Relationships (ConceptEdges)</string>
+    <string name="scanner_edges_count">2 inferred edges</string>
+    <string name="scanner_edge_1_source">BFS/DFS Graph</string>
+    <string name="scanner_edge_1_label">core prerequisite</string>
+    <string name="scanner_edge_1_target">Bellman-Ford</string>
+    <string name="scanner_edge_2_source">Recursion &amp; Backtracking</string>
+    <string name="scanner_edge_2_label">foundational technique</string>
+    <string name="scanner_edge_2_target">Dynamic Programming (DP)</string>
+
+    <string name="scanner_warning_title">Knowledge Link Warning:</string>
+    <string name="scanner_warning_body">This slide detected a gap in Bellman-Ford for graphs with negative cycles. A 5-minute micro-session has been prepared.</string>
+    <string name="scanner_warning_highlight_algo">Bellman-Ford</string>
+    <string name="scanner_warning_highlight_duration">5 minutes</string>
+
+    <string name="scanner_cta_pick_image">Pick image</string>
+    <string name="scanner_cta_analyze_ai">Analyze with AI →</string>
+    <string name="scanner_image_selected">Selected new slide image for preview</string>
+    <string name="scanner_ai_unavailable">AI extraction and image processing service is not connected</string>
+
+    <!-- Common Header & Notices -->
+    <string name="common_back_desc">Back</string>
+    <string name="common_action_desc">Action</string>
+    <string name="common_brand_overline">LEARNGRAPH AI</string>
+    <string name="common_brand_logo_desc">LearnGraph AI Logo</string>
+    <string name="common_search_desc">Search courses</string>
+    <string name="common_avatar_desc">Student account</string>
+    <string name="common_ui_preview_notice">Data/AI features are currently in UI preview mode (database not connected)</string>
+
+    <!-- Frame 1: Subjects -->
+    <string name="subjects_title">Subject Library</string>
+    <string name="subjects_semester_current">Semester 1, 2024 – 2025</string>
+    <string name="subjects_semester_desc">Select semester</string>
+    <string name="subjects_active_count_badge">4 Active Subjects</string>
+    <string name="subjects_search_hint">Search subject name, course code, concept…</string>
+    <string name="subjects_filter_desc">Search filters</string>
+    <string name="subjects_section_title">Subject List</string>
+    <string name="subjects_sort_progress">Sort by progress</string>
+    <string name="subjects_sort_default">Default</string>
+    <string name="subjects_empty_search">No matching subjects found</string>
+    <string name="subjects_credits_format">%1$d Credits</string>
+    <string name="subjects_lectures_format">%1$d lectures loaded</string>
+    <string name="subjects_coverage_format">Coverage %1$d%%</string>
+    <string name="subjects_gaps_format">%1$d gaps</string>
+    <string name="subjects_detail_overline">VIEWING DETAILS</string>
+    <string name="subjects_open_full_desc">Open fullscreen knowledge graph</string>
+    <string name="subjects_tab_slides">Materials\n(Slides)</string>
+    <string name="subjects_tab_graph">Map\n(Graph)</string>
+    <string name="subjects_tab_history">Study History</string>
+    <string name="subjects_slides_status">18 lectures - Vectorized &amp; AI analyzed</string>
+    <string name="subjects_sync_ai">Sync\nAI</string>
+    <string name="subjects_slide_status_done">Completed</string>
+    <string name="subjects_slide_status_reading">AI Reading</string>
+    <string name="subjects_slide_unchecked">Unchecked</string>
+    <string name="subjects_slide_extracting">Extracting relationships…</string>
+    <string name="subjects_slide_pages_format">%1$d pages</string>
+    <string name="subjects_slide_concepts_format">%1$d Concepts</string>
+    <string name="subjects_slide_1_title">Chapter 04: Binary Trees &amp; AVL Trees</string>
+    <string name="subjects_slide_2_title">Chapter 05: Graphs &amp; Dijkstra\'s Algorithm</string>
+    <string name="subjects_slide_3_title">Chapter 06: Hash Tables &amp; Dynamic Programming</string>
+    <string name="subjects_upload_slide">Upload new slide / textbook (.pdf, .pptx)</string>
+    <string name="subjects_graph_tab_summary">Knowledge graph with 24 concepts and 44 prerequisite links.</string>
+    <string name="subjects_graph_tab_cta">Open 2D Knowledge Graph →</string>
+    <string name="subjects_history_tab_empty">No diagnostic quiz sessions recorded for this subject yet.</string>
+    <string name="subjects_fab_add">Add subject</string>
+
+    <string name="subject_cs202_code">CS202</string>
+    <string name="subject_cs202_name">Data Structures &amp; Algorithms</string>
+    <string name="subject_math204_name">Probability, Statistics &amp; ML</string>
+    <string name="subject_cs201_name">Computer Architecture &amp; OS</string>
+    <string name="subject_cs301_name">Relational Database Systems</string>
+
+    <!-- Frame 2: Knowledge Graph -->
+    <string name="graph_title">Knowledge Graph</string>
+    <string name="graph_subtitle">2D Prerequisite Map</string>
+    <string name="graph_subject_pill">Data Structures</string>
+    <string name="graph_filter_all">All</string>
+    <string name="graph_filter_all_count">18</string>
+    <string name="graph_filter_gap">Gaps (2)</string>
+    <string name="graph_filter_fragile">Fragile (3)</string>
+    <string name="graph_filter_mastered">Mastered (13)</string>
+    <string name="graph_legend_mastered">Mastered</string>
+    <string name="graph_legend_fragile">Fragile</string>
+    <string name="graph_legend_gap">Gap</string>
+    <string name="graph_legend_unexplored">Unexplored</string>
+    <string name="graph_canvas_mode">Graph view</string>
+    <string name="graph_zoom_out">−</string>
+    <string name="graph_zoom_divider">|</string>
+    <string name="graph_zoom_in">+</string>
+    <string name="graph_zoom_recenter">Fit</string>
+    <string name="graph_canvas_hint">24 concepts • 31 links • Drag to pan &amp; pinch to zoom</string>
+    <string name="graph_node_default_title">Dynamic Programming (DP)</string>
+    <string name="graph_node_default_meta">Tier 2 • Core Concept</string>
+    <string name="graph_severity_priority_gap">Priority Gap</string>
+    <string name="graph_severity_fragile">Needs Review</string>
+    <string name="graph_severity_mastered">Mastered</string>
+    <string name="graph_severity_unexplored">Unexplored</string>
+    <string name="graph_diag_prefix">Prerequisite to fix: </string>
+    <string name="graph_diag_default_body">You are weak in Recursion &amp; Backtracking (divide-and-conquer and overlapping subproblems).</string>
+    <string name="graph_diag_default_highlight">Recursion &amp; Backtracking</string>
+    <string name="graph_diag_node_format">Selected concept: %1$s. Review its prerequisite links to strengthen mastery.</string>
+    <string name="graph_btn_ai_tutor">Ask AI Tutor</string>
+    <string name="graph_btn_study_now">Study now →</string>
+
+    <!-- Frame 3: Review & Analytics -->
+    <string name="review_title">Review &amp; Progress</string>
+    <string name="review_streak_title">Study streak: 14 days</string>
+    <string name="review_streak_goal">Goal: 20 days</string>
+    <string name="review_streak_subtitle">Keep it up! Complete today\'s review to maintain your streak.</string>
+    <string name="review_day_mon">Mon</string>
+    <string name="review_day_tue">Tue</string>
+    <string name="review_day_wed">Wed</string>
+    <string name="review_day_thu">Thu</string>
+    <string name="review_day_today">Today</string>
+    <string name="review_day_sat">Sat</string>
+    <string name="review_day_sun">Sun</string>
+    <string name="review_due_section_title">Due Today</string>
+    <string name="review_due_badge_count">4</string>
+    <string name="review_schedule_link">Schedule</string>
+    <string name="review_create_flashcard_cta">Create Flashcard</string>
+    <string name="review_ask_ai_tutor_cta">Ask AI Tutor</string>
+
+    <string name="review_due1_code">CS202</string>
+    <string name="review_due1_cycle">• Cycle 3</string>
+    <string name="review_due1_title">Dijkstra\'s Algorithm</string>
+    <string name="review_due1_desc">Shortest path on non-negative weighted graphs</string>
+    <string name="review_due1_status">Fragile</string>
+    <string name="review_due1_time">About 5 min</string>
+    <string name="review_due1_cta">Review now</string>
+
+    <string name="review_due2_code">MATH204</string>
+    <string name="review_due2_cycle">• Cycle 1</string>
+    <string name="review_due2_title">Covariance Matrix</string>
+    <string name="review_due2_desc">Multi-dimensional linear variance relationships</string>
+    <string name="review_due2_status">Gap</string>
+    <string name="review_due2_time">About 7 min</string>
+    <string name="review_due2_cta">Fix gap</string>
+
+    <string name="review_due3_code">CS201</string>
+    <string name="review_due3_cycle">• Cycle 4</string>
+    <string name="review_due3_title">CPU Pipeline &amp; Hazards</string>
+    <string name="review_due3_desc">Resolving Data Hazards &amp; Branch Delays</string>
+    <string name="review_due3_status">Reinforced</string>
+    <string name="review_due3_next">Next review: in 14 days</string>
+    <string name="review_due3_cta">View summary</string>
+
+    <string name="review_memory_curve_title">Memory Curve</string>
+    <string name="review_memory_curve_sub">Long-term retention modeled via Ebbinghaus curve</string>
+    <string name="review_memory_today_pct">94%</string>
+    <string name="review_stat_mastered_label">Mastered concepts</string>
+    <string name="review_stat_mastered_value">142 nodes</string>
+    <string name="review_stat_retention_label">Avg. retention</string>
+    <string name="review_stat_retention_value">84.6%</string>
+
+    <string name="review_weak_title">Urgent Knowledge Gaps</string>
+    <string name="review_weak_priority">High priority</string>
+    <string name="review_weak_test_cta">Practice quiz</string>
+    <string name="review_weak1_pct">38%</string>
+    <string name="review_weak1_title">Discrete Fourier Transform (DFT)</string>
+    <string name="review_weak1_root">Root: Complex Numbers &amp; Linear Algebra</string>
+    <string name="review_weak2_pct">52%</string>
+    <string name="review_weak2_title">Red-Black Tree</string>
+    <string name="review_weak2_root">Root: Balanced Binary Search Trees</string>
+    <string name="review_weak3_pct">61%</string>
+    <string name="review_weak3_title">Stochastic Gradient Descent (SGD)</string>
+    <string name="review_weak3_root">Root: Partial Derivatives &amp; Convexity</string>
+
+    <string name="review_export_title">Export Notes &amp; Cheat-sheet</string>
+    <string name="review_export_sub">AI summarizes formulas from your weak nodes</string>
+    <string name="review_export_cta">Download PDF Cheat-Sheet (A4)</string>
+    <string name="review_export_options_desc">Export options</string>
+
+    <!-- Frame 4: Create Flashcard -->
+    <string name="flashcard_title">Create Flashcard</string>
+    <string name="flashcard_banner_title">Smart Flashcards with AI</string>
+    <string name="flashcard_banner_desc">Auto-generate Active Recall Q&amp;A pairs from scanned slides or gap nodes.</string>
+    <string name="flashcard_banner_cta">✨ Auto-generate with AI</string>
+    <string name="flashcard_section_subject">SUBJECT &amp; KNOWLEDGE NODE</string>
+    <string name="flashcard_chip_cs202">CS202 • DSA</string>
+    <string name="flashcard_chip_math204">MATH204</string>
+    <string name="flashcard_chip_cs201">CS201</string>
+    <string name="flashcard_linked_cs202">Linked node: Dijkstra\'s Algorithm (Fragile)</string>
+    <string name="flashcard_linked_math204">Linked node: Covariance Matrix (Gap)</string>
+    <string name="flashcard_linked_cs201">Linked node: CPU Pipeline &amp; Hazards (Mastered)</string>
+    <string name="flashcard_section_front">FRONT (QUESTION / PROMPT)</string>
+    <string name="flashcard_front_label">Front question</string>
+    <string name="flashcard_front_hint">Why does Dijkstra fail with negative edge weights?</string>
+    <string name="flashcard_front_helper">Tip: Keep it focused on one core idea</string>
+    <string name="flashcard_front_error">Please enter the front question</string>
+    <string name="flashcard_section_back">BACK (ANSWER &amp; EXPLANATION)</string>
+    <string name="flashcard_back_label">Back answer</string>
+    <string name="flashcard_back_hint">Finalized vertices assume optimality; negative edges violate that.</string>
+    <string name="flashcard_back_helper">Include an example or formula if helpful</string>
+    <string name="flashcard_back_error">Please enter the back answer</string>
+    <string name="flashcard_difficulty_label">Initial difficulty (SM-2)</string>
+    <string name="flashcard_diff_easy">Easy</string>
+    <string name="flashcard_diff_medium">Medium</string>
+    <string name="flashcard_diff_hard">Hard</string>
+    <string name="flashcard_opt_sm2_title">Add to Spaced Repetition</string>
+    <string name="flashcard_opt_sm2_sub">Automatically schedule reviews using SM-2</string>
+    <string name="flashcard_opt_reverse_title">Create reverse card</string>
+    <string name="flashcard_opt_reverse_sub">Also generate a reverse Q&amp;A card from the answer</string>
+    <string name="flashcard_btn_save_start">Save Flashcard &amp; Start Review</string>
+    <string name="flashcard_btn_save_next">Save &amp; Create Next</string>
+    <string name="flashcard_saved_next_notice">Validated and reset form for next card (SQLite persistence pending)</string>
+
+    <!-- Frame 5: Spaced Repetition -->
+    <string name="spaced_title">Spaced Repetition</string>
+    <string name="spaced_queue_title">Today\'s Review Queue</string>
+    <string name="spaced_badge_sm2">SM-2 Active</string>
+    <string name="spaced_stat_due_label">Due</string>
+    <string name="spaced_stat_due_value">18 cards</string>
+    <string name="spaced_stat_learning_label">Learning</string>
+    <string name="spaced_stat_learning_value">64 cards</string>
+    <string name="spaced_stat_mastered_label">Mastered</string>
+    <string name="spaced_stat_mastered_value">142 cards</string>
+    <string name="spaced_progress_label">Today\'s progress: 6 / 18 cards reviewed (33%)</string>
+    <string name="spaced_btn_start">Start 18-card review (≈ 6 min)</string>
+    <string name="spaced_reminder_title">Smart Review Reminders</string>
+    <string name="spaced_push_title">Daily push notifications</string>
+    <string name="spaced_push_sub">Remind at 20:00 when cards approach forgetting threshold</string>
+    <string name="spaced_forgetting_title">Forgetting Curve Alerts</string>
+    <string name="spaced_forgetting_sub">Alert early when memory strength drops below 70%</string>
+    <string name="spaced_time_label">Default reminder window</string>
+    <string name="spaced_time_morning">07:30 AM</string>
+    <string name="spaced_time_noon">12:30 PM</string>
+    <string name="spaced_time_evening">08:00 PM</string>
+    <string name="spaced_schedule_title">Upcoming SM-2 Schedule</string>
+    <string name="spaced_item1_title">Covariance Matrix</string>
+    <string name="spaced_item1_sub">MATH204 • Review in 10 min (Gap)</string>
+    <string name="spaced_item1_badge">Today • 8 cards</string>
+    <string name="spaced_item2_title">Dijkstra\'s Algorithm</string>
+    <string name="spaced_item2_sub">CS202 • +1 day interval (Hard)</string>
+    <string name="spaced_item2_badge">Tomorrow • 6 cards</string>
+    <string name="spaced_item3_title">CPU Pipeline &amp; Hazards</string>
+    <string name="spaced_item3_sub">CS201 • +7 day interval (Easy)</string>
+    <string name="spaced_item3_badge">Thu • 4 cards</string>
+
+    <!-- AI Tutor Chat Screen -->
+    <string name="tutor_title">AI Tutor</string>
+    <string name="tutor_subtitle">LearnGraph Socratic</string>
+    <string name="tutor_topic_badge">Bellman-Ford</string>
+    <string name="tutor_search_cd">Search in conversation</string>
+    <string name="tutor_session_date_pill">Today • 1-on-1 Session</string>
+    <string name="tutor_user_question">Why do we iterate backwards from W down to weight[i] in the 1D space-optimized 0/1 Knapsack DP?</string>
+    <string name="tutor_user_time">14:32</string>
+    <string name="tutor_read_status_cd">Read</string>
+    <string name="tutor_ai_avatar_cd">Socratic AI Tutor</string>
+    <string name="tutor_ai_name">Socratic AI</string>
+    <string name="tutor_ai_bullet">•</string>
+    <string name="tutor_ai_role">Algorithms Tutor</string>
+    <string name="tutor_ai_intro">Great question! The key is preserving uniqueness: each item can be chosen at most once.</string>
+    <string name="tutor_ai_tip_text">💡 If you iterate forward from weight[i] → W, computing dp[w] from dp[w - weight[i]] reads values already updated in the same iteration—turning it into Unbounded Knapsack.</string>
+    <string name="tutor_ai_code_comment">// Iterate backwards to preserve row i-1 values (0/1 Knapsack)</string>
+    <string name="tutor_ai_code_line1">for w in range(W, weight[i] - 1, -1):</string>
+    <string name="tutor_ai_code_line2">    dp[w] = max(dp[w], dp[w - weight[i]] + val[i])</string>
+    <string name="tutor_ai_engine_meta">High precision • Socratic Engine</string>
+    <string name="tutor_action_helpful_cd">Helpful</string>
+    <string name="tutor_action_copy_cd">Copy code</string>
+    <string name="tutor_action_listen_cd">Listen</string>
+    <string name="tutor_open_micro_session">Open Micro-Session (Fix Gap)</string>
+    <string name="tutor_arrow_right">→</string>
+    <string name="tutor_ai_time">14:33 • AI Tutor</string>
+    <string name="tutor_chip_compare">Compare with Unbounded Knapsack</string>
+    <string name="tutor_chip_trace">How to reconstruct chosen items</string>
+    <string name="tutor_chip_quiz">Try a quick check quiz</string>
+    <string name="tutor_attach_cd">Attach material</string>
+    <string name="tutor_input_hint">Ask AI about this concept…</string>
+    <string name="tutor_send_cd">Send message</string>
+    <string name="tutor_code_copied">Code snippet copied to clipboard</string>
+    <string name="tutor_helpful_recorded">Thanks for your feedback</string>
+    <string name="tutor_service_unavailable">AI Tutor service is not connected yet. Message was not sent.</string>
+
+    <!-- Micro Session Screen -->
+    <string name="micro_title">Micro-Session</string>
+    <string name="micro_back_cd">Back</string>
+    <string name="micro_topic_pill">Dynamic Programming (LIS)</string>
+    <string name="micro_goal_title">Fix Gap: LIS (O(n log n))</string>
+    <string name="micro_goal_subtitle">Understand how Binary Search replaces elements in the tails array accurately.</string>
+    <string name="micro_track_title">3-Step Roadmap</string>
+    <string name="micro_step_1_title">Analogy: Patience Sorting Cards</string>
+    <string name="micro_step_1_badge">Core</string>
+    <string name="micro_step_1_body">Each new card is placed on the leftmost pile whose top card is greater than or equal to it. If none qualifies, start a new pile on the right.</string>
+    <string name="micro_pile_1_val">2</string>
+    <string name="micro_pile_1_label">replaces 10</string>
+    <string name="micro_pile_2_val">3</string>
+    <string name="micro_pile_2_label">replaces 5</string>
+    <string name="micro_pile_3_val">7</string>
+    <string name="micro_pile_3_label">top</string>
+    <string name="micro_pile_4_val">18</string>
+    <string name="micro_pile_4_label">replaces 101</string>
+    <string name="micro_tip_text">The pile tops in tails always remain sorted in increasing order!</string>
+    <string name="micro_step_2_title">Counterexample: Greedy Trap</string>
+    <string name="micro_step_2_body">Always picking the smallest local element without tracking multiple candidate tails can get stuck when a larger value appears later.</string>
+    <string name="micro_step_3_title">Active Recall Exercise</string>
+    <string name="micro_step_3_body">Given [10, 9, 2, 5, 3, 7, 101, 18], when processing 7, which position in tails does Binary Search replace?</string>
+    <string name="micro_expand_cd">Expand or collapse step</string>
+    <string name="micro_ask_ai">Ask AI</string>
+    <string name="micro_duration_format">%1$d min</string>
+    <string name="micro_step_counter_total">Step %1$d / %2$d</string>
+    <string name="micro_continue_step_xp">Continue step %1$d (+%2$d XP)</string>
+    <string name="micro_complete_session_xp">Complete session (+%1$d XP)</string>
+    <string name="micro_celebration_xp">+%1$d XP</string>
+    <string name="micro_celebration_title">Well done!</string>
+    <string name="micro_celebration_subtitle">You have completed the full recovery roadmap for this knowledge gap.</string>
+    <string name="micro_celebration_back_tutor">Back to AI Tutor</string>
+    <string name="micro_celebration_review">Review lesson</string>
+
+    <!-- Profile & Settings Screen -->
+    <string name="profile_header_title">Profile &amp; Settings</string>
+    <string name="profile_share_cd">Share profile</string>
+    <string name="profile_avatar_cd">Student avatar</string>
+    <string name="profile_default_name">Nguyen Minh Tri</string>
+    <string name="profile_default_email">tri.nm@ptit.edu.vn</string>
+    <string name="profile_default_school_major">PTIT - Information Technology</string>
+    <string name="profile_default_short_major">IT • PTIT</string>
+    <string name="profile_edit_action">Edit</string>
+    <plurals name="profile_stat_streak_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="profile_stat_streak_label">Streak</string>
+    <string name="profile_stat_mastery_value">%1$d%%</string>
+    <string name="profile_stat_mastery_label">Mastery</string>
+    <string name="profile_stat_concepts_value">%1$d</string>
+    <string name="profile_stat_concepts_label">Concepts</string>
+    <string name="profile_section_learning_ai">LEARNING &amp; AI</string>
+    <string name="profile_daily_goal_title">Daily goal</string>
+    <string name="profile_goal_minutes_format">%1$d min</string>
+    <string name="profile_goal_picker_title">Choose daily study goal</string>
+    <string name="profile_spaced_repetition_title">Spaced Repetition reminders</string>
+    <string name="profile_socratic_ai_title">Socratic AI Tutor</string>
+    <string name="profile_section_system">SYSTEM</string>
+    <string name="profile_dark_mode_title">Dark Mode</string>
+    <string name="profile_language_title">Language</string>
+    <string name="profile_language_picker_title">Choose app language</string>
+    <string name="profile_language_vi">Tiếng Việt</string>
+    <string name="profile_language_en">English</string>
+    <string name="profile_biometric_title">Biometric login</string>
+    <string name="profile_biometric_requires_account">Please sign in with an account (not Guest mode) before enabling biometric login.</string>
+    <string name="profile_biometric_not_enrolled">No fingerprint or face biometrics are enrolled on this device.</string>
+    <string name="profile_biometric_unsupported">This device does not support biometric authentication.</string>
+    <string name="profile_guest_affiliation">Guest Mode (Offline)</string>
+    <string name="profile_offline_sync_title">Offline data sync</string>
+    <string name="profile_offline_sync_status">Synced</string>
+    <string name="profile_offline_sync_message">Offline study data is synced on this device</string>
+    <string name="profile_logout_title">Sign out</string>
+    <string name="profile_logout_confirm_title">Confirm sign out</string>
+    <string name="profile_logout_confirm_message">Are you sure you want to sign out? Locally saved study data will be preserved.</string>
+    <string name="profile_logout_confirm_action">Sign out</string>
+    <string name="profile_logout_cancel_action">Stay</string>
+    <string name="profile_share_subject">LearnGraph AI Study Profile</string>
+    <string name="profile_share_text_format">%1$s (%2$s) on LearnGraph AI: Streak %3$s • Mastery %4$d%% • %5$d concepts.</string>
+    <string name="profile_share_unavailable">No app found to share profile</string>
+    <string name="profile_updated_message">Profile updated</string>
+
+    <!-- Edit Profile Screen -->
+    <string name="profile_edit_header_title">Edit Profile</string>
+    <string name="profile_edit_back_cd">Back</string>
+    <string name="profile_edit_header_save">Save</string>
+    <string name="profile_edit_change_avatar_cd">Change avatar</string>
+    <string name="profile_edit_student_meta">ID: 20210892 • University of Engineering</string>
+    <string name="profile_edit_full_name_label">Full Name</string>
+    <string name="profile_edit_full_name_hint">Enter full name</string>
+    <string name="profile_edit_email_label">Student Email</string>
+    <string name="profile_edit_email_hint">Enter student email</string>
+    <string name="profile_edit_email_verified">Verified</string>
+    <string name="profile_edit_school_label">University &amp; Major</string>
+    <string name="profile_edit_school_hint">Enter university and major</string>
+    <string name="profile_edit_daily_goal_label">Daily study goal</string>
+    <string name="profile_edit_save_changes">Save changes</string>
+    <string name="profile_edit_cancel">Cancel</string>
+    <string name="profile_edit_error_school_required">Please enter university and major</string>
+    <string name="profile_edit_avatar_updated">New avatar selected. Tap Save to apply.</string>
+    <string name="profile_edit_avatar_error">Could not load selected avatar. Please try another image.</string>
+</resources>

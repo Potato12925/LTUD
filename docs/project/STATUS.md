@@ -1,5 +1,27 @@
 # Project status
 
+## Resource Directory Reorganization & Cleanup — 6 December 2026
+
+- Audited and reorganized `app/src/main/res/` without changing UI appearance or application logic:
+  - Consolidated 13 duplicate drawables (`bg_circle_primary`, `bg_rounded_12_primary`, `bg_circle_pill_blue`, `bg_pill_blue_tint`, `bg_card_subtle_16`, `bg_dot_mastered`, `bg_pill_mint`, `bg_card_panel_8`, `ic_filter_tune` + `app:tint`, and `img_avatar_student` replacing `ic_student_avatar.png`).
+  - Renamed all 15 opaque Figma-hash PNGs (`ic_auth_<hash>.png` -> descriptive `ic_auth_*.png`), standardized welcome PNG prefixes (`img_welcome_*.png`), removed redundant `lg_` prefixes on shared drawables and `color/selector_bottom_nav_item.xml`, aligned profile-edit drawables (`bg_profile_edit_*`, `ic_profile_edit_*`), and renamed `dialog_home_graph_fullscreen.xml` -> `dialog_graph_fullscreen.xml` and `item_weak_concept.xml` -> `item_review_weak_concept.xml`.
+  - Replaced raw HEX values in UI vector drawables (`ic_welcome_*`, `ic_close`, `ic_fullscreen`, `ic_recenter`, `ic_zoom_in`, `ic_zoom_out`) with `@color/*` and `@android:color/transparent`.
+  - Consolidated `values/dimens.xml` (10 -> 7), deduplicated identical `(light, dark)` tokens and regrouped `values/colors.xml` + `values-night/colors.xml` (172 -> 160), moved `ShapeAppearance.LearnGraph.Circle` from `themes.xml` to `styles.xml`, and removed 2 unused strings (`auth_error_password_short`, `auth_provider_unavailable`) in both `values/strings.xml` and `values-en/strings.xml`.
+- Verified `.\gradlew.bat assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest --offline` (`BUILD SUCCESSFUL`; 46/46 unit tests passed across 14 suites, `lintDebug` 0 errors / 55 warnings with 0 `UnusedResources`). Device/emulator UI checks were not run.
+
+## Auth Enhancements, Biometric Gate, Guest Isolation & EN Localization — 6 December 2026
+
+- Implemented reusable email validation (`AuthFormValidator.bindEmailValidation`) on blur, live-clear, and submit across `LoginActivity`, `RegisterActivity`, and `ForgotPasswordActivity`.
+- Implemented `PasswordVisibilityHelper` (eye/eye-off icon toggle preserving input and cursor position) and the dynamic 5-rule password checklist (`AuthFormValidator.evaluatePasswordChecklist` + `RegisterActivity`).
+- Added `AuthSessionStore` (Android Keystore AES-GCM encrypted token storage) and `BiometricAuthHelper` (`BiometricPrompt` / `BiometricManager` capability checks, lockout/enrollment/cancellation handling, Settings toggle in `ProfileActivity`, and strict bound-credential gate).
+- Isolated Guest Mode (`AppPreferences.GUEST_DISPLAY_NAME = "John Doe"`, `guest_local` ID, separate guest profile keys), added `InstitutionDomainPolicy` + `GoogleEduAuthManager` (configurable Workspace domain allowlist & trusted `hd`/`email_verified` validation), and added English localization (`values-en/strings.xml` + `LocaleHelper` + Settings language picker).
+
+## Welcome, Auth Logo & 2D Knowledge Graph Migration — 6 December 2026
+
+- Updated Welcome & Onboarding (`activity_welcome.xml`, `WelcomeActivity.java`, `strings.xml`): removed all `AI 2.0` and `LG` badge references, integrated the exported Figma `LearnGraph/Logo` vector mark (`ic_learngraph_logo_mark.xml` + `bg_learngraph_logo.xml`), and replaced `KnowledgeOrbView` with the 2D Obsidian-style `KnowledgeGraph2DView` preview.
+- Updated Authentication UI (`activity_login.xml`, `LoginActivity.java`, `activity_register.xml`, `RegisterActivity.java`, `component_auth_topbar.xml`, `component_app_header.xml`): integrated the new LearnGraph AI logo across Login, Register, Forgot Password, and `AppHeaderView`; removed GitHub, Apple, and M365 social buttons so Google (`Tiếp tục với Google` + `Edu .edu.vn`) is the sole social login option.
+- Replaced 3D Knowledge Graph (`KnowledgeGraph3DView`, `KnowledgeOrbView` deleted) with `KnowledgeGraphData`, `GraphLayoutEngine`, and `KnowledgeGraph2DView` across `HomeFragment`, `KnowledgeGraphFragment`, `KnowledgeGraphFullscreenDialog`, `MockHomeMiniGraphData`, `MockKnowledgeGraphData`, and `WelcomeActivity`. Added `GraphLayoutEngineTest` (3 unit tests + benchmark) and verified `assembleDebug`, `testDebugUnitTest` (32/32 passed across 10 suites), `lintDebug` (0 `UnusedResources`), and `assembleDebugAndroidTest` (`BUILD SUCCESSFUL`). Device/emulator visual and instrumented runs were not performed (`adb` unavailable).
+
 ## Shared ViewBinding and RecyclerView foundation — 5 December 2026
 
 - Enabled ViewBinding and declared RecyclerView directly. Added `BaseActivity`, `BaseFragment`, RecyclerView `BaseAdapter`, `OnItemClickListener`, and `UiState`. Migrated only `ForgotPasswordActivity` and `SpacedRepetitionFragment`; the existing Tutor adapter remains independent for multiple view types.

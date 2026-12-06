@@ -17,8 +17,8 @@
         android:layout_height="wrap_content"
         android:background="@color/lg_surface_nav"
         app:itemActiveIndicatorStyle="@style/Widget.Material3.BottomNavigationView.ActiveIndicator"
-        app:itemIconTint="@color/selector_lg_nav_color"
-        app:itemTextColor="@color/selector_lg_nav_color"
+        app:itemIconTint="@color/selector_bottom_nav_item"
+        app:itemTextColor="@color/selector_bottom_nav_item"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_bottom_nav" />
 </LinearLayout>

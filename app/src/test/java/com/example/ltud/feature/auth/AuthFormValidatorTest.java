@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.example.ltud.R;
+import com.example.ltud.feature.auth.AuthFormValidator.PasswordChecklist;
 import com.example.ltud.feature.auth.AuthFormValidator.PasswordEvaluation;
 import com.example.ltud.feature.auth.AuthFormValidator.PasswordStrength;
 
@@ -36,19 +37,48 @@ public class AuthFormValidatorTest {
     }
 
     @Test
-    public void isValidNewPassword_enforcesMinimumLengthBoundary() {
-        assertFalse(AuthFormValidator.isValidNewPassword(null));
-        assertFalse(AuthFormValidator.isValidNewPassword(""));
-        assertFalse(AuthFormValidator.isValidNewPassword("1234567"));
-        assertTrue(AuthFormValidator.isValidNewPassword("12345678"));
+    public void evaluatePasswordChecklist_tracksAllFiveRequirementsDynamically() {
+        PasswordChecklist empty = AuthFormValidator.evaluatePasswordChecklist("");
+        assertFalse(empty.hasMinLength);
+        assertFalse(empty.hasUppercase);
+        assertFalse(empty.hasLowercase);
+        assertFalse(empty.hasDigit);
+        assertFalse(empty.hasSpecialChar);
+        assertFalse(empty.isAllSatisfied());
+
+        PasswordChecklist missingSpecial = AuthFormValidator.evaluatePasswordChecklist("Abcdefg1");
+        assertTrue(missingSpecial.hasMinLength);
+        assertTrue(missingSpecial.hasUppercase);
+        assertTrue(missingSpecial.hasLowercase);
+        assertTrue(missingSpecial.hasDigit);
+        assertFalse(missingSpecial.hasSpecialChar);
+        assertFalse(missingSpecial.isAllSatisfied());
+
+        PasswordChecklist allSatisfied = AuthFormValidator.evaluatePasswordChecklist("Abcdefg1!");
+        assertTrue(allSatisfied.hasMinLength);
+        assertTrue(allSatisfied.hasUppercase);
+        assertTrue(allSatisfied.hasLowercase);
+        assertTrue(allSatisfied.hasDigit);
+        assertTrue(allSatisfied.hasSpecialChar);
+        assertTrue(allSatisfied.isAllSatisfied());
     }
 
     @Test
-    public void passwordsMatch_requiresValidLengthAndExactEquality() {
+    public void isValidNewPassword_enforcesAllChecklistRequirements() {
+        assertFalse(AuthFormValidator.isValidNewPassword(null));
+        assertFalse(AuthFormValidator.isValidNewPassword(""));
+        assertFalse(AuthFormValidator.isValidNewPassword("1234567"));
+        assertFalse(AuthFormValidator.isValidNewPassword("12345678"));
+        assertFalse(AuthFormValidator.isValidNewPassword("Abcdefg1"));
+        assertTrue(AuthFormValidator.isValidNewPassword("Abcdefg1!"));
+    }
+
+    @Test
+    public void passwordsMatch_requiresValidPolicyAndExactEquality() {
         assertFalse(AuthFormValidator.passwordsMatch(null, null));
         assertFalse(AuthFormValidator.passwordsMatch("short1!", "short1!"));
-        assertFalse(AuthFormValidator.passwordsMatch("ValidPass1", "ValidPass2"));
-        assertTrue(AuthFormValidator.passwordsMatch("ValidPass1", "ValidPass1"));
+        assertFalse(AuthFormValidator.passwordsMatch("ValidPass1!", "ValidPass2!"));
+        assertTrue(AuthFormValidator.passwordsMatch("ValidPass1!", "ValidPass1!"));
     }
 
     @Test

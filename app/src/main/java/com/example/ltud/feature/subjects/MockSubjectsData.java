@@ -20,8 +20,8 @@ final class MockSubjectsData {
                     new SubjectStats(4, 3, 18, 78),
                     new SubjectVisualStyle(
                             R.drawable.ic_subject_dsa,
-                            R.drawable.bg_lg_icon_box_primary,
-                            R.color.lg_primary,
+                            R.drawable.bg_icon_box_primary,
+                            R.color.color_primary_deep,
                             false
                     )
             ),
@@ -31,7 +31,7 @@ final class MockSubjectsData {
                     new SubjectStats(3, 1, 14, 92),
                     new SubjectVisualStyle(
                             R.drawable.ic_subject_math,
-                            R.drawable.bg_lg_icon_box_mastered,
+                            R.drawable.bg_icon_box_mastered,
                             R.color.lg_mastered,
                             true
                     )
@@ -42,7 +42,7 @@ final class MockSubjectsData {
                     new SubjectStats(4, 5, 22, 64),
                     new SubjectVisualStyle(
                             R.drawable.ic_subject_cpu,
-                            R.drawable.bg_lg_icon_box_fragile,
+                            R.drawable.bg_icon_box_fragile,
                             R.color.lg_fragile_text,
                             false
                     )
@@ -53,8 +53,8 @@ final class MockSubjectsData {
                     new SubjectStats(3, 2, 16, 85),
                     new SubjectVisualStyle(
                             R.drawable.ic_subject_db,
-                            R.drawable.bg_lg_icon_box_blue,
-                            R.color.lg_primary,
+                            R.drawable.bg_icon_box_blue,
+                            R.color.color_primary_deep,
                             false
                     )
             )

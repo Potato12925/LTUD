@@ -1,0 +1,270 @@
+package com.example.ltud.core.security;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
+
+/**
+ * Stores authenticated session metadata and Keystore-encrypted session tokens.
+ * <p>
+ * Security invariant: never stores plaintext passwords or raw biometric data, and never
+ * marks a biometric session as valid unless an authenticated backend token is bound.
+ */
+public final class AuthSessionStore {
+
+    private static final String PREFS_NAME = "learngraph_auth_session";
+    private static final String KEYSTORE_PROVIDER = "AndroidKeyStore";
+    private static final String KEY_ALIAS = "learngraph_session_aes_key";
+    private static final String TRANSFORMATION = "AES/GCM/NoPadding";
+    private static final int GCM_TAG_LENGTH_BITS = 128;
+
+    private static final String KEY_USER_ID = "auth_user_id";
+    private static final String KEY_EMAIL = "auth_email";
+    private static final String KEY_DISPLAY_NAME = "auth_display_name";
+    private static final String KEY_PROVIDER = "auth_provider";
+    private static final String KEY_ENCRYPTED_TOKEN = "auth_encrypted_token";
+    private static final String KEY_TOKEN_IV = "auth_token_iv";
+    private static final String KEY_BIOMETRIC_ENABLED = "auth_biometric_enabled";
+
+    public static final class SessionInfo {
+        @NonNull
+        public final String userId;
+        @NonNull
+        public final String email;
+        @NonNull
+        public final String displayName;
+        @NonNull
+        public final String provider;
+
+        public SessionInfo(
+                @NonNull String userId,
+                @NonNull String email,
+                @NonNull String displayName,
+                @NonNull String provider
+        ) {
+            this.userId = userId;
+            this.email = email;
+            this.displayName = displayName;
+            this.provider = provider;
+        }
+    }
+
+    public interface KeyValueStore {
+        @Nullable
+        String getString(@NonNull String key);
+        boolean getBoolean(@NonNull String key, boolean defaultValue);
+        void putString(@NonNull String key, @Nullable String value);
+        void putBoolean(@NonNull String key, boolean value);
+        void removeAll();
+    }
+
+    public interface TokenProtector {
+        @Nullable
+        ProtectedPayload protect(@NonNull String rawToken);
+        @Nullable
+        String unprotect(@NonNull ProtectedPayload payload);
+    }
+
+    public static final class ProtectedPayload {
+        @NonNull
+        public final String ivBase64;
+        @NonNull
+        public final String cipherBase64;
+
+        public ProtectedPayload(@NonNull String ivBase64, @NonNull String cipherBase64) {
+            this.ivBase64 = ivBase64;
+            this.cipherBase64 = cipherBase64;
+        }
+    }
+
+    private final KeyValueStore store;
+    private final TokenProtector protector;
+
+    public AuthSessionStore(@NonNull Context context) {
+        this(
+                new SharedPrefsKeyValueStore(context.getApplicationContext()
+                        .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)),
+                new AndroidKeystoreTokenProtector()
+        );
+    }
+
+    AuthSessionStore(@NonNull KeyValueStore store, @NonNull TokenProtector protector) {
+        this.store = store;
+        this.protector = protector;
+    }
+
+    public boolean saveAuthenticatedSession(
+            @NonNull String userId,
+            @NonNull String email,
+            @NonNull String displayName,
+            @NonNull String provider,
+            @NonNull String sessionToken
+    ) {
+        if (userId.trim().isEmpty() || sessionToken.trim().isEmpty()) {
+            return false;
+        }
+        ProtectedPayload protectedToken = protector.protect(sessionToken);
+        if (protectedToken == null) {
+            return false;
+        }
+        store.putString(KEY_USER_ID, userId);
+        store.putString(KEY_EMAIL, email);
+        store.putString(KEY_DISPLAY_NAME, displayName);
+        store.putString(KEY_PROVIDER, provider);
+        store.putString(KEY_TOKEN_IV, protectedToken.ivBase64);
+        store.putString(KEY_ENCRYPTED_TOKEN, protectedToken.cipherBase64);
+        return true;
+    }
+
+    public boolean hasBoundCredential() {
+        String userId = store.getString(KEY_USER_ID);
+        String iv = store.getString(KEY_TOKEN_IV);
+        String cipher = store.getString(KEY_ENCRYPTED_TOKEN);
+        return userId != null && !userId.isEmpty()
+                && iv != null && !iv.isEmpty()
+                && cipher != null && !cipher.isEmpty();
+    }
+
+    @Nullable
+    public SessionInfo getActiveSession() {
+        if (!hasBoundCredential()) {
+            return null;
+        }
+        String userId = store.getString(KEY_USER_ID);
+        String iv = store.getString(KEY_TOKEN_IV);
+        String cipher = store.getString(KEY_ENCRYPTED_TOKEN);
+        if (userId == null || iv == null || cipher == null) {
+            return null;
+        }
+        String token = protector.unprotect(new ProtectedPayload(iv, cipher));
+        if (token == null || token.isEmpty()) {
+            return null;
+        }
+        String email = store.getString(KEY_EMAIL);
+        String name = store.getString(KEY_DISPLAY_NAME);
+        String provider = store.getString(KEY_PROVIDER);
+        return new SessionInfo(
+                userId,
+                email != null ? email : "",
+                name != null ? name : "",
+                provider != null ? provider : ""
+        );
+    }
+
+    public boolean isBiometricLoginEnabled() {
+        return store.getBoolean(KEY_BIOMETRIC_ENABLED, false);
+    }
+
+    public void setBiometricLoginEnabled(boolean enabled) {
+        store.putBoolean(KEY_BIOMETRIC_ENABLED, enabled);
+    }
+
+    public void clearSession() {
+        store.removeAll();
+    }
+
+    private static final class SharedPrefsKeyValueStore implements KeyValueStore {
+        private final SharedPreferences prefs;
+
+        SharedPrefsKeyValueStore(@NonNull SharedPreferences prefs) {
+            this.prefs = prefs;
+        }
+
+        @Nullable
+        @Override
+        public String getString(@NonNull String key) {
+            return prefs.getString(key, null);
+        }
+
+        @Override
+        public boolean getBoolean(@NonNull String key, boolean defaultValue) {
+            return prefs.getBoolean(key, defaultValue);
+        }
+
+        @Override
+        public void putString(@NonNull String key, @Nullable String value) {
+            prefs.edit().putString(key, value).apply();
+        }
+
+        @Override
+        public void putBoolean(@NonNull String key, boolean value) {
+            prefs.edit().putBoolean(key, value).apply();
+        }
+
+        @Override
+        public void removeAll() {
+            prefs.edit().clear().apply();
+        }
+    }
+
+    private static final class AndroidKeystoreTokenProtector implements TokenProtector {
+
+        @Nullable
+        @Override
+        public ProtectedPayload protect(@NonNull String rawToken) {
+            try {
+                SecretKey key = getOrCreateSecretKey();
+                Cipher cipher = Cipher.getInstance(TRANSFORMATION);
+                cipher.init(Cipher.ENCRYPT_MODE, key);
+                byte[] encrypted = cipher.doFinal(rawToken.getBytes(StandardCharsets.UTF_8));
+                return new ProtectedPayload(
+                        Base64.encodeToString(cipher.getIV(), Base64.NO_WRAP),
+                        Base64.encodeToString(encrypted, Base64.NO_WRAP)
+                );
+            } catch (Exception ignored) {
+                return null;
+            }
+        }
+
+        @Nullable
+        @Override
+        public String unprotect(@NonNull ProtectedPayload payload) {
+            try {
+                SecretKey key = getOrCreateSecretKey();
+                byte[] iv = Base64.decode(payload.ivBase64, Base64.NO_WRAP);
+                byte[] encrypted = Base64.decode(payload.cipherBase64, Base64.NO_WRAP);
+                Cipher cipher = Cipher.getInstance(TRANSFORMATION);
+                cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv));
+                byte[] decrypted = cipher.doFinal(encrypted);
+                return new String(decrypted, StandardCharsets.UTF_8);
+            } catch (Exception ignored) {
+                return null;
+            }
+        }
+
+        @NonNull
+        private SecretKey getOrCreateSecretKey() throws Exception {
+            KeyStore keyStore = KeyStore.getInstance(KEYSTORE_PROVIDER);
+            keyStore.load(null);
+            if (keyStore.containsAlias(KEY_ALIAS)) {
+                KeyStore.Entry entry = keyStore.getEntry(KEY_ALIAS, null);
+                if (entry instanceof KeyStore.SecretKeyEntry) {
+                    return ((KeyStore.SecretKeyEntry) entry).getSecretKey();
+                }
+            }
+            KeyGenerator keyGenerator = KeyGenerator.getInstance(
+                    KeyProperties.KEY_ALGORITHM_AES, KEYSTORE_PROVIDER);
+            keyGenerator.init(new KeyGenParameterSpec.Builder(
+                    KEY_ALIAS,
+                    KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                    .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                    .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                    .setRandomizedEncryptionRequired(true)
+                    .build());
+            return keyGenerator.generateKey();
+        }
+    }
+}

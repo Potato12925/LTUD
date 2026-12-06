@@ -14,7 +14,7 @@ import com.example.ltud.R;
 import com.example.ltud.core.ui.SystemBarInsets;
 
 /**
- * Shared fullscreen dialog host for {@link KnowledgeGraph3DView} with inset-aware top bar and zoom controls.
+ * Shared fullscreen dialog host for {@link KnowledgeGraph2DView} with inset-aware top bar and zoom controls.
  */
 public final class KnowledgeGraphFullscreenDialog {
 
@@ -25,19 +25,19 @@ public final class KnowledgeGraphFullscreenDialog {
     public static Dialog show(
             @NonNull Context context,
             @Nullable String title,
-            @NonNull KnowledgeGraph3DView.GraphData data,
+            @NonNull KnowledgeGraphData.GraphData data,
             @Nullable String focusedNodeId,
             int statusFilter,
-            @Nullable KnowledgeGraph3DView.OnNodeSelectedListener onNodeSelected
+            @Nullable KnowledgeGraph2DView.OnNodeSelectedListener onNodeSelected
     ) {
         Dialog dialog = new Dialog(context, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
-        dialog.setContentView(R.layout.dialog_home_graph_fullscreen);
+        dialog.setContentView(R.layout.dialog_graph_fullscreen);
         Window window = dialog.getWindow();
         if (window != null) {
             window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         }
 
-        KnowledgeGraph3DView fullscreenGraph = dialog.findViewById(R.id.fullscreenMiniGraphView);
+        KnowledgeGraph2DView fullscreenGraph = dialog.findViewById(R.id.fullscreenMiniGraphView);
         View topBar = dialog.findViewById(R.id.fullscreenGraphTopBar);
         View controls = dialog.findViewById(R.id.fullscreenGraphControls);
         TextView tvTitle = dialog.findViewById(R.id.tvFullscreenGraphTitle);

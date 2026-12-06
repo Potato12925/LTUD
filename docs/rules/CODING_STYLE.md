@@ -24,4 +24,5 @@ Preserve existing conventions; avoid mass renaming.
 
 ## Review
 - Read similar files before creating new ones; check dead code, duplication, nulls, exceptions, lifecycle, and account data.
+- Evaluate class responsibilities, interface boundaries, and dependency direction against `docs/rules/SOLID.md` without overengineering.
 - Prefer simple code without unnecessary boilerplate. Add regression tests for bug fixes when feasible.

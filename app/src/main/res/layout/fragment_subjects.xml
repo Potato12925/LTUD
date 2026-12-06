@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/lg_surface">
+    android:background="@color/surface_default">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -32,7 +32,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingHorizontal="@dimen/lg_screen_padding"
+                android:paddingHorizontal="@dimen/spacing_screen"
                 android:paddingTop="8dp">
 
                 <!-- Semester & Quick Stats row -->
@@ -48,7 +48,7 @@
                         android:layout_width="0dp"
                         android:layout_height="44dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_lg_pill_surface"
+                        android:background="@drawable/bg_pill_surface"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -69,7 +69,7 @@
                             android:ellipsize="end"
                             android:maxLines="1"
                             android:text="@string/subjects_semester_current"
-                            android:textColor="@color/lg_text_primary"
+                            android:textColor="@color/text_primary"
                             android:textSize="13sp"
                             android:textStyle="bold" />
 
@@ -84,7 +84,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="40dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_lg_pill_mastered_soft"
+                        android:background="@drawable/bg_pill_mastered_soft"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingHorizontal="10dp">
@@ -111,7 +111,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_lg_search_input"
+                    android:background="@drawable/bg_search_input"
                     android:elevation="1dp"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
@@ -136,7 +136,7 @@
                         android:importantForAutofill="no"
                         android:inputType="text"
                         android:maxLines="1"
-                        android:textColor="@color/lg_text_primary"
+                        android:textColor="@color/text_primary"
                         android:textColorHint="@color/lg_text_muted"
                         android:textSize="14sp" />
 
@@ -163,7 +163,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/subjects_section_title"
-                        android:textColor="@color/lg_text_primary"
+                        android:textColor="@color/text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
@@ -172,10 +172,10 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
-                        android:background="@drawable/bg_lg_pill_primary_soft"
+                        android:background="@drawable/bg_pill_primary_soft"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="2dp"
-                        android:textColor="@color/lg_primary"
+                        android:textColor="@color/color_primary_deep"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -192,7 +192,7 @@
                         android:focusable="true"
                         android:paddingVertical="4dp"
                         android:text="@string/subjects_sort_progress"
-                        android:textColor="@color/lg_primary"
+                        android:textColor="@color/color_primary_deep"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -221,10 +221,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:background="@drawable/bg_lg_card_outlined"
+                    android:background="@drawable/bg_card_outlined"
                     android:elevation="2dp"
                     android:orientation="vertical"
-                    android:padding="@dimen/lg_screen_padding">
+                    android:padding="@dimen/spacing_screen">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -235,7 +235,7 @@
                         <View
                             android:layout_width="10dp"
                             android:layout_height="28dp"
-                            android:background="@drawable/bg_lg_pill_primary" />
+                            android:background="@drawable/bg_pill_primary" />
 
                         <LinearLayout
                             android:layout_width="0dp"
@@ -249,7 +249,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="@string/subjects_detail_overline"
                                 android:textAllCaps="true"
-                                android:textColor="@color/lg_primary"
+                                android:textColor="@color/color_primary_deep"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />
 
@@ -260,7 +260,7 @@
                                 android:ellipsize="end"
                                 android:maxLines="1"
                                 android:text="@string/subject_cs202_name"
-                                android:textColor="@color/lg_text_primary"
+                                android:textColor="@color/text_primary"
                                 android:textSize="16sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -269,7 +269,7 @@
                             android:id="@+id/btnOpenFullGraph"
                             android:layout_width="40dp"
                             android:layout_height="40dp"
-                            android:background="@drawable/bg_lg_circle_pill"
+                            android:background="@drawable/bg_circle_pill_surface"
                             android:contentDescription="@string/subjects_open_full_desc"
                             android:padding="11dp"
                             android:scaleType="centerInside"
@@ -281,7 +281,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_lg_segmented_track"
+                        android:background="@drawable/bg_segmented_track"
                         android:baselineAligned="false"
                         android:orientation="horizontal"
                         android:padding="4dp">
@@ -291,7 +291,7 @@
                             android:layout_width="0dp"
                             android:layout_height="48dp"
                             android:layout_weight="1"
-                            android:background="@drawable/bg_lg_segmented_selected"
+                            android:background="@drawable/bg_segmented_selected"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center"
@@ -311,7 +311,7 @@
                                 android:layout_marginStart="4dp"
                                 android:gravity="center"
                                 android:text="@string/subjects_tab_slides"
-                                android:textColor="@color/lg_primary"
+                                android:textColor="@color/color_primary_deep"
                                 android:textSize="11sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -435,11 +435,11 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"
-                            android:background="@drawable/bg_lg_pill_surface"
+                            android:background="@drawable/bg_pill_surface"
                             android:clickable="true"
                             android:focusable="true"
                             android:gravity="center"
-                            android:minHeight="@dimen/lg_min_touch_target"
+                            android:minHeight="@dimen/min_touch_target"
                             android:orientation="horizontal"
                             android:paddingHorizontal="16dp"
                             android:paddingVertical="10dp">
@@ -456,7 +456,7 @@
                                 android:layout_marginStart="8dp"
                                 android:gravity="center"
                                 android:text="@string/subjects_upload_slide"
-                                android:textColor="@color/lg_primary"
+                                android:textColor="@color/color_primary_deep"
                                 android:textSize="13sp"
                                 android:textStyle="bold" />
                         </LinearLayout>
@@ -468,7 +468,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_lg_card_subtle"
+                        android:background="@drawable/bg_card_subtle_12"
                         android:orientation="vertical"
                         android:padding="14dp"
                         android:visibility="gone">
@@ -494,7 +494,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="12dp"
-                        android:background="@drawable/bg_lg_card_subtle"
+                        android:background="@drawable/bg_card_subtle_12"
                         android:orientation="vertical"
                         android:padding="14dp"
                         android:visibility="gone">
@@ -519,7 +519,7 @@
         android:layout_margin="16dp"
         android:text="@string/subjects_fab_add"
         android:textColor="@color/lg_on_primary"
-        app:backgroundTint="@color/lg_primary"
+        app:backgroundTint="@color/color_primary_deep"
         app:icon="@drawable/ic_add"
         app:iconTint="@color/lg_on_primary" />
 </FrameLayout>

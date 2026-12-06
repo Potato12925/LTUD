@@ -2,138 +2,198 @@ package com.example.ltud.feature.welcome;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
-import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.SpannableString;
-import android.text.style.ForegroundColorSpan;
-import android.text.style.StyleSpan;
-import android.text.style.UnderlineSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 
 import com.example.ltud.R;
+import com.example.ltud.core.components.KnowledgeGraphData;
 import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.core.ui.TextSpanHelper;
+import com.example.ltud.databinding.ActivityWelcomeBinding;
+import com.example.ltud.databinding.ComponentWelcomeFooterBinding;
+import com.example.ltud.databinding.ComponentWelcomeVisualsBinding;
+import com.example.ltud.databinding.ItemWelcomeFeatureBinding;
 import com.example.ltud.feature.auth.LoginActivity;
 import com.example.ltud.feature.home.MainActivity;
-import com.google.android.material.button.MaterialButton;
 
+/**
+ * Three-step onboarding screen. Extends {@link AppCompatActivity} directly rather than
+ * {@code BaseActivity} so returning users can be routed away before inflating the layout.
+ */
 public class WelcomeActivity extends AppCompatActivity {
     public static final String EXTRA_FORCE_SHOW = "com.example.ltud.FORCE_SHOW_WELCOME";
+    static final int STEP_COUNT = 3;
+
     private static final String STATE_STEP = "step";
-    private static final int STEP_COUNT = 3;
+    private static final int FEATURES_PER_STEP = 3;
     private static final int ACTIVE_DOT_WIDTH_DP = 28;
     private static final int INACTIVE_DOT_SIZE_DP = 10;
-    private static final int[] DOT_TARGET_IDS = {
-            R.id.dotTargetOne, R.id.dotTargetTwo, R.id.dotTargetThree
-    };
 
-    private LinearLayout rootWelcome;
-    private ScrollView welcomeContent;
-    private View knowledgeOrb;
-    private View socraticPreview;
-    private View roadmapPreview;
-    private TextView tvTitle;
-    private TextView tvDescription;
-    private LinearLayout layoutFeatures;
-    private MaterialButton btnNext;
-    private MaterialButton btnBack;
-    private MaterialButton btnSkip;
-    private MaterialButton btnLogin;
-    private String[] titles;
-    private String[] descriptions;
-    private String[] featureTitles;
-    private String[] featureDescriptions;
-    private final int[] featureIconDrawables = {
+    private static final int[] FEATURE_ICON_DRAWABLES = {
             R.drawable.ic_welcome_graph,
             R.drawable.ic_welcome_socratic,
             R.drawable.ic_welcome_spaced_repetition
     };
-    private final int[] featureIconBackgroundColors = {
-            R.color.welcome_graph_icon_background,
+    private static final int[] FEATURE_ICON_BG_COLORS = {
+            R.color.tint_purple_soft,
             R.color.welcome_socratic_icon_background,
             R.color.welcome_spaced_icon_background
     };
+
+    enum EntryDestination {
+        ONBOARDING,
+        GUEST_HOME,
+        LOGIN
+    }
+
+    private ActivityWelcomeBinding binding;
+    private ComponentWelcomeVisualsBinding visualsBinding;
+    private ItemWelcomeFeatureBinding[] featureRows;
+    private FrameLayout[] dotTargets;
+    private View[] dotViews;
+
+    private String[] titles;
+    private String[] descriptions;
+    private String[] featureTitles;
+    private String[] featureDescriptions;
+
+    private int activeDotWidthPx;
+    private int inactiveDotSizePx;
     private int currentStep;
     private boolean forceShow;
     private AppPreferences appPreferences;
+
+    @NonNull
+    static EntryDestination resolveEntryDestination(
+            boolean forceShow,
+            boolean guestSelected,
+            boolean onboardingCompleted
+    ) {
+        if (forceShow) {
+            return EntryDestination.ONBOARDING;
+        }
+        if (guestSelected) {
+            return EntryDestination.GUEST_HOME;
+        }
+        if (onboardingCompleted) {
+            return EntryDestination.LOGIN;
+        }
+        return EntryDestination.ONBOARDING;
+    }
+
+    static int clampStep(int step) {
+        return Math.max(0, Math.min(STEP_COUNT - 1, step));
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         appPreferences = new AppPreferences(getApplicationContext());
         forceShow = getIntent().getBooleanExtra(EXTRA_FORCE_SHOW, false);
-        if (!forceShow) {
-            if (appPreferences.isGuestSelected()) {
-                openGuestHome();
-                return;
-            }
-            if (appPreferences.isOnboardingCompleted()) {
-                openLogin(true);
-                return;
-            }
+        if (routeIfOnboardingNotNeeded()) {
+            return;
         }
 
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_welcome);
+        binding = ActivityWelcomeBinding.inflate(getLayoutInflater());
+        visualsBinding = ComponentWelcomeVisualsBinding.bind(binding.welcomeVisualContainer);
+        setContentView(binding.getRoot());
         initViews();
         loadTextResources();
         setupListeners();
-        currentStep = savedInstanceState == null ? 0 : savedInstanceState.getInt(STATE_STEP, 0);
+        currentStep = clampStep(
+                savedInstanceState == null ? 0 : savedInstanceState.getInt(STATE_STEP, 0));
         showStep();
     }
 
+    private boolean routeIfOnboardingNotNeeded() {
+        EntryDestination destination = resolveEntryDestination(
+                forceShow,
+                appPreferences.isGuestSelected(),
+                appPreferences.isOnboardingCompleted()
+        );
+        if (destination == EntryDestination.GUEST_HOME) {
+            openGuestHome();
+            return true;
+        }
+        if (destination == EntryDestination.LOGIN) {
+            openLogin(true);
+            return true;
+        }
+        return false;
+    }
+
     private void initViews() {
-        rootWelcome = findViewById(R.id.rootWelcome);
-        welcomeContent = findViewById(R.id.welcomeContent);
-        knowledgeOrb = findViewById(R.id.knowledgeOrb);
-        socraticPreview = findViewById(R.id.socraticPreview);
-        roadmapPreview = findViewById(R.id.roadmapPreview);
-        socraticPreview.setClipToOutline(true);
-        roadmapPreview.setClipToOutline(true);
-        tvTitle = findViewById(R.id.tvTitle);
-        tvDescription = findViewById(R.id.tvDescription);
-        layoutFeatures = findViewById(R.id.layoutFeatures);
-        btnNext = findViewById(R.id.btnNext);
-        btnBack = findViewById(R.id.btnBack);
-        btnSkip = findViewById(R.id.btnSkip);
-        btnLogin = findViewById(R.id.btnLogin);
+        SystemBarInsets.applyToPadding(binding.rootWelcome);
+        initVisualPreviews();
+        initFeatureRows();
+        initDotIndicators();
         styleLoginLink();
-        SystemBarInsets.applyToPadding(rootWelcome);
+    }
+
+    private void initVisualPreviews() {
+        visualsBinding.welcomeGraphPreviewContainer.setClipToOutline(true);
+        visualsBinding.socraticPreview.setClipToOutline(true);
+        visualsBinding.roadmapPreview.setClipToOutline(true);
+        visualsBinding.welcomeGraphPreview.setInteractive(true);
+        visualsBinding.welcomeGraphPreview.setGraphData(MockWelcomeGraphData.getPreviewGraph(this));
+    }
+
+    private void initFeatureRows() {
+        LayoutInflater inflater = LayoutInflater.from(this);
+        featureRows = new ItemWelcomeFeatureBinding[FEATURES_PER_STEP];
+        for (int index = 0; index < FEATURES_PER_STEP; index++) {
+            ItemWelcomeFeatureBinding row = ItemWelcomeFeatureBinding.inflate(
+                    inflater, binding.layoutFeatures, false);
+            int iconRes = FEATURE_ICON_DRAWABLES[index];
+            int bgTintColor = ContextCompat.getColor(this, FEATURE_ICON_BG_COLORS[index]);
+            row.ivFeatureIcon.setImageResource(iconRes);
+            ViewCompat.setBackgroundTintList(row.ivFeatureIcon, ColorStateList.valueOf(bgTintColor));
+            binding.layoutFeatures.addView(row.getRoot());
+            featureRows[index] = row;
+        }
+    }
+
+    private void initDotIndicators() {
+        ComponentWelcomeFooterBinding footer = binding.welcomeFooter;
+        dotTargets = new FrameLayout[]{
+                footer.dotTargetOne, footer.dotTargetTwo, footer.dotTargetThree
+        };
+        dotViews = new View[]{
+                footer.dotOne, footer.dotTwo, footer.dotThree
+        };
+        float density = getResources().getDisplayMetrics().density;
+        activeDotWidthPx = Math.round(ACTIVE_DOT_WIDTH_DP * density);
+        inactiveDotSizePx = Math.round(INACTIVE_DOT_SIZE_DP * density);
+        for (int step = 0; step < STEP_COUNT; step++) {
+            dotTargets[step].setContentDescription(
+                    getString(R.string.welcome_step_description, step + 1, STEP_COUNT));
+        }
     }
 
     private void styleLoginLink() {
-        String prefix = getString(R.string.welcome_login_prefix);
+        String fullText = getString(R.string.welcome_login);
         String action = getString(R.string.welcome_login_action);
-        SpannableString spannable = new SpannableString(prefix + action);
-        TextSpanHelper.setRangeSpans(
+        SpannableString spannable = new SpannableString(fullText);
+        TextSpanHelper.applyBoldUnderlineColor(
                 spannable,
-                0,
-                prefix.length(),
-                new ForegroundColorSpan(ContextCompat.getColor(this, R.color.auth_muted))
+                fullText,
+                action,
+                ContextCompat.getColor(this, R.color.color_primary_deep)
         );
-        TextSpanHelper.setRangeSpans(
-                spannable,
-                prefix.length(),
-                spannable.length(),
-                new ForegroundColorSpan(ContextCompat.getColor(this, R.color.auth_link)),
-                new StyleSpan(Typeface.BOLD),
-                new UnderlineSpan()
-        );
-        btnLogin.setText(spannable);
+        binding.welcomeFooter.btnLogin.setText(spannable);
     }
 
     private void loadTextResources() {
@@ -144,28 +204,19 @@ public class WelcomeActivity extends AppCompatActivity {
     }
 
     private void setupListeners() {
-        btnNext.setOnClickListener(view -> handleNextStep());
-        btnBack.setOnClickListener(view -> {
-            if (currentStep > 0) {
-                currentStep--;
-                showStep();
-            }
-        });
-        btnSkip.setOnClickListener(view -> {
-            currentStep = STEP_COUNT - 1;
-            showStep();
-        });
-        btnLogin.setOnClickListener(view -> {
-            appPreferences.completeOnboarding();
-            openLogin(false);
-        });
+        ComponentWelcomeFooterBinding footer = binding.welcomeFooter;
+        footer.btnNext.setOnClickListener(view -> handleNextStep());
+        footer.btnBack.setOnClickListener(view -> moveToPreviousStep());
+        binding.welcomeHeader.btnSkip.setOnClickListener(view -> goToStep(STEP_COUNT - 1));
+        footer.btnLogin.setOnClickListener(view -> handleLoginClick());
+        for (int step = 0; step < dotTargets.length; step++) {
+            final int selectedStep = step;
+            dotTargets[step].setOnClickListener(view -> goToStep(selectedStep));
+        }
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
             public void handleOnBackPressed() {
-                if (currentStep > 0) {
-                    currentStep--;
-                    showStep();
-                } else {
+                if (!moveToPreviousStep()) {
                     setEnabled(false);
                     getOnBackPressedDispatcher().onBackPressed();
                 }
@@ -175,8 +226,7 @@ public class WelcomeActivity extends AppCompatActivity {
 
     private void handleNextStep() {
         if (currentStep < STEP_COUNT - 1) {
-            currentStep++;
-            showStep();
+            goToStep(currentStep + 1);
             return;
         }
         appPreferences.completeOnboarding();
@@ -187,65 +237,77 @@ public class WelcomeActivity extends AppCompatActivity {
         }
     }
 
+    private void handleLoginClick() {
+        appPreferences.completeOnboarding();
+        openLogin(false);
+    }
+
+    private boolean moveToPreviousStep() {
+        if (currentStep <= 0) {
+            return false;
+        }
+        goToStep(currentStep - 1);
+        return true;
+    }
+
+    private void goToStep(int step) {
+        int targetStep = clampStep(step);
+        if (targetStep == currentStep) {
+            return;
+        }
+        currentStep = targetStep;
+        showStep();
+    }
+
     private void showStep() {
-        tvTitle.setText(titles[currentStep]);
-        tvDescription.setText(descriptions[currentStep]);
-        btnNext.setText(currentStep == STEP_COUNT - 1
+        ComponentWelcomeFooterBinding footer = binding.welcomeFooter;
+        binding.tvTitle.setText(KnowledgeGraphData.labelAt(titles, currentStep));
+        binding.tvDescription.setText(KnowledgeGraphData.labelAt(descriptions, currentStep));
+        footer.btnNext.setText(currentStep == STEP_COUNT - 1
                 ? getString(R.string.welcome_continue_guest)
                 : getString(R.string.welcome_continue_step, currentStep + 1, STEP_COUNT));
-        btnBack.setVisibility(currentStep == 0 ? View.INVISIBLE : View.VISIBLE);
-        btnSkip.setVisibility(currentStep == STEP_COUNT - 1 ? View.INVISIBLE : View.VISIBLE);
+        footer.btnBack.setVisibility(currentStep == 0 ? View.INVISIBLE : View.VISIBLE);
+        binding.welcomeHeader.btnSkip.setVisibility(
+                currentStep == STEP_COUNT - 1 ? View.INVISIBLE : View.VISIBLE);
         renderVisual();
         renderFeatures();
         renderDots();
-        welcomeContent.smoothScrollTo(0, 0);
+        binding.welcomeContent.smoothScrollTo(0, 0);
     }
 
     private void renderVisual() {
-        knowledgeOrb.setVisibility(currentStep == 0 ? View.VISIBLE : View.GONE);
-        socraticPreview.setVisibility(currentStep == 1 ? View.VISIBLE : View.GONE);
-        roadmapPreview.setVisibility(currentStep == 2 ? View.VISIBLE : View.GONE);
+        visualsBinding.welcomeGraphPreviewContainer.setVisibility(
+                currentStep == 0 ? View.VISIBLE : View.GONE);
+        visualsBinding.socraticPreview.setVisibility(currentStep == 1 ? View.VISIBLE : View.GONE);
+        visualsBinding.roadmapPreview.setVisibility(currentStep == 2 ? View.VISIBLE : View.GONE);
     }
 
     private void renderFeatures() {
-        layoutFeatures.removeAllViews();
-        LayoutInflater inflater = LayoutInflater.from(this);
-        int first = currentStep * STEP_COUNT;
-        for (int index = first; index < first + STEP_COUNT; index++) {
-            View card = inflater.inflate(R.layout.item_welcome_feature, layoutFeatures, false);
-            ImageView featureIcon = card.findViewById(R.id.ivFeatureIcon);
-            int iconType = index % STEP_COUNT;
-            featureIcon.setImageResource(featureIconDrawables[iconType]);
-            ViewCompat.setBackgroundTintList(featureIcon, ColorStateList.valueOf(
-                    ContextCompat.getColor(this, featureIconBackgroundColors[iconType])));
-            ((TextView) card.findViewById(R.id.tvFeatureTitle)).setText(featureTitles[index]);
-            ((TextView) card.findViewById(R.id.tvFeatureDescription))
-                    .setText(featureDescriptions[index]);
-            layoutFeatures.addView(card);
+        int firstFeatureIndex = currentStep * FEATURES_PER_STEP;
+        for (int offset = 0; offset < FEATURES_PER_STEP; offset++) {
+            int dataIndex = firstFeatureIndex + offset;
+            ItemWelcomeFeatureBinding row = featureRows[offset];
+            row.tvFeatureTitle.setText(KnowledgeGraphData.labelAt(featureTitles, dataIndex));
+            row.tvFeatureDescription.setText(
+                    KnowledgeGraphData.labelAt(featureDescriptions, dataIndex));
         }
     }
 
     private void renderDots() {
-        float density = getResources().getDisplayMetrics().density;
-        int activeWidth = Math.round(ACTIVE_DOT_WIDTH_DP * density);
-        int inactiveSize = Math.round(INACTIVE_DOT_SIZE_DP * density);
+        int activeColor = ContextCompat.getColor(this, R.color.color_primary);
+        int inactiveColor = ContextCompat.getColor(this, R.color.welcome_pill_bg);
         for (int step = 0; step < STEP_COUNT; step++) {
-            final int selectedStep = step;
             boolean selected = step == currentStep;
-            FrameLayout target = findViewById(DOT_TARGET_IDS[step]);
-            View dot = target.getChildAt(0);
+            View dot = dotViews[step];
+            int targetWidth = selected ? activeDotWidthPx : inactiveDotSizePx;
             ViewGroup.LayoutParams params = dot.getLayoutParams();
-            params.width = selected ? activeWidth : inactiveSize;
-            params.height = inactiveSize;
-            dot.setLayoutParams(params);
-            ViewCompat.setBackgroundTintList(dot, ColorStateList.valueOf(ContextCompat.getColor(this,
-                    selected ? R.color.welcome_primary : R.color.welcome_dot_inactive)));
-            target.setContentDescription(getString(R.string.welcome_step_description,
-                    step + 1, STEP_COUNT));
-            target.setOnClickListener(view -> {
-                currentStep = selectedStep;
-                showStep();
-            });
+            if (params.width != targetWidth || params.height != inactiveDotSizePx) {
+                params.width = targetWidth;
+                params.height = inactiveDotSizePx;
+                dot.setLayoutParams(params);
+            }
+            ViewCompat.setBackgroundTintList(
+                    dot, ColorStateList.valueOf(selected ? activeColor : inactiveColor));
         }
     }
 
@@ -262,7 +324,7 @@ public class WelcomeActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onSaveInstanceState(Bundle outState) {
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
         outState.putInt(STATE_STEP, currentStep);
         super.onSaveInstanceState(outState);
     }

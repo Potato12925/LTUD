@@ -18,6 +18,9 @@ import androidx.appcompat.widget.SwitchCompat;
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.preferences.AppPreferences;
+import com.example.ltud.core.security.AuthSessionStore;
+import com.example.ltud.core.security.BiometricAuthHelper;
+import com.example.ltud.core.ui.LocaleHelper;
 import com.example.ltud.core.ui.ThemeModeHelper;
 import com.example.ltud.feature.auth.LoginActivity;
 import com.example.ltud.feature.home.BottomNavHelper;
@@ -48,11 +51,16 @@ public class ProfileActivity extends AppCompatActivity {
     private SwitchCompat switchSocraticAi;
     private View rowDarkMode;
     private SwitchCompat switchDarkMode;
+    private View rowLanguage;
+    private TextView tvLanguageBadge;
+    private View rowBiometricLogin;
+    private SwitchCompat switchBiometricLogin;
     private View rowOfflineSync;
     private View rowLogout;
     private BottomNavigationView bottomNav;
 
     private AppPreferences appPreferences;
+    private AuthSessionStore authSessionStore;
     private boolean suppressSwitchCallbacks;
 
     private final ActivityResultLauncher<Intent> editProfileLauncher =
@@ -70,6 +78,7 @@ public class ProfileActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_profile);
         appPreferences = new AppPreferences(getApplicationContext());
+        authSessionStore = new AuthSessionStore(getApplicationContext());
         initViews();
         headerProfile.applyTopBarInsets();
         setupData();
@@ -94,6 +103,10 @@ public class ProfileActivity extends AppCompatActivity {
         switchSocraticAi = findViewById(R.id.switchSocraticAi);
         rowDarkMode = findViewById(R.id.rowDarkMode);
         switchDarkMode = findViewById(R.id.switchDarkMode);
+        rowLanguage = findViewById(R.id.rowLanguage);
+        tvLanguageBadge = findViewById(R.id.tvLanguageBadge);
+        rowBiometricLogin = findViewById(R.id.rowBiometricLogin);
+        switchBiometricLogin = findViewById(R.id.switchBiometricLogin);
         rowOfflineSync = findViewById(R.id.rowOfflineSync);
         rowLogout = findViewById(R.id.rowLogout);
         bottomNav = findViewById(R.id.bottomNavigation);
@@ -102,13 +115,16 @@ public class ProfileActivity extends AppCompatActivity {
     private void setupData() {
         renderProfileHeader();
         renderDailyGoalBadge();
+        renderLanguageBadge();
         renderSettings();
     }
 
     private void renderProfileHeader() {
         String name = appPreferences.getProfileName(getString(R.string.profile_default_name));
         tvProfileName.setText(name);
-        tvProfileSchoolMajor.setText(loadCompactAffiliation());
+        tvProfileSchoolMajor.setText(appPreferences.isGuestSelected()
+                ? getString(R.string.profile_guest_affiliation)
+                : loadCompactAffiliation());
         ProfileAvatarStorage.bindAvatarAsync(
                 ivProfileAvatar,
                 appPreferences.getProfileAvatarPath(),
@@ -128,11 +144,20 @@ public class ProfileActivity extends AppCompatActivity {
                 getString(R.string.profile_goal_minutes_format, appPreferences.getDailyGoalMinutes()));
     }
 
+    private void renderLanguageBadge() {
+        boolean isEnglish = AppPreferences.LANGUAGE_EN.equals(appPreferences.getLanguageTag());
+        tvLanguageBadge.setText(isEnglish
+                ? R.string.profile_language_en
+                : R.string.profile_language_vi);
+    }
+
     private void renderSettings() {
         suppressSwitchCallbacks = true;
         switchSpacedRepetition.setChecked(appPreferences.isSpacedRepetitionReminderEnabled());
         switchSocraticAi.setChecked(appPreferences.isSocraticAiEnabled());
         switchDarkMode.setChecked(resolveCurrentDarkModeState());
+        switchBiometricLogin.setChecked(
+                authSessionStore.isBiometricLoginEnabled() && authSessionStore.hasBoundCredential());
         suppressSwitchCallbacks = false;
     }
 
@@ -172,6 +197,11 @@ public class ProfileActivity extends AppCompatActivity {
             appPreferences.setDarkModeEnabled(isChecked);
             ThemeModeHelper.applyThemeMode(isChecked);
         });
+
+        rowLanguage.setOnClickListener(v -> showLanguagePicker());
+        rowBiometricLogin.setOnClickListener(v -> switchBiometricLogin.toggle());
+        switchBiometricLogin.setOnCheckedChangeListener((buttonView, isChecked) ->
+                handleBiometricToggle(isChecked));
 
         rowOfflineSync.setOnClickListener(v -> showFeedback(R.string.profile_offline_sync_message));
         rowLogout.setOnClickListener(v -> showLogoutConfirmationDialog());
@@ -244,8 +274,60 @@ public class ProfileActivity extends AppCompatActivity {
                 .show();
     }
 
+    private void showLanguagePicker() {
+        String[] tags = {AppPreferences.LANGUAGE_VI, AppPreferences.LANGUAGE_EN};
+        String[] labels = {
+                getString(R.string.profile_language_vi),
+                getString(R.string.profile_language_en)
+        };
+        int checkedIndex = AppPreferences.LANGUAGE_EN.equals(appPreferences.getLanguageTag()) ? 1 : 0;
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.profile_language_picker_title)
+                .setSingleChoiceItems(labels, checkedIndex, (dialog, which) -> {
+                    String selectedTag = tags[which];
+                    LocaleHelper.applyAndSaveLocale(appPreferences, selectedTag);
+                    renderLanguageBadge();
+                    dialog.dismiss();
+                })
+                .show();
+    }
+
+    private void handleBiometricToggle(boolean isChecked) {
+        if (suppressSwitchCallbacks) {
+            return;
+        }
+        if (!isChecked) {
+            authSessionStore.setBiometricLoginEnabled(false);
+            return;
+        }
+        BiometricAuthHelper.Capability capability = BiometricAuthHelper.checkCapability(this);
+        if (capability == BiometricAuthHelper.Capability.NOT_ENROLLED) {
+            revertBiometricSwitch();
+            showFeedback(R.string.profile_biometric_not_enrolled);
+            return;
+        }
+        if (capability != BiometricAuthHelper.Capability.AVAILABLE) {
+            revertBiometricSwitch();
+            showFeedback(R.string.profile_biometric_unsupported);
+            return;
+        }
+        if (appPreferences.isGuestSelected() || !authSessionStore.hasBoundCredential()) {
+            revertBiometricSwitch();
+            showFeedback(R.string.profile_biometric_requires_account);
+            return;
+        }
+        authSessionStore.setBiometricLoginEnabled(true);
+    }
+
+    private void revertBiometricSwitch() {
+        suppressSwitchCallbacks = true;
+        switchBiometricLogin.setChecked(false);
+        suppressSwitchCallbacks = false;
+    }
+
     private void performLogout() {
         appPreferences.clearSession();
+        authSessionStore.clearSession();
         Intent intent = new Intent(this, LoginActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);

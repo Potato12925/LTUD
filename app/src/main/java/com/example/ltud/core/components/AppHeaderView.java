@@ -98,7 +98,7 @@ public class AppHeaderView extends LinearLayout {
     }
 
     private void applyAttributes(@NonNull Context context, @Nullable AttributeSet attrs) {
-        @ColorInt int defaultSurface = ContextCompat.getColor(context, R.color.lg_surface);
+        @ColorInt int defaultSurface = ContextCompat.getColor(context, R.color.surface_default);
         @ColorInt int defaultDivider = ContextCompat.getColor(context, R.color.lg_border_card);
 
         if (attrs == null) {

@@ -24,4 +24,15 @@ public class AppPreferencesTest {
         assertEquals(AppPreferences.DEFAULT_DAILY_GOAL_MINUTES,
                 AppPreferences.normalizeDailyGoalMinutes(60));
     }
+
+    @Test
+    public void guestIdentityAndLanguageNormalization_followExpectedDefaults() {
+        assertEquals("John Doe", AppPreferences.GUEST_DISPLAY_NAME);
+        assertEquals("guest_local", AppPreferences.GUEST_USER_ID);
+        assertEquals(AppPreferences.LANGUAGE_EN, AppPreferences.normalizeLanguageTag("en"));
+        assertEquals(AppPreferences.LANGUAGE_EN, AppPreferences.normalizeLanguageTag("EN"));
+        assertEquals(AppPreferences.LANGUAGE_VI, AppPreferences.normalizeLanguageTag("vi"));
+        assertEquals(AppPreferences.LANGUAGE_VI, AppPreferences.normalizeLanguageTag(null));
+        assertEquals(AppPreferences.LANGUAGE_VI, AppPreferences.normalizeLanguageTag("fr"));
+    }
 }

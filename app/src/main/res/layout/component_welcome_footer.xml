@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/spacing_screen"
+    android:paddingEnd="@dimen/spacing_screen"
+    android:paddingBottom="@dimen/spacing_screen">
+
+    <LinearLayout
+        android:id="@+id/layoutDots"
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:id="@+id/dotTargetOne"
+            style="@style/Widget.LearnGraph.Welcome.DotTarget">
+
+            <View
+                android:id="@+id/dotOne"
+                style="@style/Widget.LearnGraph.Welcome.Dot"
+                android:layout_width="28dp" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/dotTargetTwo"
+            style="@style/Widget.LearnGraph.Welcome.DotTarget">
+
+            <View
+                android:id="@+id/dotTwo"
+                style="@style/Widget.LearnGraph.Welcome.Dot" />
+        </FrameLayout>
+
+        <FrameLayout
+            android:id="@+id/dotTargetThree"
+            style="@style/Widget.LearnGraph.Welcome.DotTarget">
+
+            <View
+                android:id="@+id/dotThree"
+                style="@style/Widget.LearnGraph.Welcome.Dot" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnNext"
+        android:layout_width="wrap_content"
+        android:layout_height="56dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:fontFamily="@font/inter_medium"
+        android:minWidth="210dp"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:textAllCaps="false"
+        android:textColor="?attr/colorOnPrimary"
+        android:textSize="16sp"
+        app:cornerRadius="28dp"
+        app:icon="@drawable/ic_welcome_button_start"
+        app:iconGravity="textStart"
+        app:iconPadding="8dp"
+        app:iconSize="20dp"
+        app:iconTint="@color/color_on_primary" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBack"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/min_touch_target"
+            android:fontFamily="@font/inter_regular"
+            android:minWidth="0dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="8dp"
+            android:text="@string/welcome_back"
+            android:textAllCaps="false"
+            android:textColor="@color/welcome_muted"
+            android:textSize="14sp"
+            app:icon="@drawable/ic_welcome_back_chevron"
+            app:iconGravity="textStart"
+            app:iconPadding="4dp"
+            app:iconSize="10dp"
+            app:iconTint="@color/welcome_muted" />
+
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnLogin"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/min_touch_target"
+            android:fontFamily="@font/inter_regular"
+            android:minWidth="0dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/welcome_login"
+            android:textAllCaps="false"
+            android:textColor="@color/auth_muted"
+            android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>

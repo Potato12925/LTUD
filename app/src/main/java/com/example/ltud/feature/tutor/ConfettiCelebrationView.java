@@ -62,8 +62,8 @@ public class ConfettiCelebrationView extends View {
     public ConfettiCelebrationView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         palette = new int[]{
-                ContextCompat.getColor(context, R.color.welcome_primary),
-                ContextCompat.getColor(context, R.color.welcome_mint),
+                ContextCompat.getColor(context, R.color.color_primary),
+                ContextCompat.getColor(context, R.color.brand_mint),
                 ContextCompat.getColor(context, R.color.welcome_cyan),
                 ContextCompat.getColor(context, R.color.welcome_amber),
                 ContextCompat.getColor(context, R.color.welcome_rose)

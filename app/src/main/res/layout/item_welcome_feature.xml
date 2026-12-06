@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="8dp"
-    android:background="@drawable/bg_welcome_card"
+    android:background="@drawable/bg_card_subtle_16"
     android:gravity="center_vertical"
     android:minHeight="58dp"
     android:orientation="horizontal"
@@ -16,7 +16,7 @@
         android:id="@+id/ivFeatureIcon"
         android:layout_width="32dp"
         android:layout_height="32dp"
-        android:background="@drawable/bg_welcome_badge"
+        android:background="@drawable/bg_pill_mint"
         android:contentDescription="@null"
         android:padding="8dp"
         android:scaleType="fitCenter" />

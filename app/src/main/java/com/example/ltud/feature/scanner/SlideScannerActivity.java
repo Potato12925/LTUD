@@ -142,7 +142,7 @@ public class SlideScannerActivity extends AppCompatActivity {
                 R.drawable.bg_badge_amber_outlined
         };
         int[] badgeTextColors = {
-                R.color.welcome_primary,
+                R.color.color_primary,
                 R.color.status_emerald_text,
                 R.color.status_rose_text,
                 R.color.status_amber_text

@@ -4,12 +4,12 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="16dp"
-    android:background="@drawable/bg_lg_card_outlined"
+    android:background="@drawable/bg_card_outlined"
     android:clickable="true"
     android:elevation="1dp"
     android:focusable="true"
     android:orientation="vertical"
-    android:padding="@dimen/lg_screen_padding">
+    android:padding="@dimen/spacing_screen">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -22,7 +22,7 @@
             android:id="@+id/boxSubjectIcon"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:background="@drawable/bg_lg_icon_box_primary">
+            android:background="@drawable/bg_icon_box_primary">
 
             <ImageView
                 android:id="@+id/ivSubjectIcon"
@@ -52,7 +52,7 @@
                     android:layout_height="wrap_content"
                     android:text="@string/subject_cs202_code"
                     android:textAllCaps="true"
-                    android:textColor="@color/lg_primary"
+                    android:textColor="@color/color_primary_deep"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -60,7 +60,7 @@
                     android:layout_width="4dp"
                     android:layout_height="4dp"
                     android:layout_marginHorizontal="6dp"
-                    android:background="@drawable/bg_lg_dot_unexplored" />
+                    android:background="@drawable/bg_dot_unexplored" />
 
                 <TextView
                     android:id="@+id/tvSubjectCredits"
@@ -76,7 +76,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:text="@string/subject_cs202_name"
-                android:textColor="@color/lg_text_primary"
+                android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
         </LinearLayout>
@@ -85,7 +85,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
-            android:background="@drawable/bg_lg_pill_gap"
+            android:background="@drawable/bg_pill_gap"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="10dp"
@@ -94,7 +94,7 @@
             <View
                 android:layout_width="8dp"
                 android:layout_height="8dp"
-                android:background="@drawable/bg_lg_dot_gap" />
+                android:background="@drawable/bg_dot_gap" />
 
             <TextView
                 android:id="@+id/tvSubjectGaps"
@@ -141,7 +141,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="4dp"
-            android:textColor="@color/lg_primary"
+            android:textColor="@color/color_primary_deep"
             android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>

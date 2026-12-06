@@ -280,7 +280,7 @@ public final class SubjectsFragment extends Fragment {
         for (SubjectItem item : filtered) {
             View card = inflater.inflate(R.layout.item_subject_card, layoutSubjectsList, false);
             boolean isSelected = item.code.equals(selectedSubjectCode);
-            card.setBackgroundResource(isSelected ? R.drawable.bg_lg_card_selected : R.drawable.bg_lg_card_outlined);
+            card.setBackgroundResource(isSelected ? R.drawable.bg_card_selected : R.drawable.bg_card_outlined);
 
             SubjectCardBinder.bind(this, card, item);
             card.setOnClickListener(v -> {
@@ -332,13 +332,13 @@ public final class SubjectsFragment extends Fragment {
                 + getString(R.string.subjects_slide_concepts_format, spec.concepts);
         tvMeta.setText(meta);
         tvMeta.setTextColor(masteredColor);
-        badge.setBackgroundResource(R.drawable.bg_lg_pill_mastered_soft);
+        badge.setBackgroundResource(R.drawable.bg_pill_mastered_soft);
         ivStatus.setImageResource(R.drawable.ic_check_circle);
         tvStatus.setText(R.string.subjects_slide_status_done);
         tvStatus.setTextColor(masteredColor);
         tvGapCount.setText(getString(R.string.subjects_gaps_format, spec.gaps));
         tvGapCount.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_gap));
-        iconBox.setBackgroundResource(R.drawable.bg_lg_icon_box_primary);
+        iconBox.setBackgroundResource(R.drawable.bg_icon_box_primary);
         ivIcon.setImageResource(R.drawable.ic_pdf_doc);
     }
 
@@ -351,28 +351,28 @@ public final class SubjectsFragment extends Fragment {
         View iconBox = row.findViewById(R.id.boxSlideIcon);
         ImageView ivIcon = row.findViewById(R.id.ivSlideIcon);
 
-        int primaryColor = ContextCompat.getColor(requireContext(), R.color.lg_primary);
+        int primaryColor = ContextCompat.getColor(requireContext(), R.color.color_primary_deep);
         String meta = getString(R.string.subjects_slide_pages_format, spec.pages) + " • "
                 + getString(R.string.subjects_slide_extracting);
         tvMeta.setText(meta);
         tvMeta.setTextColor(primaryColor);
-        badge.setBackgroundResource(R.drawable.bg_lg_pill_primary_soft);
+        badge.setBackgroundResource(R.drawable.bg_pill_primary_soft);
         ivStatus.setImageResource(R.drawable.ic_ai_sync);
         tvStatus.setText(R.string.subjects_slide_status_reading);
         tvStatus.setTextColor(primaryColor);
         tvGapCount.setText(R.string.subjects_slide_unchecked);
         tvGapCount.setTextColor(ContextCompat.getColor(requireContext(), R.color.lg_text_secondary));
-        iconBox.setBackgroundResource(R.drawable.bg_lg_pill_info);
+        iconBox.setBackgroundResource(R.drawable.bg_pill_info);
         ivIcon.setImageResource(R.drawable.ic_media_play_doc);
     }
 
     private void selectDetailTab(int index) {
         detailTabIndex = index;
-        tabSlides.setBackgroundResource(index == TAB_SLIDES ? R.drawable.bg_lg_segmented_selected : 0);
-        tabGraph.setBackgroundResource(index == TAB_GRAPH ? R.drawable.bg_lg_segmented_selected : 0);
-        tabHistory.setBackgroundResource(index == TAB_HISTORY ? R.drawable.bg_lg_segmented_selected : 0);
+        tabSlides.setBackgroundResource(index == TAB_SLIDES ? R.drawable.bg_segmented_selected : 0);
+        tabGraph.setBackgroundResource(index == TAB_GRAPH ? R.drawable.bg_segmented_selected : 0);
+        tabHistory.setBackgroundResource(index == TAB_HISTORY ? R.drawable.bg_segmented_selected : 0);
 
-        int activeColor = ContextCompat.getColor(requireContext(), R.color.lg_primary);
+        int activeColor = ContextCompat.getColor(requireContext(), R.color.color_primary_deep);
         int inactiveColor = ContextCompat.getColor(requireContext(), R.color.lg_text_secondary);
         tvTabSlides.setTextColor(index == TAB_SLIDES ? activeColor : inactiveColor);
         tvTabGraph.setTextColor(index == TAB_GRAPH ? activeColor : inactiveColor);

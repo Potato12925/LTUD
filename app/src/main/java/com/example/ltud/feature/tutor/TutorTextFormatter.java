@@ -68,7 +68,7 @@ final class TutorTextFormatter {
             return text;
         }
         SpannableStringBuilder builder = new SpannableStringBuilder(text);
-        int keywordColor = ContextCompat.getColor(context, R.color.welcome_text);
+        int keywordColor = ContextCompat.getColor(context, R.color.text_primary);
         for (TextRange range : ranges) {
             builder.setSpan(new StyleSpan(Typeface.BOLD), range.start, range.end,
                     Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);

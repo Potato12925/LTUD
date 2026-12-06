@@ -4,7 +4,6 @@ import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.TextUtils;
-import android.util.TypedValue;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.ImageView;
@@ -12,13 +11,14 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.ColorRes;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import androidx.core.content.res.ResourcesCompat;
 import androidx.core.view.ViewCompat;
 
 import com.example.ltud.R;
 import com.example.ltud.core.ui.FormValidator;
+import com.example.ltud.core.ui.PasswordVisibilityHelper;
 import com.example.ltud.core.ui.SimpleTextWatcher;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.core.ui.TextSpanHelper;
@@ -29,8 +29,27 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
 public class RegisterActivity extends AppCompatActivity {
-    private static final float BRAND_PILL_TEXT_SIZE_SP = 14f;
     private static final int GOOD_STRENGTH_SCORE_THRESHOLD = 3;
+
+    private static final int CHECKLIST_ITEM_COUNT = 5;
+    private static final int[] CHECKLIST_ICON_IDS = {
+            R.id.ivReqMinLength, R.id.ivReqUppercase, R.id.ivReqLowercase,
+            R.id.ivReqDigit, R.id.ivReqSpecial
+    };
+    private static final int[] CHECKLIST_LABEL_IDS = {
+            R.id.tvReqMinLength, R.id.tvReqUppercase, R.id.tvReqLowercase,
+            R.id.tvReqDigit, R.id.tvReqSpecial
+    };
+
+    private static final class ChecklistRow {
+        final ImageView icon;
+        final TextView label;
+
+        ChecklistRow(@NonNull ImageView icon, @NonNull TextView label) {
+            this.icon = icon;
+            this.label = label;
+        }
+    }
 
     private View rootRegister;
     private TextInputLayout layoutName;
@@ -47,13 +66,16 @@ public class RegisterActivity extends AppCompatActivity {
     private ImageView ivPasswordStrengthIcon;
     private TextView tvPasswordStrength;
     private ImageView ivConfirmMatchCheck;
+    private ChecklistRow[] checklistRows;
     private View[] strengthSegments;
+    private GoogleEduAuthManager googleEduAuthManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_register);
+        googleEduAuthManager = new GoogleEduAuthManager();
         initViews();
         setupUniversityDropdown();
         setupListeners();
@@ -78,31 +100,25 @@ public class RegisterActivity extends AppCompatActivity {
         ivPasswordStrengthIcon = findViewById(R.id.ivPasswordStrengthIcon);
         tvPasswordStrength = findViewById(R.id.tvPasswordStrength);
         ivConfirmMatchCheck = findViewById(R.id.ivConfirmMatchCheck);
+        checklistRows = new ChecklistRow[CHECKLIST_ITEM_COUNT];
+        for (int i = 0; i < CHECKLIST_ITEM_COUNT; i++) {
+            checklistRows[i] = new ChecklistRow(
+                    findViewById(CHECKLIST_ICON_IDS[i]),
+                    findViewById(CHECKLIST_LABEL_IDS[i])
+            );
+        }
         strengthSegments = new View[]{
                 findViewById(R.id.strengthOne), findViewById(R.id.strengthTwo),
                 findViewById(R.id.strengthThree), findViewById(R.id.strengthFour)
         };
 
-        configureTopBar();
         styleTermsText();
-    }
-
-    private void configureTopBar() {
-        View brandPill = findViewById(R.id.layoutAuthBrandPill);
-        brandPill.setBackgroundResource(R.drawable.bg_auth_brand_pill_register);
-        findViewById(R.id.vAuthBrandBox).setVisibility(View.GONE);
-        findViewById(R.id.ivAuthBrandIcon).setVisibility(View.VISIBLE);
-        findViewById(R.id.ivAuthTopRightIcon).setVisibility(View.VISIBLE);
-        TextView tvBrand = findViewById(R.id.tvAuthBrand);
-        tvBrand.setText(R.string.welcome_brand);
-        tvBrand.setTextSize(TypedValue.COMPLEX_UNIT_SP, BRAND_PILL_TEXT_SIZE_SP);
-        tvBrand.setTypeface(ResourcesCompat.getFont(this, R.font.inter_semibold));
     }
 
     private void styleTermsText() {
         String fullText = getString(R.string.auth_terms_full);
         SpannableString spannable = new SpannableString(fullText);
-        int linkColor = ContextCompat.getColor(this, R.color.auth_link);
+        int linkColor = ContextCompat.getColor(this, R.color.color_primary_deep);
         TextSpanHelper.applyBoldColor(
                 spannable, fullText, getString(R.string.auth_terms_highlight_tos), linkColor);
         TextSpanHelper.applyBoldColor(
@@ -131,17 +147,21 @@ public class RegisterActivity extends AppCompatActivity {
         findViewById(R.id.btnAuthBack).setOnClickListener(view -> finish());
         findViewById(R.id.btnRegisterToLogin).setOnClickListener(view -> finish());
         findViewById(R.id.btnSubmitRegister).setOnClickListener(view -> submitRegistration());
-        View.OnClickListener unavailableProvider = view ->
-                Snackbar.make(rootRegister, R.string.auth_provider_unavailable,
-                        Snackbar.LENGTH_LONG).show();
-        findViewById(R.id.btnRegisterGoogle).setOnClickListener(unavailableProvider);
-        findViewById(R.id.btnRegisterGithub).setOnClickListener(unavailableProvider);
-        findViewById(R.id.btnRegisterM365).setOnClickListener(unavailableProvider);
+        findViewById(R.id.btnRegisterGoogle).setOnClickListener(view ->
+                googleEduAuthManager.startSignInWithFeedback(
+                        rootRegister,
+                        claims -> finish(),
+                        null
+                ));
         checkTerms.setOnCheckedChangeListener((button, checked) -> {
             if (checked) {
                 tvTermsError.setVisibility(View.GONE);
             }
         });
+
+        AuthFormValidator.bindEmailValidation(layoutEmail, edtEmail);
+        PasswordVisibilityHelper.attach(layoutPassword, edtPassword);
+        PasswordVisibilityHelper.attach(layoutConfirm, edtConfirm);
 
         edtPassword.addTextChangedListener(new SimpleTextWatcher() {
             @Override
@@ -160,10 +180,35 @@ public class RegisterActivity extends AppCompatActivity {
 
     private void updatePasswordStrength() {
         String password = FormValidator.getRawText(edtPassword);
+        AuthFormValidator.PasswordChecklist checklist =
+                AuthFormValidator.evaluatePasswordChecklist(password);
+        renderPasswordChecklist(checklist);
+
         AuthFormValidator.PasswordEvaluation evaluation =
                 AuthFormValidator.evaluatePasswordStrength(password);
         renderStrengthSegments(evaluation.getScore());
         renderStrengthLabel(evaluation.getStrength());
+    }
+
+    private void renderPasswordChecklist(@NonNull AuthFormValidator.PasswordChecklist checklist) {
+        boolean[] states = {
+                checklist.hasMinLength,
+                checklist.hasUppercase,
+                checklist.hasLowercase,
+                checklist.hasDigit,
+                checklist.hasSpecialChar
+        };
+        for (int i = 0; i < checklistRows.length; i++) {
+            bindChecklistRow(checklistRows[i], states[i]);
+        }
+    }
+
+    private void bindChecklistRow(@NonNull ChecklistRow row, boolean satisfied) {
+        row.icon.setImageResource(satisfied
+                ? R.drawable.ic_auth_check_circle
+                : R.drawable.ic_auth_check_unchecked);
+        row.label.setTextColor(ContextCompat.getColor(this,
+                satisfied ? R.color.auth_success : R.color.auth_muted));
     }
 
     private void renderStrengthSegments(int score) {
@@ -232,7 +277,7 @@ public class RegisterActivity extends AppCompatActivity {
             return;
         }
         if (!AuthFormValidator.isValidNewPassword(password)) {
-            layoutPassword.setError(getString(R.string.auth_error_password_short));
+            layoutPassword.setError(getString(R.string.auth_error_password_requirements));
             edtPassword.requestFocus();
             return;
         }

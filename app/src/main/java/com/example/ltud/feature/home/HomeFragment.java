@@ -14,7 +14,8 @@ import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
-import com.example.ltud.core.components.KnowledgeGraph3DView;
+import com.example.ltud.core.components.KnowledgeGraph2DView;
+import com.example.ltud.core.components.KnowledgeGraphData;
 import com.example.ltud.core.components.KnowledgeGraphFullscreenDialog;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import com.example.ltud.feature.scanner.SlideScannerActivity;
@@ -31,11 +32,11 @@ public final class HomeFragment extends Fragment {
     private View cardQuickTutor;
     private TextView btnManageSubjects;
     private LinearLayout layoutSubjects;
-    private KnowledgeGraph3DView miniGraphView;
+    private KnowledgeGraph2DView miniGraphView;
     private TextView tvHomeGraphStatus;
     private View btnExpandHomeGraph;
     private View fabScanSlide;
-    private KnowledgeGraph3DView.GraphData currentGraphData;
+    private KnowledgeGraphData.GraphData currentGraphData;
     private Dialog fullscreenGraphDialog;
 
     public HomeFragment() {
@@ -140,7 +141,7 @@ public final class HomeFragment extends Fragment {
             fullscreenGraphDialog.dismiss();
         }
         String focusedId = miniGraphView != null ? miniGraphView.getFocusedNodeId() : null;
-        int statusFilter = miniGraphView != null ? miniGraphView.getStatusFilter() : KnowledgeGraph3DView.STATUS_ALL;
+        int statusFilter = miniGraphView != null ? miniGraphView.getStatusFilter() : KnowledgeGraphData.STATUS_ALL;
         fullscreenGraphDialog = KnowledgeGraphFullscreenDialog.show(
                 requireContext(),
                 null,

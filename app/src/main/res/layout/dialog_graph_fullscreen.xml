@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/graph_canvas_bg">
+
+    <com.example.ltud.core.components.KnowledgeGraph2DView
+        android:id="@+id/fullscreenMiniGraphView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/home_graph_cd" />
+
+    <LinearLayout
+        android:id="@+id/fullscreenGraphTopBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvFullscreenGraphTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/home_graph_title"
+                android:textColor="@color/graph_label_primary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvFullscreenGraphSelected"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/home_graph_fullscreen_hint"
+                android:textColor="@color/graph_label_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/btnCloseFullscreenGraph"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_scanner_status_pill"
+            android:contentDescription="@string/home_graph_fullscreen_close_cd"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_close"
+            app:tint="@color/scanner_pill_text" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/fullscreenGraphControls"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:orientation="vertical">
+
+        <ImageButton
+            android:id="@+id/btnFullscreenZoomIn"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_scanner_status_pill"
+            android:contentDescription="@string/home_graph_zoom_in_cd"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_zoom_in"
+            app:tint="@color/scanner_pill_text" />
+
+        <ImageButton
+            android:id="@+id/btnFullscreenZoomOut"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_scanner_status_pill"
+            android:contentDescription="@string/home_graph_zoom_out_cd"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_zoom_out"
+            app:tint="@color/scanner_pill_text" />
+
+        <ImageButton
+            android:id="@+id/btnFullscreenRecenter"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_scanner_status_pill"
+            android:contentDescription="@string/home_graph_recenter_cd"
+            android:padding="10dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_recenter"
+            app:tint="@color/scanner_pill_text" />
+    </LinearLayout>
+</FrameLayout>

@@ -15,7 +15,7 @@ Files under `docs/` are agent-facing implementation guidance. Keep them concise 
 - Each Markdown rule file must contain at most 300 lines, including blank lines. Split by topic if necessary and update the routing table without losing contract details.
 
 ## 2. Required task-specific reading
-Always read `docs/project/OVERVIEW.md` and `docs/project/STATUS.md`; for code changes, also read `docs/rules/CODING_STYLE.md` and `docs/rules/TESTING.md`. Read every matching row below, not just the first one.
+Always read `docs/project/OVERVIEW.md` and `docs/project/STATUS.md`; for code changes, also read `docs/rules/CODING_STYLE.md`, `docs/rules/SOLID.md`, and `docs/rules/TESTING.md`. Read every matching row below, not just the first one.
 Before creating a class, layout, drawable, or shared resource, read `docs/project/COMPONENT_CATALOG.md` and inspect the listed source. Reuse or configure an existing implementation when it fits; extract meaningful duplication without building unused abstractions.
 For implementation work, also read every matching row in the pattern table below and follow its agent-facing implementation sequence. Pattern examples are not evidence that their classes exist; verify source before copying them.
 
@@ -23,18 +23,18 @@ For implementation work, also read every matching row in the pattern table below
 |---|---|
 | Features, flows, navigation | `docs/project/FEATURES.md`, `docs/rules/ARCHITECTURE.md` |
 | UI, layouts, colors, themes, components | `docs/rules/DESIGN_SYSTEM.md`, `docs/rules/COMPONENTS.md`, `docs/project/FEATURES.md` |
-| Activity, Fragment, Adapter, Intent, lifecycle | `docs/rules/ARCHITECTURE.md`, `docs/rules/COMPONENTS.md` |
-| New Activity, Fragment, adapter, model, feature, or UI state | Matching `docs/patterns/ACTIVITY_PATTERN.md`, `FRAGMENT_PATTERN.md`, `ADAPTER_PATTERN.md`, `MODEL_PATTERN.md`, `FEATURE_PATTERN.md`, or `UI_STATE_PATTERN.md`; inspect the corresponding core base and existing models first |
+| Activity, Fragment, Adapter, Intent, lifecycle | `docs/rules/ARCHITECTURE.md`, `docs/rules/COMPONENTS.md`, `docs/rules/SOLID.md` |
+| New Activity, Fragment, adapter, model, feature, or UI state | Matching `docs/patterns/ACTIVITY_PATTERN.md`, `FRAGMENT_PATTERN.md`, `ADAPTER_PATTERN.md`, `MODEL_PATTERN.md`, `FEATURE_PATTERN.md`, or `UI_STATE_PATTERN.md`; `docs/rules/SOLID.md`; inspect the corresponding core base and existing models first |
 | SQLite, DAO, models, file storage, preferences | `docs/rules/DATA.md`, `docs/project/DATABASE_CONTRACT.md`, `docs/rules/ARCHITECTURE.md` |
 | Backend database tables, relationships, constraints, or persistence | Read the relevant table specifications in `docs/database/` (start with the table named in the task; follow its linked table references when changing relationships), plus `docs/project/API_CONTRACT.md` and `docs/project/DECISIONS.md` when the Backend/API boundary or unresolved database choices matter. Verify the actual Backend schema and migration source before implementation; per-table docs identify their baseline and are not proof that it is deployed. |
 | Auth, sessions, permissions, camera, WebView | `docs/rules/SECURITY.md`, `docs/rules/DATA.md`, `docs/project/API_CONTRACT.md` |
 | API, Gemini, JSON, networking | `docs/rules/SECURITY.md`, `docs/project/API_CONTRACT.md`, `docs/rules/ARCHITECTURE.md` |
-| Backend API client, DTO, response parsing, or remote repository | `docs/patterns/API_CLIENT_PATTERN.md`, `docs/patterns/REPOSITORY_PATTERN.md`, `docs/project/API_CONTRACT.md`, `docs/rules/SECURITY.md`, `docs/rules/ARCHITECTURE.md` |
+| Backend API client, DTO, response parsing, or remote repository | `docs/patterns/API_CLIENT_PATTERN.md`, `docs/patterns/REPOSITORY_PATTERN.md`, `docs/project/API_CONTRACT.md`, `docs/rules/SECURITY.md`, `docs/rules/ARCHITECTURE.md`, `docs/rules/SOLID.md` |
 | Scan, graph, diagnostic, study, review | `docs/rules/GRAPH_AND_LEARNING.md`, `docs/project/FEATURES.md`, `docs/project/DATABASE_CONTRACT.md`, `docs/project/API_CONTRACT.md` |
 | Architecture, stack, schema, or contract changes | `docs/project/DECISIONS.md`, and relevant files |
 | Build, Git, environment, testing | `docs/rules/TESTING.md`, `docs/project/DECISIONS.md` |
-| Any new or changed shared component | `docs/project/COMPONENT_CATALOG.md`, `docs/rules/COMPONENTS.md`, `docs/rules/CODING_STYLE.md` |
-| Refactoring or package moves | `docs/rules/ARCHITECTURE.md`, `docs/project/COMPONENT_CATALOG.md`, `docs/rules/TESTING.md` |
+| Any new or changed shared component | `docs/project/COMPONENT_CATALOG.md`, `docs/rules/COMPONENTS.md`, `docs/rules/CODING_STYLE.md`, `docs/rules/SOLID.md` |
+| Refactoring or package moves | `docs/rules/ARCHITECTURE.md`, `docs/project/COMPONENT_CATALOG.md`, `docs/rules/SOLID.md`, `docs/rules/TESTING.md` |
 
 | Implementation task | Additional required pattern |
 |---|---|
@@ -60,8 +60,8 @@ For implementation work, also read every matching row in the pattern table below
 1. Identify scope and acceptance criteria; read relevant rules and implementation patterns from the tables above. Do not assume that additional instruction files exist.
 2. Inspect the component catalog and its source, then verify git status, project structure, Gradle, Manifest, related source/resources/DAOs/adapters, and reuse opportunities. Check whether an equivalent class or resource already exists before creating one.
 3. For major changes or conflicts affecting contracts, report the issue and request a decision; for minor changes, choose the smallest suitable solution.
-4. Reuse existing components and implement only missing functionality. Extract shared infrastructure when actual consumers justify it. Follow layer and coding conventions; handle errors, empty/loading states, lifecycle, and offline behavior where applicable. Avoid unrelated changes.
-5. Review the diff and check changed code for obvious errors. Build and test the implementation according to `docs/rules/TESTING.md` with the smallest feasible checks; report any tooling limits. Never disable checks to conceal errors.
+4. Reuse existing components and implement only missing functionality. Extract shared infrastructure when actual consumers justify it. Follow layer, coding, and SOLID conventions (`docs/rules/SOLID.md`) pragmatically—avoiding overengineering while keeping responsibilities, interfaces, and dependencies clean. Handle errors, empty/loading states, lifecycle, and offline behavior where applicable. Avoid unrelated changes.
+5. Review the diff against `docs/rules/CODING_STYLE.md`, `docs/rules/SOLID.md`, and `docs/rules/TESTING.md` for obvious errors, unintended coupling, and contract breaks. Build and test the implementation with the smallest feasible checks; report any tooling limits. Never disable checks to conceal errors.
 6. Update `docs/project/COMPONENT_CATALOG.md` for new shared components and STATUS for verified changes; update contracts/ADRs only when agreed. Do not accumulate lengthy history in rule files.
    Keep the catalog limited to implemented components and record consumers, public APIs, and limitations.
 7. Respond in Vietnamese unless the user requests another language: summarize changes, files, checks actually performed, unrun tests, limitations, and open decisions. Keep repository rule documents in English.

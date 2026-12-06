@@ -1,13 +1,25 @@
 <resources>
+    <!-- App & Welcome Onboarding -->
     <string name="app_name">LearnGraph AI</string>
-    <string name="welcome_brand">LearnGraph</string>
-    <string name="welcome_logo_symbol">LG</string>
-    <string name="welcome_version_badge">AI 2.0</string>
-    <string name="welcome_tagline">University Cognitive Engine</string>
+    <string name="welcome_brand">LearnGraph AI</string>
+    <string name="welcome_tagline">Bản đồ Tri thức Học thuật</string>
     <string name="welcome_skip">Bỏ qua</string>
-    <string name="welcome_hero_description">Minh họa mạng lưới tri thức</string>
+    <string name="welcome_hero_description">Minh họa bản đồ tri thức 2D</string>
+    <string name="welcome_graph_2d_badge">Bản đồ Tri thức 2D</string>
+    <string name="welcome_legend_mastered">Vững</string>
+    <string name="welcome_legend_fragile">Mơ hồ</string>
+    <string name="welcome_legend_gap">Lỗ hổng</string>
+    <string-array name="welcome_graph_preview_nodes">
+        <item>Quy hoạch động</item>
+        <item>Đệ quy</item>
+        <item>Memoization</item>
+        <item>Cây nhị phân</item>
+        <item>Balo 0/1 (Lỗ hổng)</item>
+        <item>Chia để trị</item>
+        <item>Mảng</item>
+        <item>LIS</item>
+    </string-array>
     <string name="welcome_back">Quay lại</string>
-    <string name="welcome_login_prefix">Đã có tài khoản? </string>
     <string name="welcome_login_action">Đăng nhập</string>
     <string name="welcome_login">Đã có tài khoản? Đăng nhập</string>
     <string name="welcome_continue_guest">Bắt đầu ngay →</string>
@@ -22,21 +34,21 @@
     <string-array name="welcome_descriptions">
         <item>Khám phá lỗ hổng kiến thức, học tập tương tác với trợ giảng Socratic và bứt phá điểm số đại học.</item>
         <item>AI không đưa đáp án sẵn mà gợi mở từng bước, giúp bạn tự khám phá lời giải và nhớ lâu hơn.</item>
-        <item>Tự động tổng hợp phiên học vi mô 5 phút và câu hỏi phản xạ tập trung 100% vào phần yếu.</item>
+        <item>Tự động tổng hợp phiên học vi mô 15 phút và câu hỏi phản xạ tập trung vào lỗ hổng.</item>
     </string-array>
     <string-array name="welcome_feature_titles">
-        <item>Đồ thị tri thức chuẩn Obsidian</item>
+        <item>Bản đồ Tri thức 2D trực quan</item>
         <item>Trợ giảng Socratic 1-on-1</item>
         <item>Lộ trình Spaced Repetition</item>
         <item>Phát hiện lỗ hổng tiên quyết</item>
         <item>Chẩn đoán bằng Heatmap</item>
         <item>Giải thích theo ngữ cảnh slide</item>
-        <item>Phiên học vi mô 5 phút</item>
+        <item>Phiên học vi mô 15 phút</item>
         <item>Đồng bộ bài giảng tức thì</item>
         <item>Hoạt động cả khi Offline</item>
     </string-array>
     <string-array name="welcome_feature_descriptions">
-        <item>Hình dung mối liên hệ bài giảng trực quan</item>
+        <item>Kết nối khái niệm bài giảng, chạm để xem chi tiết</item>
         <item>Hỏi đáp gợi mở, thấu suốt bản chất vấn đề</item>
         <item>Ôn tập đúng điểm rơi trí nhớ trước kỳ thi</item>
         <item>Truy vết chính xác mắt xích kiến thức bị hổng</item>
@@ -49,16 +61,14 @@
     <string name="welcome_socratic_preview_description">Minh họa trợ giảng Socratic</string>
     <string name="welcome_roadmap_preview_description">Minh họa lộ trình ôn tập</string>
 
+    <!-- Authentication -->
     <string name="auth_brand">LearnGraph AI</string>
     <string name="auth_back">Quay lại</string>
     <string name="auth_login_title">LearnGraph AI</string>
-    <string name="auth_login_subtitle">Chào mừng bạn quay lại! Đăng nhập để tiếp tục lộ trình học tập hôm nay.</string>
-    <string name="auth_login_badge">Tiếp tục hành trình học tập</string>
-    <string name="auth_login_email_label">Email sinh viên hoặc Mã định danh</string>
-    <string name="auth_login_edu_badge">.edu.vn</string>
+    <string name="auth_login_subtitle">Đăng nhập để tiếp tục lộ trình làm chủ kiến thức của bạn.</string>
     <string name="auth_email_label">Email sinh viên</string>
     <string name="auth_email_hint">vd: student@university.edu.vn</string>
-    <string name="auth_email_recommendation">Khuyên dùng .edu.vn</string>
+    <string name="auth_email_recommendation">Hỗ trợ .edu / .edu.vn</string>
     <string name="auth_password_label">Mật khẩu</string>
     <string name="auth_password_hint">Nhập mật khẩu</string>
     <string name="auth_remember_login">Ghi nhớ đăng nhập</string>
@@ -68,15 +78,12 @@
     <string name="auth_biometric_subtitle">Vân tay hoặc Face ID</string>
     <string name="auth_biometric_action">Xác thực</string>
     <string name="auth_social_divider">HOẶC TIẾP TỤC VỚI</string>
-    <string name="auth_social_edu_google">Edu Google</string>
-    <string name="auth_social_google">Google</string>
-    <string name="auth_social_github">GitHub</string>
-    <string name="auth_social_apple">Apple</string>
-    <string name="auth_social_m365">M365</string>
-    <string name="auth_sync_note">Hệ thống AI tự động đồng bộ đồ thị tri thức cá nhân và bài tập từ cổng đào tạo khi tài khoản được kết nối.</string>
+    <string name="auth_social_google_continue">Tiếp tục với Google</string>
+    <string name="auth_social_google_edu_pill">Edu .edu.vn</string>
+    <string name="auth_social_google_caption">Hỗ trợ tài khoản Google Giáo dục (.edu / .edu.vn)</string>
     <string name="auth_create_prompt">Chưa có tài khoản? </string>
     <string name="auth_create_link">Tạo tài khoản miễn phí</string>
-    <string name="auth_guest_button">Tiếp tục với tư cách khách</string>
+    <string name="auth_guest_button">Tiếp tục với chế độ Khách (Offline)</string>
 
     <string name="auth_register_badge">Học tập thông minh hơn</string>
     <string name="auth_register_title">Tạo tài khoản mới</string>
@@ -95,6 +102,14 @@
     <string name="auth_confirm_password_label">Xác nhận mật khẩu</string>
     <string name="auth_confirm_password_hint">Nhập lại mật khẩu</string>
     <string name="auth_password_requirement">8+ ký tự, chữ hoa &amp; số</string>
+    <string name="auth_password_show_cd">Hiện mật khẩu</string>
+    <string name="auth_password_hide_cd">Ẩn mật khẩu</string>
+    <string name="auth_req_min_length">Ít nhất 8 ký tự</string>
+    <string name="auth_req_uppercase">Ít nhất 1 chữ cái in hoa (A–Z)</string>
+    <string name="auth_req_lowercase">Ít nhất 1 chữ cái thường (a–z)</string>
+    <string name="auth_req_digit">Ít nhất 1 chữ số (0–9)</string>
+    <string name="auth_req_special">Ít nhất 1 ký tự đặc biệt (!@#$%^&amp;*)</string>
+    <string name="auth_error_password_requirements">Mật khẩu chưa đáp ứng đủ các yêu cầu bảo mật</string>
     <string name="auth_strength_default">Nhập ít nhất 8 ký tự</string>
     <string name="auth_strength_weak">Độ mạnh: Cần mạnh hơn</string>
     <string name="auth_strength_medium">Độ mạnh: Trung bình</string>
@@ -123,12 +138,21 @@
     <string name="auth_error_email_required">Vui lòng nhập email</string>
     <string name="auth_error_email_invalid">Địa chỉ email không hợp lệ</string>
     <string name="auth_error_password_required">Vui lòng nhập mật khẩu</string>
-    <string name="auth_error_password_short">Mật khẩu cần ít nhất 8 ký tự</string>
     <string name="auth_error_password_mismatch">Mật khẩu xác nhận không khớp</string>
     <string name="auth_error_terms_required">Vui lòng đồng ý với điều khoản trước khi đăng ký</string>
     <string name="auth_service_unavailable">Dịch vụ xác thực chưa được kết nối. Dữ liệu của bạn chưa được gửi đi.</string>
     <string name="auth_biometric_unavailable">Xác thực sinh trắc học chưa được kết nối.</string>
-    <string name="auth_provider_unavailable">Phương thức đăng nhập này chưa khả dụng.</string>
+    <string name="auth_biometric_prompt_title">Đăng nhập LearnGraph AI</string>
+    <string name="auth_biometric_prompt_subtitle">Xác thực bằng vân tay hoặc khuôn mặt để mở khóa phiên học</string>
+    <string name="auth_biometric_fallback">Dùng mật khẩu</string>
+    <string name="auth_biometric_no_credential">Chưa có phiên tài khoản được liên kết. Vui lòng đăng nhập và bật sinh trắc học trong Cài đặt.</string>
+    <string name="auth_biometric_not_enrolled">Thiết bị chưa cài đặt vân tay hoặc khuôn mặt.</string>
+    <string name="auth_biometric_lockout">Xác thực sinh trắc học tạm bị khóa. Vui lòng đăng nhập bằng mật khẩu.</string>
+    <string name="auth_biometric_cancelled">Đã hủy xác thực sinh trắc học. Bạn có thể đăng nhập bằng mật khẩu.</string>
+    <string name="auth_biometric_error_format">Lỗi xác thực sinh trắc học: %1$s</string>
+    <string name="auth_google_edu_unavailable">Đăng nhập Google Giáo dục yêu cầu kết nối máy chủ xác thực đang hoạt động.</string>
+    <string name="auth_google_edu_invalid_domain">Tài khoản Google này không thuộc tên miền trường học hoặc Google Workspace giáo dục được hỗ trợ.</string>
+    <string name="auth_google_edu_unverified">Tài khoản Google chưa xác minh email hoặc thiếu thông tin tổ chức tin cậy.</string>
     <string name="auth_support_unavailable">Kênh hỗ trợ học thuật chưa được kết nối.</string>
 
     <!-- Home Screen -->
@@ -488,6 +512,7 @@
     <string name="spaced_item3_sub">CS201 • Chu kỳ lặp +7 ngày (Mức: Dễ)</string>
     <string name="spaced_item3_badge">Thứ 5 • 4 thẻ</string>
 
+    <!-- AI Tutor Chat Screen -->
     <string name="tutor_title">AI Tutor</string>
     <string name="tutor_subtitle">LearnGraph Socratic</string>
     <string name="tutor_topic_badge">Bellman-Ford</string>
@@ -522,6 +547,7 @@
     <string name="tutor_helpful_recorded">Cảm ơn phản hồi của bạn</string>
     <string name="tutor_service_unavailable">Dịch vụ AI Tutor chưa được kết nối. Tin nhắn chưa được gửi.</string>
 
+    <!-- Micro Session Screen -->
     <string name="micro_title">Phiên học Vi mô</string>
     <string name="micro_back_cd">Quay lại</string>
     <string name="micro_topic_pill">Quy hoạch Động (LIS)</string>
@@ -581,6 +607,15 @@
     <string name="profile_socratic_ai_title">Trợ giảng Socratic AI</string>
     <string name="profile_section_system">HỆ THỐNG</string>
     <string name="profile_dark_mode_title">Giao diện tối (Dark Mode)</string>
+    <string name="profile_language_title">Ngôn ngữ</string>
+    <string name="profile_language_picker_title">Chọn ngôn ngữ ứng dụng</string>
+    <string name="profile_language_vi">Tiếng Việt</string>
+    <string name="profile_language_en">English</string>
+    <string name="profile_biometric_title">Đăng nhập sinh trắc học</string>
+    <string name="profile_biometric_requires_account">Vui lòng đăng nhập bằng tài khoản (không phải chế độ Khách) trước khi bật sinh trắc học.</string>
+    <string name="profile_biometric_not_enrolled">Thiết bị chưa thiết lập vân tay hoặc nhận diện khuôn mặt.</string>
+    <string name="profile_biometric_unsupported">Thiết bị không hỗ trợ xác thực sinh trắc học.</string>
+    <string name="profile_guest_affiliation">Chế độ Khách (Offline)</string>
     <string name="profile_offline_sync_title">Đồng bộ dữ liệu Offline</string>
     <string name="profile_offline_sync_status">Đã đồng bộ</string>
     <string name="profile_offline_sync_message">Dữ liệu học tập offline đã được đồng bộ trên thiết bị</string>

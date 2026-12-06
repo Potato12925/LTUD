@@ -18,7 +18,7 @@
         android:lineSpacingExtra="4dp"
         android:paddingHorizontal="16dp"
         android:paddingVertical="12dp"
-        android:textColor="@color/welcome_on_primary"
+        android:textColor="@color/color_on_primary"
         android:textSize="14sp" />
 
     <LinearLayout

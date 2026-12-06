@@ -253,9 +253,9 @@ public class EditProfileActivity extends AppCompatActivity {
 
     private void styleGoalButton(@NonNull MaterialButton button, boolean selected) {
         int backgroundColor = ContextCompat.getColor(
-                this, selected ? R.color.profile_accent : R.color.home_surface_chip);
+                this, selected ? R.color.color_primary_deep : R.color.home_surface_chip);
         int textColor = ContextCompat.getColor(
-                this, selected ? R.color.welcome_on_primary : R.color.home_text_slate);
+                this, selected ? R.color.color_on_primary : R.color.home_text_slate);
         button.setBackgroundTintList(ColorStateList.valueOf(backgroundColor));
         button.setTextColor(textColor);
         button.setTypeface(selected ? interSemiBold : interMedium);

@@ -49,23 +49,23 @@ public final class ReviewAnalyticsFragment extends Fragment {
 
     private enum StreakDayState {
         COMPLETED(
-                R.drawable.bg_lg_card_subtle,
+                R.drawable.bg_card_subtle_12,
                 R.color.lg_text_secondary,
-                R.drawable.bg_lg_circle_mastered,
+                R.drawable.bg_dot_mastered,
                 R.drawable.ic_check,
                 1f
         ),
         TODAY(
-                R.drawable.bg_lg_icon_box_primary,
+                R.drawable.bg_icon_box_primary,
                 R.color.lg_on_primary_container,
-                R.drawable.bg_lg_circle_primary,
+                R.drawable.bg_circle_primary_deep,
                 R.drawable.ic_play,
                 1f
         ),
         UPCOMING(
-                R.drawable.bg_lg_card_subtle,
+                R.drawable.bg_card_subtle_12,
                 R.color.lg_text_secondary,
-                R.drawable.bg_lg_circle_pill,
+                R.drawable.bg_circle_pill_surface,
                 R.drawable.ic_lock,
                 UPCOMING_DAY_ALPHA
         );
@@ -352,8 +352,8 @@ public final class ReviewAnalyticsFragment extends Fragment {
                 bindActionableDueCard(
                         card,
                         spec,
-                        R.drawable.bg_lg_pill_fragile,
-                        R.drawable.bg_lg_dot_fragile_dark,
+                        R.drawable.bg_pill_fragile,
+                        R.drawable.bg_dot_fragile_dark,
                         R.color.lg_fragile_text,
                         v -> openSpacedRepetition()
                 );
@@ -362,8 +362,8 @@ public final class ReviewAnalyticsFragment extends Fragment {
                 bindActionableDueCard(
                         card,
                         spec,
-                        R.drawable.bg_lg_pill_gap,
-                        R.drawable.bg_lg_dot_gap,
+                        R.drawable.bg_pill_gap,
+                        R.drawable.bg_dot_gap,
                         R.color.lg_gap_text,
                         v -> openAiTutor()
                 );
@@ -394,7 +394,7 @@ public final class ReviewAnalyticsFragment extends Fragment {
 
     private void bindConsolidatedDueCard(@NonNull View card) {
         card.setAlpha(CONSOLIDATED_CARD_ALPHA);
-        card.findViewById(R.id.badgeDueStatus).setBackgroundResource(R.drawable.bg_lg_pill_mastered);
+        card.findViewById(R.id.badgeDueStatus).setBackgroundResource(R.drawable.bg_pill_mastered);
         card.findViewById(R.id.dotDueStatus).setVisibility(View.GONE);
         card.findViewById(R.id.ivDueStatus).setVisibility(View.VISIBLE);
         ((TextView) card.findViewById(R.id.tvDueStatus))
@@ -421,10 +421,10 @@ public final class ReviewAnalyticsFragment extends Fragment {
             @StringRes int rootRes,
             boolean isCritical
     ) {
-        View row = inflater.inflate(R.layout.item_weak_concept, layoutWeakConcepts, false);
+        View row = inflater.inflate(R.layout.item_review_weak_concept, layoutWeakConcepts, false);
         TextView tvPct = row.findViewById(R.id.tvWeakPct);
         tvPct.setText(pctRes);
-        tvPct.setBackgroundResource(isCritical ? R.drawable.bg_lg_circle_gap : R.drawable.bg_lg_circle_fragile);
+        tvPct.setBackgroundResource(isCritical ? R.drawable.bg_circle_gap : R.drawable.bg_circle_fragile);
         tvPct.setTextColor(ContextCompat.getColor(requireContext(),
                 isCritical ? R.color.lg_gap_text : R.color.lg_fragile_text));
         ((TextView) row.findViewById(R.id.tvWeakTitle)).setText(titleRes);

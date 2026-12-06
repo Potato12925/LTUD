@@ -289,7 +289,7 @@ public class AiTutorChatAdapter extends ListAdapter<TutorMessage, RecyclerView.V
         }
 
         private void bindHelpfulButton(@NonNull TutorMessage message) {
-            @ColorInt int activeColor = ContextCompat.getColor(context, R.color.welcome_primary);
+            @ColorInt int activeColor = ContextCompat.getColor(context, R.color.color_primary);
             @ColorInt int inactiveColor = ContextCompat.getColor(context, R.color.tutor_caption);
             boolean isLiked = likedMessageIds.contains(message.getId());
             btnHelpful.setColorFilter(isLiked ? activeColor : inactiveColor);

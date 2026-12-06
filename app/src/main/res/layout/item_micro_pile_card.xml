@@ -10,11 +10,11 @@
         android:id="@+id/tvPileValue"
         android:layout_width="match_parent"
         android:layout_height="56dp"
-        android:background="@drawable/bg_micro_pile_card"
+        android:background="@drawable/bg_card_panel_8"
         android:elevation="1dp"
         android:fontFamily="@font/inter_bold"
         android:gravity="center"
-        android:textColor="@color/welcome_primary"
+        android:textColor="@color/color_primary"
         android:textSize="16sp" />
 
     <TextView

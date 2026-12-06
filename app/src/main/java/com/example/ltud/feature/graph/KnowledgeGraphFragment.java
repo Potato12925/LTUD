@@ -19,7 +19,8 @@ import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
-import com.example.ltud.core.components.KnowledgeGraph3DView;
+import com.example.ltud.core.components.KnowledgeGraph2DView;
+import com.example.ltud.core.components.KnowledgeGraphData;
 import com.example.ltud.core.components.KnowledgeGraphFullscreenDialog;
 import com.example.ltud.core.ui.TextSpanHelper;
 import com.example.ltud.feature.home.BottomNavHelper;
@@ -32,8 +33,8 @@ public final class KnowledgeGraphFragment extends Fragment {
     private static final String DEFAULT_FOCUSED_NODE_ID = "n-dp";
 
     private AppHeaderView headerKnowledgeGraph;
-    private KnowledgeGraph3DView canvasView;
-    private KnowledgeGraph3DView.GraphData currentGraphData;
+    private KnowledgeGraph2DView canvasView;
+    private KnowledgeGraphData.GraphData currentGraphData;
     private Dialog fullscreenGraphDialog;
     private TextView tvSelectedNodeTitle;
     private TextView tvSelectedNodeMeta;
@@ -113,10 +114,10 @@ public final class KnowledgeGraphFragment extends Fragment {
         btnGraphRecenter.setOnClickListener(v -> canvasView.recenter());
         btnExpandKnowledgeGraph.setOnClickListener(v -> showFullscreenGraphDialog());
 
-        filterAll.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraph3DView.STATUS_ALL));
-        filterGap.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraph3DView.STATUS_GAP));
-        filterFragile.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraph3DView.STATUS_FRAGILE));
-        filterMastered.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraph3DView.STATUS_MASTERED));
+        filterAll.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphData.STATUS_ALL));
+        filterGap.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphData.STATUS_GAP));
+        filterFragile.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphData.STATUS_FRAGILE));
+        filterMastered.setOnClickListener(v -> canvasView.setStatusFilter(KnowledgeGraphData.STATUS_MASTERED));
 
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerKnowledgeGraph);
         headerKnowledgeGraph.setOnPillClickListener(v -> MainActivity.showPreviewNotice(this, v));
@@ -140,7 +141,7 @@ public final class KnowledgeGraphFragment extends Fragment {
                 ? headerKnowledgeGraph.getPillText().toString()
                 : null;
         String focusedId = canvasView != null ? canvasView.getFocusedNodeId() : null;
-        int statusFilter = canvasView != null ? canvasView.getStatusFilter() : KnowledgeGraph3DView.STATUS_ALL;
+        int statusFilter = canvasView != null ? canvasView.getStatusFilter() : KnowledgeGraphData.STATUS_ALL;
         fullscreenGraphDialog = KnowledgeGraphFullscreenDialog.show(
                 requireContext(),
                 title,
@@ -156,7 +157,7 @@ public final class KnowledgeGraphFragment extends Fragment {
         );
     }
 
-    private void bindSelectedNode(@NonNull KnowledgeGraph3DView.GraphNode node) {
+    private void bindSelectedNode(@NonNull KnowledgeGraphData.GraphNode node) {
         if (DEFAULT_FOCUSED_NODE_ID.equals(node.id)) {
             tvSelectedNodeTitle.setText(R.string.graph_node_default_title);
             tvSelectedNodeMeta.setText(R.string.graph_node_default_meta);
@@ -170,27 +171,27 @@ public final class KnowledgeGraphFragment extends Fragment {
     }
 
     private void applyNodeSeverityBadge(int status) {
-        if (status == KnowledgeGraph3DView.STATUS_GAP) {
+        if (status == KnowledgeGraphData.STATUS_GAP) {
             styleSeverityBadge(
-                    R.drawable.bg_lg_pill_gap,
+                    R.drawable.bg_pill_gap,
                     R.string.graph_severity_priority_gap,
                     R.color.lg_gap_text
             );
-        } else if (status == KnowledgeGraph3DView.STATUS_FRAGILE) {
+        } else if (status == KnowledgeGraphData.STATUS_FRAGILE) {
             styleSeverityBadge(
-                    R.drawable.bg_lg_pill_fragile,
+                    R.drawable.bg_pill_fragile,
                     R.string.graph_severity_fragile,
                     R.color.lg_fragile_text
             );
-        } else if (status == KnowledgeGraph3DView.STATUS_MASTERED) {
+        } else if (status == KnowledgeGraphData.STATUS_MASTERED) {
             styleSeverityBadge(
-                    R.drawable.bg_lg_pill_mastered,
+                    R.drawable.bg_pill_mastered,
                     R.string.graph_severity_mastered,
                     R.color.lg_mastered_text
             );
         } else {
             styleSeverityBadge(
-                    R.drawable.bg_lg_pill_surface,
+                    R.drawable.bg_pill_surface,
                     R.string.graph_severity_unexplored,
                     R.color.lg_text_secondary
             );
@@ -218,7 +219,7 @@ public final class KnowledgeGraphFragment extends Fragment {
                 0,
                 prefix.length(),
                 new StyleSpan(Typeface.BOLD),
-                new ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.lg_text_primary))
+                new ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.text_primary))
         );
         TextSpanHelper.applyBoldUnderlineColor(
                 builder,

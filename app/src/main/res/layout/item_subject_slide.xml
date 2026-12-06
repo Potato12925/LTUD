@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="8dp"
-    android:background="@drawable/bg_lg_card_subtle"
+    android:background="@drawable/bg_card_subtle_12"
     android:baselineAligned="false"
     android:gravity="center_vertical"
     android:orientation="horizontal"
@@ -14,7 +14,7 @@
         android:id="@+id/boxSlideIcon"
         android:layout_width="40dp"
         android:layout_height="40dp"
-        android:background="@drawable/bg_lg_icon_box_primary">
+        android:background="@drawable/bg_icon_box_primary">
 
         <ImageView
             android:id="@+id/ivSlideIcon"
@@ -39,7 +39,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="@string/subjects_slide_1_title"
-            android:textColor="@color/lg_text_primary"
+            android:textColor="@color/text_primary"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -63,7 +63,7 @@
             android:id="@+id/badgeSlideStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_lg_pill_mastered_soft"
+            android:background="@drawable/bg_pill_mastered_soft"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="8dp"

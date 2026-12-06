@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/lg_surface"
+    android:background="@color/surface_default"
     android:orientation="vertical">
 
     <com.example.ltud.core.components.AppHeaderView
@@ -28,17 +28,17 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/lg_screen_padding"
+            android:paddingHorizontal="@dimen/spacing_screen"
             android:paddingTop="8dp">
 
             <!-- Weekly Study Streak Card -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_lg_card_outlined"
+                android:background="@drawable/bg_card_outlined"
                 android:elevation="1dp"
                 android:orientation="vertical"
-                android:padding="@dimen/lg_screen_padding">
+                android:padding="@dimen/spacing_screen">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -58,18 +58,18 @@
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:text="@string/review_streak_title"
-                        android:textColor="@color/lg_text_primary"
+                        android:textColor="@color/text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_lg_pill_info"
+                        android:background="@drawable/bg_pill_info"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="3dp"
                         android:text="@string/review_streak_goal"
-                        android:textColor="@color/lg_primary"
+                        android:textColor="@color/color_primary_deep"
                         android:textSize="11sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -103,7 +103,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/review_due_section_title"
-                    android:textColor="@color/lg_text_primary"
+                    android:textColor="@color/text_primary"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
@@ -111,7 +111,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
-                    android:background="@drawable/bg_lg_pill_primary"
+                    android:background="@drawable/bg_pill_primary"
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="2dp"
                     android:text="@string/review_due_badge_count"
@@ -137,7 +137,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/review_schedule_link"
-                        android:textColor="@color/lg_primary"
+                        android:textColor="@color/color_primary_deep"
                         android:textSize="11sp"
                         android:textStyle="bold" />
 
@@ -163,7 +163,7 @@
                     android:layout_width="0dp"
                     android:layout_height="44dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_lg_pill_surface"
+                    android:background="@drawable/bg_pill_surface"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
@@ -183,7 +183,7 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:text="@string/review_create_flashcard_cta"
-                        android:textColor="@color/lg_primary"
+                        android:textColor="@color/color_primary_deep"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -194,7 +194,7 @@
                     android:layout_height="44dp"
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
-                    android:background="@drawable/bg_lg_pill_surface"
+                    android:background="@drawable/bg_pill_surface"
                     android:clickable="true"
                     android:focusable="true"
                     android:gravity="center"
@@ -214,7 +214,7 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:text="@string/review_ask_ai_tutor_cta"
-                        android:textColor="@color/lg_primary"
+                        android:textColor="@color/color_primary_deep"
                         android:textSize="12sp"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -232,10 +232,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="@drawable/bg_lg_card_outlined"
+                android:background="@drawable/bg_card_outlined"
                 android:elevation="1dp"
                 android:orientation="vertical"
-                android:padding="@dimen/lg_screen_padding">
+                android:padding="@dimen/spacing_screen">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -254,7 +254,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@string/review_memory_curve_title"
-                            android:textColor="@color/lg_text_primary"
+                            android:textColor="@color/text_primary"
                             android:textSize="16sp"
                             android:textStyle="bold" />
 
@@ -270,7 +270,7 @@
                     <FrameLayout
                         android:layout_width="32dp"
                         android:layout_height="32dp"
-                        android:background="@drawable/bg_lg_icon_box_primary">
+                        android:background="@drawable/bg_icon_box_primary">
 
                         <ImageView
                             android:layout_width="18dp"
@@ -302,7 +302,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="84dp"
-                            android:background="@drawable/bg_lg_bar_mastered" />
+                            android:background="@drawable/bg_review_bar_mastered" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -324,7 +324,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="78dp"
-                            android:background="@drawable/bg_lg_bar_mastered" />
+                            android:background="@drawable/bg_review_bar_mastered" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -346,7 +346,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="70dp"
-                            android:background="@drawable/bg_lg_bar_mastered" />
+                            android:background="@drawable/bg_review_bar_mastered" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -368,7 +368,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="84dp"
-                            android:background="@drawable/bg_lg_bar_primary_accent" />
+                            android:background="@drawable/bg_review_bar_primary_accent" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -392,21 +392,21 @@
                             android:layout_height="wrap_content"
                             android:layout_marginBottom="4dp"
                             android:text="@string/review_memory_today_pct"
-                            android:textColor="@color/lg_primary"
+                            android:textColor="@color/color_primary_deep"
                             android:textSize="11sp"
                             android:textStyle="bold" />
 
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="84dp"
-                            android:background="@drawable/bg_lg_bar_primary" />
+                            android:background="@drawable/bg_review_bar_primary" />
 
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:text="@string/review_day_today"
-                            android:textColor="@color/lg_primary"
+                            android:textColor="@color/color_primary_deep"
                             android:textSize="11sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -423,7 +423,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="62dp"
-                            android:background="@drawable/bg_lg_bar_future" />
+                            android:background="@drawable/bg_review_bar_future" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -445,7 +445,7 @@
                         <View
                             android:layout_width="match_parent"
                             android:layout_height="56dp"
-                            android:background="@drawable/bg_lg_bar_future" />
+                            android:background="@drawable/bg_review_bar_future" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -470,7 +470,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_lg_card_subtle"
+                        android:background="@drawable/bg_card_subtle_12"
                         android:orientation="vertical"
                         android:padding="10dp">
 
@@ -496,7 +496,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_lg_card_subtle"
+                        android:background="@drawable/bg_card_subtle_12"
                         android:orientation="vertical"
                         android:padding="10dp">
 
@@ -512,7 +512,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:text="@string/review_stat_retention_value"
-                            android:textColor="@color/lg_primary"
+                            android:textColor="@color/color_primary_deep"
                             android:textSize="16sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -539,7 +539,7 @@
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
                     android:text="@string/review_weak_title"
-                    android:textColor="@color/lg_text_primary"
+                    android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -564,10 +564,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="@drawable/bg_lg_cta_indigo"
+                android:background="@drawable/bg_cta_primary"
                 android:elevation="2dp"
                 android:orientation="vertical"
-                android:padding="@dimen/lg_screen_padding">
+                android:padding="@dimen/spacing_screen">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -579,7 +579,7 @@
                     <FrameLayout
                         android:layout_width="40dp"
                         android:layout_height="40dp"
-                        android:background="@drawable/bg_lg_circle_white_10">
+                        android:background="@drawable/bg_circle_white_10">
 
                         <ImageView
                             android:layout_width="18dp"
@@ -626,7 +626,7 @@
                         android:layout_width="0dp"
                         android:layout_height="48dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_lg_segmented_selected"
+                        android:background="@drawable/bg_segmented_selected"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
@@ -644,7 +644,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
                             android:text="@string/review_export_cta"
-                            android:textColor="@color/lg_primary"
+                            android:textColor="@color/color_primary_deep"
                             android:textSize="12sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -654,11 +654,12 @@
                         android:layout_width="48dp"
                         android:layout_height="48dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_lg_circle_white_20"
+                        android:background="@drawable/bg_circle_white_20"
                         android:contentDescription="@string/review_export_options_desc"
                         android:padding="15dp"
                         android:scaleType="centerInside"
-                        android:src="@drawable/ic_tune_white" />
+                        android:src="@drawable/ic_filter_tune"
+                        app:tint="@color/lg_on_primary" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>

@@ -6,18 +6,18 @@
     <path
         android:pathData="M18,5m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0"
         android:strokeWidth="2"
-        android:strokeColor="@color/welcome_primary" />
+        android:strokeColor="@color/color_primary" />
     <path
         android:pathData="M6,12m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0"
         android:strokeWidth="2"
-        android:strokeColor="@color/welcome_primary" />
+        android:strokeColor="@color/color_primary" />
     <path
         android:pathData="M18,19m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0"
         android:strokeWidth="2"
-        android:strokeColor="@color/welcome_primary" />
+        android:strokeColor="@color/color_primary" />
     <path
         android:pathData="M8.59,13.51L15.42,17.49M15.41,6.51L8.59,10.49"
         android:strokeWidth="2"
-        android:strokeColor="@color/welcome_primary"
+        android:strokeColor="@color/color_primary"
         android:strokeLineCap="round" />
 </vector>

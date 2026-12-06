@@ -52,6 +52,7 @@ public class ForgotPasswordActivity extends BaseActivity<ActivityForgotPasswordB
 
     @Override
     protected void initListeners() {
+        AuthFormValidator.bindEmailValidation(layoutEmail, edtEmail);
         getBinding().getRoot().findViewById(R.id.btnAuthBack).setOnClickListener(view -> finish());
         getBinding().btnBackToLogin.setOnClickListener(view -> finish());
         getBinding().btnSubmitRecovery.setOnClickListener(view -> submitRecovery());

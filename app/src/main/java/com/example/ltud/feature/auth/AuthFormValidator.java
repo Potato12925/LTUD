@@ -5,6 +5,10 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 
 import com.example.ltud.R;
+import com.example.ltud.core.ui.FormValidator;
+import com.example.ltud.core.ui.SimpleTextWatcher;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.regex.Pattern;
 
@@ -16,6 +20,7 @@ public final class AuthFormValidator {
             "[a-zA-Z0-9+._%\\-]{1,256}@[a-zA-Z0-9][a-zA-Z0-9\\-]{0,64}"
                     + "(\\.[a-zA-Z0-9][a-zA-Z0-9\\-]{0,25})+");
     private static final Pattern UPPERCASE_PATTERN = Pattern.compile(".*[A-Z].*");
+    private static final Pattern LOWERCASE_PATTERN = Pattern.compile(".*[a-z].*");
     private static final Pattern DIGIT_PATTERN = Pattern.compile(".*[0-9].*");
     private static final Pattern SYMBOL_PATTERN = Pattern.compile(".*[^A-Za-z0-9].*");
 
@@ -71,7 +76,68 @@ public final class AuthFormValidator {
         }
     }
 
+    public static final class PasswordChecklist {
+        public final boolean hasMinLength;
+        public final boolean hasUppercase;
+        public final boolean hasLowercase;
+        public final boolean hasDigit;
+        public final boolean hasSpecialChar;
+
+        PasswordChecklist(
+                boolean hasMinLength,
+                boolean hasUppercase,
+                boolean hasLowercase,
+                boolean hasDigit,
+                boolean hasSpecialChar
+        ) {
+            this.hasMinLength = hasMinLength;
+            this.hasUppercase = hasUppercase;
+            this.hasLowercase = hasLowercase;
+            this.hasDigit = hasDigit;
+            this.hasSpecialChar = hasSpecialChar;
+        }
+
+        public boolean isAllSatisfied() {
+            return hasMinLength && hasUppercase && hasLowercase && hasDigit && hasSpecialChar;
+        }
+
+        public int satisfiedCount() {
+            int count = 0;
+            if (hasMinLength) count++;
+            if (hasUppercase) count++;
+            if (hasLowercase) count++;
+            if (hasDigit) count++;
+            if (hasSpecialChar) count++;
+            return count;
+        }
+    }
+
     private AuthFormValidator() {
+    }
+
+    /**
+     * Attaches reusable blur + live-clear email validation to any auth email field.
+     */
+    public static void bindEmailValidation(
+            @NonNull TextInputLayout layout,
+            @NonNull TextInputEditText editText
+    ) {
+        editText.setOnFocusChangeListener((v, hasFocus) -> {
+            if (!hasFocus) {
+                Integer errorRes = validateEmail(FormValidator.getTrimmedText(editText));
+                layout.setError(errorRes != null ? layout.getContext().getString(errorRes) : null);
+            }
+        });
+
+        editText.addTextChangedListener(new SimpleTextWatcher() {
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (layout.getError() != null
+                        && validateEmail(FormValidator.getTrimmedText(editText)) == null) {
+                    layout.setError(null);
+                }
+            }
+        });
     }
 
     @Nullable
@@ -90,8 +156,22 @@ public final class AuthFormValidator {
         return !isBlank(email) && EMAIL_PATTERN.matcher(email.trim()).matches();
     }
 
+    @NonNull
+    public static PasswordChecklist evaluatePasswordChecklist(@Nullable String password) {
+        if (password == null || password.isEmpty()) {
+            return new PasswordChecklist(false, false, false, false, false);
+        }
+        return new PasswordChecklist(
+                password.length() >= MIN_PASSWORD_LENGTH,
+                UPPERCASE_PATTERN.matcher(password).matches(),
+                LOWERCASE_PATTERN.matcher(password).matches(),
+                DIGIT_PATTERN.matcher(password).matches(),
+                SYMBOL_PATTERN.matcher(password).matches()
+        );
+    }
+
     static boolean isValidNewPassword(@Nullable String password) {
-        return password != null && password.length() >= MIN_PASSWORD_LENGTH;
+        return evaluatePasswordChecklist(password).isAllSatisfied();
     }
 
     static boolean passwordsMatch(@Nullable String password, @Nullable String confirmation) {
@@ -103,28 +183,18 @@ public final class AuthFormValidator {
         if (password == null || password.isEmpty()) {
             return new PasswordEvaluation(0, PasswordStrength.EMPTY);
         }
-        int score = 0;
-        if (password.length() >= MIN_PASSWORD_LENGTH) {
-            score++;
-        }
-        if (UPPERCASE_PATTERN.matcher(password).matches()) {
-            score++;
-        }
-        if (DIGIT_PATTERN.matcher(password).matches()) {
-            score++;
-        }
-        if (SYMBOL_PATTERN.matcher(password).matches()) {
-            score++;
-        }
+        PasswordChecklist checklist = evaluatePasswordChecklist(password);
+        int satisfied = checklist.satisfiedCount();
+        int score = Math.min(STRENGTH_SEGMENT_COUNT, satisfied == 5 ? 4 : Math.max(1, satisfied - 1));
 
-        if (score == STRENGTH_SEGMENT_COUNT) {
-            return new PasswordEvaluation(score, PasswordStrength.STRONG);
+        if (checklist.isAllSatisfied()) {
+            return new PasswordEvaluation(STRENGTH_SEGMENT_COUNT, PasswordStrength.STRONG);
         }
-        if (isValidNewPassword(password) && score >= 2) {
-            return new PasswordEvaluation(
-                    score,
-                    score == 3 ? PasswordStrength.READY : PasswordStrength.MEDIUM
-            );
+        if (checklist.hasMinLength && satisfied >= 4) {
+            return new PasswordEvaluation(3, PasswordStrength.READY);
+        }
+        if (checklist.hasMinLength && satisfied >= 3) {
+            return new PasswordEvaluation(2, PasswordStrength.MEDIUM);
         }
         return new PasswordEvaluation(score, PasswordStrength.WEAK);
     }

@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="@dimen/lg_header_height"
+    android:layout_height="@dimen/header_height"
     android:gravity="center_vertical"
     android:orientation="horizontal">
 
     <ImageButton
         android:id="@+id/btnAuthBack"
-        android:layout_width="@dimen/auth_touch_target"
-        android:layout_height="@dimen/auth_touch_target"
-        android:background="@drawable/bg_auth_back_circle"
+        android:layout_width="@dimen/min_touch_target"
+        android:layout_height="@dimen/min_touch_target"
+        android:background="@drawable/bg_circle_pill_blue"
         android:contentDescription="@string/auth_back"
         android:padding="15dp"
         android:scaleType="fitCenter"
-        android:src="@drawable/ic_auth_415b3" />
+        android:src="@drawable/ic_auth_back" />
 
     <Space
         android:layout_width="0dp"
@@ -23,36 +23,36 @@
     <LinearLayout
         android:id="@+id/layoutAuthBrandPill"
         android:layout_width="wrap_content"
-        android:layout_height="32dp"
-        android:background="@drawable/bg_auth_brand_pill"
+        android:layout_height="wrap_content"
         android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp">
+        android:orientation="horizontal">
 
-        <View
+        <FrameLayout
             android:id="@+id/vAuthBrandBox"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:background="@drawable/bg_auth_brand_icon_box"
-            android:visibility="gone" />
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_learngraph_logo"
+            android:elevation="1dp">
 
-        <ImageView
-            android:id="@+id/ivAuthBrandIcon"
-            android:layout_width="18dp"
-            android:layout_height="18dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_auth_78b18" />
+            <ImageView
+                android:id="@+id/ivAuthBrandIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_learngraph_logo_mark" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tvAuthBrand"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:fontFamily="@font/inter_medium"
+            android:layout_marginStart="10dp"
+            android:fontFamily="@font/inter_bold"
             android:text="@string/auth_brand"
-            android:textColor="@color/auth_link"
-            android:textSize="11sp" />
+            android:textColor="?attr/colorOnSurface"
+            android:textSize="16sp" />
     </LinearLayout>
 
     <Space
@@ -60,13 +60,8 @@
         android:layout_height="1dp"
         android:layout_weight="1" />
 
-    <ImageView
+    <Space
         android:id="@+id/ivAuthTopRightIcon"
-        android:layout_width="@dimen/auth_touch_target"
-        android:layout_height="@dimen/auth_touch_target"
-        android:alpha="0.7"
-        android:contentDescription="@null"
-        android:padding="14dp"
-        android:src="@drawable/ic_auth_school"
-        android:visibility="invisible" />
+        android:layout_width="@dimen/min_touch_target"
+        android:layout_height="@dimen/min_touch_target" />
 </LinearLayout>

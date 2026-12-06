@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/lg_surface"
+    android:background="@color/surface_default"
     android:orientation="vertical">
 
     <!-- Top App Bar -->
@@ -11,8 +11,8 @@
         android:id="@+id/headerKnowledgeGraph"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:headerBrandBackground="@drawable/bg_lg_brand_logo_accent"
-        app:headerBrandIcon="@drawable/ic_brand_graph_tri"
+        app:headerBrandBackground="@drawable/bg_learngraph_logo"
+        app:headerBrandIcon="@drawable/ic_learngraph_logo_mark"
         app:headerPillShowChevron="true"
         app:headerPillText="@string/graph_subject_pill"
         app:headerShowAvatar="true"
@@ -30,7 +30,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/lg_screen_padding"
+            android:paddingHorizontal="@dimen/spacing_screen"
             android:paddingTop="10dp">
 
             <!-- Filter Pills -->
@@ -49,7 +49,7 @@
                         android:id="@+id/filterAll"
                         android:layout_width="wrap_content"
                         android:layout_height="34dp"
-                        android:background="@drawable/bg_lg_pill_primary_accent"
+                        android:background="@drawable/bg_pill_primary_accent"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -69,7 +69,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="6dp"
-                            android:background="@drawable/bg_lg_circle_white_20"
+                            android:background="@drawable/bg_circle_white_20"
                             android:paddingHorizontal="6dp"
                             android:text="@string/graph_filter_all_count"
                             android:textColor="@color/lg_on_primary"
@@ -81,7 +81,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="34dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_lg_pill_gap"
+                        android:background="@drawable/bg_pill_gap"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -91,7 +91,7 @@
                         <View
                             android:layout_width="8dp"
                             android:layout_height="8dp"
-                            android:background="@drawable/bg_lg_dot_gap" />
+                            android:background="@drawable/bg_dot_gap" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -108,7 +108,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="34dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_lg_pill_fragile"
+                        android:background="@drawable/bg_pill_fragile"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -118,7 +118,7 @@
                         <View
                             android:layout_width="8dp"
                             android:layout_height="8dp"
-                            android:background="@drawable/bg_lg_dot_fragile" />
+                            android:background="@drawable/bg_dot_fragile" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -135,7 +135,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="34dp"
                         android:layout_marginStart="8dp"
-                        android:background="@drawable/bg_lg_pill_mastered"
+                        android:background="@drawable/bg_pill_mastered"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
@@ -145,7 +145,7 @@
                         <View
                             android:layout_width="8dp"
                             android:layout_height="8dp"
-                            android:background="@drawable/bg_lg_dot_mastered" />
+                            android:background="@drawable/bg_dot_mastered" />
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -164,7 +164,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:background="@drawable/bg_lg_card_subtle"
+                android:background="@drawable/bg_card_subtle_12"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingHorizontal="10dp"
@@ -173,7 +173,7 @@
                 <View
                     android:layout_width="8dp"
                     android:layout_height="8dp"
-                    android:background="@drawable/bg_lg_dot_mastered" />
+                    android:background="@drawable/bg_dot_mastered" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -187,7 +187,7 @@
                     android:layout_width="8dp"
                     android:layout_height="8dp"
                     android:layout_marginStart="14dp"
-                    android:background="@drawable/bg_lg_dot_fragile" />
+                    android:background="@drawable/bg_dot_fragile" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -201,7 +201,7 @@
                     android:layout_width="8dp"
                     android:layout_height="8dp"
                     android:layout_marginStart="14dp"
-                    android:background="@drawable/bg_lg_dot_gap" />
+                    android:background="@drawable/bg_dot_gap" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -215,7 +215,7 @@
                     android:layout_width="8dp"
                     android:layout_height="8dp"
                     android:layout_marginStart="14dp"
-                    android:background="@drawable/bg_lg_dot_unexplored" />
+                    android:background="@drawable/bg_dot_unexplored" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -232,9 +232,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="380dp"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/bg_lg_graph_canvas">
+                android:background="@drawable/bg_graph_canvas_16">
 
-                <com.example.ltud.core.components.KnowledgeGraph3DView
+                <com.example.ltud.core.components.KnowledgeGraph2DView
                     android:id="@+id/knowledgeGraphCanvas"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
@@ -246,7 +246,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="top|start"
                     android:layout_margin="11dp"
-                    android:background="@drawable/bg_lg_graph_badge"
+                    android:background="@drawable/bg_graph_badge"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingHorizontal="10dp"
@@ -255,14 +255,14 @@
                     <View
                         android:layout_width="5dp"
                         android:layout_height="5dp"
-                        android:background="@drawable/bg_lg_dot_mastered" />
+                        android:background="@drawable/bg_dot_mastered" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="6dp"
                         android:text="@string/graph_canvas_mode"
-                        android:textColor="@color/lg_graph_text_bright"
+                        android:textColor="@color/graph_label_primary"
                         android:textSize="10sp" />
                 </LinearLayout>
 
@@ -272,7 +272,7 @@
                     android:layout_height="wrap_content"
                     android:layout_gravity="top|end"
                     android:layout_margin="11dp"
-                    android:background="@drawable/bg_lg_graph_badge"
+                    android:background="@drawable/bg_graph_badge"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:paddingHorizontal="10dp"
@@ -359,10 +359,10 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/bg_lg_card_outlined"
+                android:background="@drawable/bg_card_outlined"
                 android:elevation="1dp"
                 android:orientation="vertical"
-                android:padding="@dimen/lg_screen_padding">
+                android:padding="@dimen/spacing_screen">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -374,7 +374,7 @@
                     <FrameLayout
                         android:layout_width="32dp"
                         android:layout_height="32dp"
-                        android:background="@drawable/bg_lg_icon_box_gap">
+                        android:background="@drawable/bg_icon_box_gap">
 
                         <ImageView
                             android:layout_width="16dp"
@@ -398,7 +398,7 @@
                             android:ellipsize="end"
                             android:maxLines="1"
                             android:text="@string/graph_node_default_title"
-                            android:textColor="@color/lg_text_primary"
+                            android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
@@ -415,7 +415,7 @@
                         android:id="@+id/badgeNodeSeverity"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_lg_pill_gap"
+                        android:background="@drawable/bg_pill_gap"
                         android:gravity="center_vertical"
                         android:orientation="horizontal"
                         android:paddingHorizontal="10dp"
@@ -444,7 +444,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_lg_card_subtle"
+                    android:background="@drawable/bg_card_subtle_12"
                     android:gravity="top"
                     android:orientation="horizontal"
                     android:padding="12dp">
@@ -479,7 +479,7 @@
                         android:id="@+id/btnAskAiTutor"
                         android:layout_width="wrap_content"
                         android:layout_height="44dp"
-                        android:background="@drawable/bg_lg_pill_surface"
+                        android:background="@drawable/bg_pill_surface"
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center"
@@ -509,7 +509,7 @@
                         android:layout_marginStart="8dp"
                         android:layout_weight="1"
                         android:text="@string/graph_btn_study_now"
-                        app:cornerRadius="@dimen/lg_pill_radius"
+                        app:cornerRadius="@dimen/radius_pill"
                         app:icon="@drawable/ic_sparkle_small"
                         app:iconGravity="textStart" />
                 </LinearLayout>

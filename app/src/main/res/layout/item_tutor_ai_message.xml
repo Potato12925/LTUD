@@ -225,7 +225,7 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/inter_bold"
                     android:text="@string/tutor_arrow_right"
-                    android:textColor="@color/welcome_primary"
+                    android:textColor="@color/color_primary"
                     android:textSize="14sp" />
             </LinearLayout>
         </LinearLayout>

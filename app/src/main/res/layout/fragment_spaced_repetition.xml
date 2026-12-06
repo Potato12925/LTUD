@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/lg_surface"
+    android:background="@color/surface_default"
     android:orientation="vertical">
 
     <com.example.ltud.core.components.AppHeaderView
@@ -28,15 +28,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="@dimen/lg_screen_padding">
+            android:padding="@dimen/spacing_screen">
 
             <!-- Card 1: Hàng đợi SM-2 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_lg_card_outlined"
+                android:background="@drawable/bg_card_outlined"
                 android:orientation="vertical"
-                android:padding="@dimen/lg_screen_padding">
+                android:padding="@dimen/spacing_screen">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -49,14 +49,14 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/spaced_queue_title"
-                        android:textColor="@color/lg_text_primary"
+                        android:textColor="@color/text_primary"
                         android:textSize="16sp"
                         android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_lg_pill_info"
+                        android:background="@drawable/bg_pill_info"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="4dp"
                         android:text="@string/spaced_badge_sm2"
@@ -78,7 +78,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="5dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_lg_card_subtle"
+                        android:background="@drawable/bg_card_subtle_12"
                         android:orientation="vertical"
                         android:padding="10dp">
 
@@ -104,7 +104,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="5dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_lg_card_subtle"
+                        android:background="@drawable/bg_card_subtle_12"
                         android:orientation="vertical"
                         android:padding="10dp">
 
@@ -130,7 +130,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="5dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_lg_card_subtle"
+                        android:background="@drawable/bg_card_subtle_12"
                         android:orientation="vertical"
                         android:padding="10dp">
 
@@ -158,7 +158,7 @@
                     android:layout_marginTop="14dp"
                     android:max="100"
                     android:progress="33"
-                    app:indicatorColor="@color/lg_primary"
+                    app:indicatorColor="@color/color_primary_deep"
                     app:trackColor="@color/lg_surface_pill_info"
                     app:trackCornerRadius="4dp"
                     app:trackThickness="8dp" />
@@ -178,7 +178,7 @@
                     android:layout_height="48dp"
                     android:layout_marginTop="14dp"
                     android:text="@string/spaced_btn_start"
-                    app:cornerRadius="@dimen/lg_pill_radius"
+                    app:cornerRadius="@dimen/radius_pill"
                     app:icon="@drawable/ic_play"
                     app:iconGravity="textStart" />
             </LinearLayout>
@@ -188,15 +188,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="@drawable/bg_lg_card_outlined"
+                android:background="@drawable/bg_card_outlined"
                 android:orientation="vertical"
-                android:padding="@dimen/lg_screen_padding">
+                android:padding="@dimen/spacing_screen">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/spaced_reminder_title"
-                    android:textColor="@color/lg_text_primary"
+                    android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -219,7 +219,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/spaced_push_title"
-                            android:textColor="@color/lg_text_primary"
+                            android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
@@ -257,7 +257,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/spaced_forgetting_title"
-                            android:textColor="@color/lg_text_primary"
+                            android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
@@ -323,15 +323,15 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="@drawable/bg_lg_card_outlined"
+                android:background="@drawable/bg_card_outlined"
                 android:orientation="vertical"
-                android:padding="@dimen/lg_screen_padding">
+                android:padding="@dimen/spacing_screen">
 
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/spaced_schedule_title"
-                    android:textColor="@color/lg_text_primary"
+                    android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
 
@@ -340,7 +340,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:background="@drawable/bg_lg_card_subtle"
+                    android:background="@drawable/bg_card_subtle_12"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="12dp">
@@ -357,7 +357,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/spaced_item1_title"
-                            android:textColor="@color/lg_text_primary"
+                            android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
@@ -373,7 +373,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_lg_pill_fragile"
+                        android:background="@drawable/bg_pill_fragile"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="4dp"
                         android:text="@string/spaced_item1_badge"
@@ -387,7 +387,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_lg_card_subtle"
+                    android:background="@drawable/bg_card_subtle_12"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="12dp">
@@ -404,7 +404,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/spaced_item2_title"
-                            android:textColor="@color/lg_text_primary"
+                            android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
@@ -420,7 +420,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_lg_pill_fragile"
+                        android:background="@drawable/bg_pill_fragile"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="4dp"
                         android:text="@string/spaced_item2_badge"
@@ -434,7 +434,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:background="@drawable/bg_lg_card_subtle"
+                    android:background="@drawable/bg_card_subtle_12"
                     android:gravity="center_vertical"
                     android:orientation="horizontal"
                     android:padding="12dp">
@@ -451,7 +451,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/spaced_item3_title"
-                            android:textColor="@color/lg_text_primary"
+                            android:textColor="@color/text_primary"
                             android:textSize="14sp"
                             android:textStyle="bold" />
 
@@ -467,7 +467,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_lg_pill_mastered"
+                        android:background="@drawable/bg_pill_mastered"
                         android:paddingHorizontal="10dp"
                         android:paddingVertical="4dp"
                         android:text="@string/spaced_item3_badge"

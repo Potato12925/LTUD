@@ -4,10 +4,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="10dp"
-    android:background="@drawable/bg_lg_card_outlined"
+    android:background="@drawable/bg_card_outlined"
     android:elevation="1dp"
     android:orientation="vertical"
-    android:padding="@dimen/lg_screen_padding">
+    android:padding="@dimen/spacing_screen">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -34,10 +34,10 @@
                     android:id="@+id/tvDueSubjectCode"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_lg_pill_surface"
+                    android:background="@drawable/bg_pill_surface"
                     android:paddingHorizontal="8dp"
                     android:paddingVertical="2dp"
-                    android:textColor="@color/lg_primary"
+                    android:textColor="@color/color_primary_deep"
                     android:textSize="11sp"
                     android:textStyle="bold" />
 
@@ -55,7 +55,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:textColor="@color/lg_text_primary"
+                android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -72,7 +72,7 @@
             android:id="@+id/badgeDueStatus"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_lg_pill_fragile"
+            android:background="@drawable/bg_pill_fragile"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="10dp"
@@ -82,7 +82,7 @@
                 android:id="@+id/dotDueStatus"
                 android:layout_width="8dp"
                 android:layout_height="8dp"
-                android:background="@drawable/bg_lg_dot_fragile_dark" />
+                android:background="@drawable/bg_dot_fragile_dark" />
 
             <ImageView
                 android:id="@+id/ivDueStatus"
@@ -131,7 +131,7 @@
             android:id="@+id/btnDuePrimaryCta"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
-            android:background="@drawable/bg_lg_pill_primary"
+            android:background="@drawable/bg_pill_primary"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
@@ -171,7 +171,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/review_due3_cta"
-                android:textColor="@color/lg_primary"
+                android:textColor="@color/color_primary_deep"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 

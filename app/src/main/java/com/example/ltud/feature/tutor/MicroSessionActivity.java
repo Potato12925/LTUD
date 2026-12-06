@@ -225,14 +225,14 @@ public class MicroSessionActivity extends AppCompatActivity {
             TutorAnimations.beginSmoothTransition(layoutDurationOptions);
         }
         float selectedElevation = TutorAnimations.dpToPx(this, SELECTED_ELEVATION_DP);
-        @ColorInt int selectedTextColor = ContextCompat.getColor(this, R.color.welcome_primary);
+        @ColorInt int selectedTextColor = ContextCompat.getColor(this, R.color.color_primary);
         @ColorInt int unselectedTextColor = ContextCompat.getColor(this, R.color.auth_muted);
 
         for (DurationOptionBinding binding : durationBindings) {
             boolean selected = binding.minutes == selectedDurationMinutes;
             TextView view = binding.view;
             if (selected) {
-                view.setBackgroundResource(R.drawable.bg_micro_duration_selected);
+                view.setBackgroundResource(R.drawable.bg_card_panel_8);
                 view.setElevation(selectedElevation);
                 view.setTextColor(selectedTextColor);
                 view.setTypeface(interSemiBold);
@@ -460,7 +460,7 @@ public class MicroSessionActivity extends AppCompatActivity {
                     ? Collections.singletonList(highlightToken)
                     : Collections.emptyList();
             tvStepTip.setText(TutorTextFormatter.formatInlineCode(
-                    context, tipText, tokens, R.color.auth_back_circle, R.color.welcome_primary));
+                    context, tipText, tokens, R.color.surface_pill_blue, R.color.color_primary));
         }
 
         void renderState(int activeStep, boolean animate) {
@@ -469,10 +469,10 @@ public class MicroSessionActivity extends AppCompatActivity {
             boolean wasVisible = layoutStepBody.getVisibility() == View.VISIBLE;
             layoutStepBody.setVisibility(expanded ? View.VISIBLE : View.GONE);
             tvStepNumber.setBackgroundResource(reached
-                    ? R.drawable.bg_micro_step_circle_active
-                    : R.drawable.bg_micro_step_circle_inactive);
+                    ? R.drawable.bg_circle_primary
+                    : R.drawable.bg_circle_pill_blue);
             tvStepNumber.setTextColor(ContextCompat.getColor(context,
-                    reached ? R.color.welcome_on_primary : R.color.auth_muted));
+                    reached ? R.color.color_on_primary : R.color.auth_muted));
             if (!hasBadge) {
                 if (animate) {
                     TutorAnimations.animateChevron(ivStepChevron, expanded);

@@ -78,7 +78,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:max="100"
-            app:indicatorColor="@color/welcome_primary"
+            app:indicatorColor="@color/color_primary"
             app:trackColor="@color/home_progress_track"
             app:trackCornerRadius="999dp"
             app:trackThickness="6dp" />

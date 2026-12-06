@@ -21,7 +21,7 @@
             android:id="@+id/tvStepNumber"
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:background="@drawable/bg_micro_step_circle_inactive"
+            android:background="@drawable/bg_circle_pill_blue"
             android:fontFamily="@font/inter_bold"
             android:gravity="center"
             android:textColor="@color/auth_muted"
@@ -34,14 +34,14 @@
             android:layout_marginStart="10dp"
             android:layout_weight="1"
             android:fontFamily="@font/inter_semibold"
-            android:textColor="@color/welcome_text"
+            android:textColor="@color/text_primary"
             android:textSize="14sp" />
 
         <TextView
             android:id="@+id/tvStepBadge"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_micro_badge_mint"
+            android:background="@drawable/bg_pill_mint"
             android:fontFamily="@font/inter_semibold"
             android:paddingHorizontal="8dp"
             android:paddingVertical="2dp"

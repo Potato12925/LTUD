@@ -4,11 +4,11 @@
     android:id="@+id/rootLogin"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/welcome_surface"
+    android:background="@color/surface_default"
     android:clipToPadding="false"
     android:fillViewport="true"
-    android:paddingStart="@dimen/auth_screen_padding"
-    android:paddingEnd="@dimen/auth_screen_padding">
+    android:paddingStart="@dimen/spacing_screen"
+    android:paddingEnd="@dimen/spacing_screen">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,31 +19,26 @@
         android:paddingBottom="24dp">
 
         <FrameLayout
-            android:layout_width="80dp"
-            android:layout_height="80dp"
-            android:layout_marginTop="8dp">
-
-            <View
-                android:layout_width="76dp"
-                android:layout_height="76dp"
-                android:layout_gravity="center"
-                android:background="@drawable/bg_auth_logo"
-                android:elevation="1dp" />
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_learngraph_logo_large"
+            android:elevation="2dp">
 
             <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:layout_gravity="bottom|end"
-                android:contentDescription="@null"
-                android:elevation="2dp"
-                android:src="@drawable/ic_auth_7be41" />
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="center"
+                android:contentDescription="@string/auth_brand"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_learngraph_logo_mark" />
         </FrameLayout>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:fontFamily="@font/inter_semibold"
+            android:layout_marginTop="12dp"
+            android:fontFamily="@font/inter_bold"
             android:letterSpacing="-0.025"
             android:text="@string/auth_login_title"
             android:textColor="?attr/colorOnSurface"
@@ -53,39 +48,12 @@
             style="@style/TextAppearance.LearnGraph.Auth.Body"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="6dp"
             android:gravity="center"
             android:lineSpacingExtra="4dp"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:text="@string/auth_login_subtitle" />
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="28dp"
-            android:layout_marginTop="14dp"
-            android:background="@drawable/bg_auth_warm_badge"
-            android:elevation="1dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp">
-
-            <ImageView
-                android:layout_width="12dp"
-                android:layout_height="13.5dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_auth_6a8e9" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:fontFamily="@font/inter_semibold"
-                android:text="@string/auth_login_badge"
-                android:textColor="@color/auth_warm_badge_text"
-                android:textSize="12sp" />
-        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -99,22 +67,15 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/auth_login_email_label" />
-
-            <ImageView
-                android:layout_width="13dp"
-                android:layout_height="11dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_auth_209f0" />
+                android:text="@string/auth_email_label" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="2dp"
                 android:fontFamily="@font/inter_medium"
-                android:text="@string/auth_login_edu_badge"
+                android:text="@string/auth_email_recommendation"
                 android:textColor="@color/auth_success"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
         </LinearLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -123,7 +84,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            app:boxBackgroundColor="@color/welcome_card"
+            app:boxBackgroundColor="@color/surface_subtle"
             app:startIconDrawable="@drawable/ic_auth_email_at_field"
             app:startIconTint="@null">
 
@@ -155,7 +116,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
-            app:boxBackgroundColor="@color/welcome_card"
+            app:boxBackgroundColor="@color/surface_subtle"
             app:endIconDrawable="@drawable/ic_auth_eye_field"
             app:endIconMode="password_toggle"
             app:startIconDrawable="@drawable/ic_auth_lock_field"
@@ -178,7 +139,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="@dimen/auth_touch_target"
+            android:layout_height="@dimen/min_touch_target"
             android:layout_marginTop="10dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
@@ -198,14 +159,14 @@
                 android:id="@+id/btnForgotPassword"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="@dimen/auth_touch_target"
+                android:layout_height="@dimen/min_touch_target"
                 android:fontFamily="@font/inter_semibold"
                 android:minWidth="0dp"
                 android:paddingStart="4dp"
                 android:paddingEnd="4dp"
                 android:text="@string/auth_forgot_link"
                 android:textAllCaps="false"
-                android:textColor="@color/auth_link"
+                android:textColor="@color/color_primary_deep"
                 android:textSize="12sp" />
         </LinearLayout>
 
@@ -213,7 +174,7 @@
             android:id="@+id/btnSubmitLogin"
             style="@style/Widget.LearnGraph.Auth.Button"
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/auth_touch_target"
+            android:layout_height="@dimen/min_touch_target"
             android:layout_marginTop="14dp"
             android:minWidth="184dp"
             android:text="@string/auth_login_button" />
@@ -222,7 +183,7 @@
             android:layout_width="match_parent"
             android:layout_height="64dp"
             android:layout_marginTop="16dp"
-            android:background="@drawable/bg_auth_info"
+            android:background="@drawable/bg_card_subtle_16"
             android:elevation="1dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
@@ -234,7 +195,7 @@
                 android:background="@drawable/bg_auth_biometric_icon"
                 android:contentDescription="@null"
                 android:padding="10dp"
-                android:src="@drawable/ic_auth_cba64" />
+                android:src="@drawable/ic_auth_fingerprint" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -263,7 +224,7 @@
                 android:id="@+id/btnBiometricAuth"
                 android:layout_width="wrap_content"
                 android:layout_height="36dp"
-                android:background="@drawable/bg_auth_biometric_pill"
+                android:background="@drawable/bg_pill_blue_tint"
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackgroundBorderless"
@@ -276,7 +237,7 @@
                     android:layout_width="15dp"
                     android:layout_height="11dp"
                     android:contentDescription="@null"
-                    android:src="@drawable/ic_auth_04b31" />
+                    android:src="@drawable/ic_auth_biometric_scan" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -304,7 +265,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:background="@color/welcome_surface"
+                android:background="@color/surface_default"
                 android:fontFamily="@font/inter_medium"
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
@@ -313,147 +274,63 @@
                 android:textSize="11sp" />
         </FrameLayout>
 
-        <LinearLayout
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardLoginGoogle"
             android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/auth_field"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/lg_border_subtle"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="16dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_auth_google" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:fontFamily="@font/inter_semibold"
+                    android:text="@string/auth_social_google_continue"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/bg_pill_mastered"
+                    android:fontFamily="@font/inter_semibold"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="3dp"
+                    android:text="@string/auth_social_google_edu_pill"
+                    android:textColor="@color/status_emerald_text"
+                    android:textSize="10.5sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            style="@style/TextAppearance.LearnGraph.Auth.Body"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:orientation="horizontal">
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardLoginGoogle"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/welcome_card"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_auth_d201a" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:fontFamily="@font/inter_medium"
-                        android:text="@string/auth_social_edu_google"
-                        android:textColor="@color/auth_muted"
-                        android:textSize="10sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardLoginGithub"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/welcome_card"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_auth_3c290" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:fontFamily="@font/inter_medium"
-                        android:text="@string/auth_social_github"
-                        android:textColor="@color/auth_muted"
-                        android:textSize="10sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardLoginApple"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/welcome_card"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:contentDescription="@null"
-                        android:src="@drawable/ic_auth_142ad" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:fontFamily="@font/inter_medium"
-                        android:text="@string/auth_social_apple"
-                        android:textColor="@color/auth_muted"
-                        android:textSize="10sp" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="@drawable/bg_auth_info"
-            android:backgroundTint="@color/auth_blue_tint"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:padding="12dp">
-
-            <ImageView
-                android:layout_width="16.5dp"
-                android:layout_height="16.25dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_auth_dcca4" />
-
-            <TextView
-                style="@style/TextAppearance.LearnGraph.Auth.Body"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:fontFamily="@font/inter_medium"
-                android:lineSpacingExtra="2dp"
-                android:text="@string/auth_sync_note"
-                android:textSize="11sp" />
-        </LinearLayout>
+            android:gravity="center"
+            android:text="@string/auth_social_google_caption"
+            android:textSize="12sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -473,16 +350,16 @@
                 android:id="@+id/btnOpenRegister"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="@dimen/auth_touch_target"
+                android:layout_height="@dimen/min_touch_target"
                 android:fontFamily="@font/inter_semibold"
                 android:minWidth="0dp"
                 android:paddingStart="2dp"
                 android:paddingEnd="4dp"
                 android:text="@string/auth_create_link"
                 android:textAllCaps="false"
-                android:textColor="@color/auth_link"
+                android:textColor="@color/color_primary_deep"
                 android:textSize="12sp"
-                app:icon="@drawable/ic_auth_a86f7"
+                app:icon="@drawable/ic_auth_arrow_right"
                 app:iconGravity="textEnd"
                 app:iconPadding="4dp"
                 app:iconSize="10dp"
@@ -493,7 +370,7 @@
             android:id="@+id/btnContinueGuest"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
-            android:layout_height="@dimen/auth_touch_target"
+            android:layout_height="@dimen/min_touch_target"
             android:fontFamily="@font/inter_medium"
             android:text="@string/auth_guest_button"
             android:textAllCaps="false"
