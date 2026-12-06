@@ -10,10 +10,14 @@ import com.example.ltud.core.ui.SimpleTextWatcher;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
+import java.nio.charset.StandardCharsets;
 import java.util.regex.Pattern;
 
 public final class AuthFormValidator {
     public static final int MIN_PASSWORD_LENGTH = 8;
+    public static final int MAX_PASSWORD_LENGTH = 128;
+    public static final int MAX_PASSWORD_UTF8_BYTES = 1024;
+    public static final int MAX_PROFILE_FIELD_LENGTH = 255;
     public static final int STRENGTH_SEGMENT_COUNT = 4;
 
     private static final Pattern EMAIL_PATTERN = Pattern.compile(
@@ -162,7 +166,7 @@ public final class AuthFormValidator {
             return new PasswordChecklist(false, false, false, false, false);
         }
         return new PasswordChecklist(
-                password.length() >= MIN_PASSWORD_LENGTH,
+                password.codePointCount(0, password.length()) >= MIN_PASSWORD_LENGTH,
                 UPPERCASE_PATTERN.matcher(password).matches(),
                 LOWERCASE_PATTERN.matcher(password).matches(),
                 DIGIT_PATTERN.matcher(password).matches(),
@@ -171,7 +175,23 @@ public final class AuthFormValidator {
     }
 
     static boolean isValidNewPassword(@Nullable String password) {
-        return evaluatePasswordChecklist(password).isAllSatisfied();
+        if (password == null) return false;
+        int length = password.codePointCount(0, password.length());
+        return length >= MIN_PASSWORD_LENGTH && length <= MAX_PASSWORD_LENGTH
+                && password.getBytes(StandardCharsets.UTF_8).length <= MAX_PASSWORD_UTF8_BYTES;
+    }
+
+    @Nullable
+    static String normalizeOptionalProfileField(@Nullable String value) {
+        if (value == null) return null;
+        String trimmed = value.trim();
+        return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    static boolean isValidOptionalProfileField(@Nullable String value) {
+        String normalized = normalizeOptionalProfileField(value);
+        return normalized == null || normalized.codePointCount(0, normalized.length())
+                <= MAX_PROFILE_FIELD_LENGTH;
     }
 
     static boolean passwordsMatch(@Nullable String password, @Nullable String confirmation) {

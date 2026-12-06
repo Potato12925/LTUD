@@ -27,7 +27,7 @@ In real code, prefer one explicit result type if several operations share the sa
 
 ## Local-first and failure behavior
 - Read saved data locally when offline. Network/AI calls, when approved, live behind `data/remote` and must not overwrite local IDs/mastery or fabricate responses. Keep DTOs separate from DB models.
-- Call only endpoints and send only fields in `API_CONTRACT.md`. The current Backend has no JWT/login/register endpoints; do not attach tokens or invent authentication behavior. Keep HTTP status and response `code` in remote failures; map known API errors without branching on human-readable `message`.
+- Call only endpoints and send only fields in `API_CONTRACT.md`. Auth endpoints have endpoint-specific Bearer rules; do not attach tokens to public requests or invent other behavior. Keep HTTP status and response `code` in remote failures; map known API errors without branching on human-readable `message`.
 - Treat transport failures (offline/timeout), HTTP failures, and malformed/empty response bodies as distinct failures. Do not report remote success when parsing failed. Do not retry mutating operations unless their retry safety is explicitly contracted.
 - Use one centrally configured base URL and the shared client/serializer from `data/remote`; endpoint paths stay relative. POST/PATCH JSON bodies use `application/json`.
 - Validate requested owner/subject relationships before mutations. Surface actionable failures rather than empty success or silent retries. For DB-plus-file deletion, commit scoped DB changes first and recover orphaned file cleanup separately.

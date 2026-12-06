@@ -8,7 +8,7 @@ This is the complete local functional baseline for the nine project modules. The
 - ForgotPasswordActivity: email, resend OTP after 60 seconds, verification and new password. Never fake OTP.
 - ProfileActivity: avatar, full name, university/major, password change (old/new/confirmation), logout confirmation/unsynced data warning, explicit confirmation for account deletion.
 - Acceptance: validation, loading/error, no cross-user access, no back navigation into protected screens after logout. See API_CONTRACT for missing endpoints.
-- Backend boundary: the current Flask Backend has user CRUD but no login, registration, OTP, JWT, or session endpoints. These M0 authentication requirements remain future requirements; do not treat `POST /users` as account registration or imply secure cloud authentication is implemented.
+- Backend boundary: the confirmed 6 December auth handoff adds registration/OTP, login, recovery, and JWT session endpoints to the Flask user CRUD baseline. `POST /users` is not account registration. Android integration and live Backend behavior require verification.
 
 ## M1 — Onboarding and entry flow
 - WelcomeActivity four steps: digitization, knowledge graph, knowledge gaps, personalized sessions. ViewPager2/dots, next/back/skip/start, replay via EXTRA_FORCE_SHOW.

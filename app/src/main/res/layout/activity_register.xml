@@ -150,10 +150,10 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/auth_university_major_label" />
+            android:text="@string/auth_university_label" />
 
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/layoutRegisterUniversityMajor"
+            android:id="@+id/layoutRegisterUniversity"
             style="@style/Widget.LearnGraph.Auth.DropdownField"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -164,12 +164,41 @@
             app:startIconTint="@null">
 
             <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                android:id="@+id/actvRegisterUniversityMajor"
+                android:id="@+id/actvRegisterUniversity"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/auth_field_height"
                 android:fontFamily="@font/inter_regular"
                 android:gravity="start|center_vertical"
-                android:hint="@string/auth_university_major_hint"
+                android:hint="@string/auth_university_hint"
+                android:includeFontPadding="false"
+                android:inputType="textCapWords"
+                android:paddingTop="0dp"
+                android:paddingBottom="0dp"
+                android:singleLine="true"
+                android:textSize="14sp" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <TextView
+            style="@style/TextAppearance.LearnGraph.Auth.Label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/auth_major_label" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layoutRegisterMajor"
+            style="@style/Widget.LearnGraph.Auth.Field"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/edtRegisterMajor"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/auth_field_height"
+                android:fontFamily="@font/inter_regular"
+                android:gravity="start|center_vertical"
+                android:hint="@string/auth_major_hint"
                 android:includeFontPadding="false"
                 android:inputType="textCapWords"
                 android:paddingTop="0dp"
@@ -198,6 +227,7 @@
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/edtRegisterPassword"
+                android:saveEnabled="false"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/auth_field_height"
                 android:fontFamily="@font/inter_regular"
@@ -452,6 +482,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/edtRegisterConfirm"
+                    android:saveEnabled="false"
                     android:layout_width="match_parent"
                     android:layout_height="@dimen/auth_field_height"
                     android:fontFamily="@font/inter_regular"

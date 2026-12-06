@@ -90,13 +90,16 @@
     <string name="auth_register_subtitle">Bắt đầu hành trình làm chủ kiến thức với Trợ giảng AI.</string>
     <string name="auth_name_label">Họ và tên</string>
     <string name="auth_name_hint">Nhập họ và tên</string>
-    <string name="auth_university_major_label">Trường đại học &amp; Chuyên ngành</string>
-    <string name="auth_university_major_hint">Chọn trường &amp; chuyên ngành (không bắt buộc)</string>
-    <string-array name="auth_university_major_options">
-        <item>ĐH Bách Khoa - Khoa học Máy tính</item>
-        <item>ĐH Công nghệ - Công nghệ Thông tin</item>
-        <item>ĐH Khoa học Tự nhiên - Trí tuệ Nhân tạo</item>
-        <item>ĐH Kinh tế Quốc dân - Hệ thống Thông tin</item>
+    <string name="auth_university_label">Trường đại học</string>
+    <string name="auth_university_hint">Chọn hoặc nhập trường (không bắt buộc)</string>
+    <string name="auth_major_label">Chuyên ngành</string>
+    <string name="auth_major_hint">Nhập chuyên ngành (không bắt buộc)</string>
+    <string name="auth_error_profile_field_too_long">Tối đa 255 ký tự</string>
+    <string-array name="auth_university_options">
+        <item>ĐH Bách Khoa</item>
+        <item>ĐH Công nghệ</item>
+        <item>ĐH Khoa học Tự nhiên</item>
+        <item>ĐH Kinh tế Quốc dân</item>
         <item>Khác (Tự nhập)</item>
     </string-array>
     <string name="auth_confirm_password_label">Xác nhận mật khẩu</string>
@@ -109,7 +112,7 @@
     <string name="auth_req_lowercase">Ít nhất 1 chữ cái thường (a–z)</string>
     <string name="auth_req_digit">Ít nhất 1 chữ số (0–9)</string>
     <string name="auth_req_special">Ít nhất 1 ký tự đặc biệt (!@#$%^&amp;*)</string>
-    <string name="auth_error_password_requirements">Mật khẩu chưa đáp ứng đủ các yêu cầu bảo mật</string>
+    <string name="auth_error_password_requirements">Mật khẩu phải dài 8–128 ký tự và không quá 1024 byte UTF-8</string>
     <string name="auth_strength_default">Nhập ít nhất 8 ký tự</string>
     <string name="auth_strength_weak">Độ mạnh: Cần mạnh hơn</string>
     <string name="auth_strength_medium">Độ mạnh: Trung bình</string>
@@ -128,8 +131,8 @@
     <string name="auth_recovery_email_label">Email đăng ký hoặc Email sinh viên (.edu)</string>
     <string name="auth_recovery_email_note">Chúng tôi sẽ gửi mã xác nhận đến hộp thư này.</string>
     <string name="auth_security_title">Bảo mật thông tin</string>
-    <string name="auth_security_note">Mã xác nhận sẽ có hiệu lực trong 10 phút. Kiểm tra cả thư mục Spam hoặc Quảng cáo nếu bạn không thấy email xuất hiện trong hộp thư đến.</string>
-    <string name="auth_recovery_button">Gửi liên kết khôi phục →</string>
+    <string name="auth_security_note">Thời hạn mã xác nhận sẽ được hiển thị sau khi gửi. Kiểm tra cả thư mục Spam hoặc Quảng cáo nếu bạn không thấy email.</string>
+    <string name="auth_recovery_button">Gửi mã xác nhận →</string>
     <string name="auth_support_link">Bạn không còn truy cập được email này? Liên hệ hỗ trợ học thuật</string>
     <string name="auth_remember_password">Nhớ lại mật khẩu? </string>
     <string name="auth_back_to_login">Quay lại Đăng nhập</string>
@@ -590,6 +593,7 @@
     <string name="profile_default_email">tri.nm@ptit.edu.vn</string>
     <string name="profile_default_school_major">Học viện CNBCVT (PTIT) - CNTT</string>
     <string name="profile_default_short_major">CNTT • PTIT</string>
+    <string name="profile_affiliation_missing">Chưa cập nhật trường hoặc chuyên ngành</string>
     <string name="profile_edit_action">Chỉnh sửa</string>
     <plurals name="profile_stat_streak_days">
         <item quantity="other">%1$d ngày</item>
@@ -648,4 +652,31 @@
     <string name="profile_edit_error_school_required">Vui lòng nhập trường và chuyên ngành</string>
     <string name="profile_edit_avatar_updated">Đã chọn ảnh đại diện mới. Nhấn Lưu để áp dụng.</string>
     <string name="profile_edit_avatar_error">Không thể tải ảnh đại diện đã chọn. Vui lòng thử ảnh khác.</string>
+    <string name="auth_otp_title">Xác nhận email</string>
+    <string name="auth_otp_description">Nhập mã gồm 6 chữ số đã được gửi đến email.</string>
+    <string name="auth_otp_register_description">Nhập mã gồm 6 chữ số để hoàn tất đăng ký.</string>
+    <string name="auth_otp_recovery_description">Nếu địa chỉ đủ điều kiện, mã gồm 6 chữ số đã được gửi đến email.</string>
+    <string name="auth_otp_hint">Mã xác nhận</string>
+    <string name="auth_otp_timer_initial">Đang kiểm tra thời hạn mã</string>
+    <string name="auth_otp_remaining">Mã còn hiệu lực: %1$02d:%2$02d</string>
+    <string name="auth_otp_expired">Mã đã hết hạn. Vui lòng gửi lại.</string>
+    <string name="auth_otp_verify">Xác nhận mã</string>
+    <string name="auth_otp_resend">Gửi lại mã</string>
+    <plurals name="auth_otp_resend_after"><item quantity="other">Gửi lại sau %1$d giây</item></plurals>
+    <string name="auth_reset_title">Đặt lại mật khẩu</string>
+    <string name="auth_reset_description">Nhập mật khẩu mới cho tài khoản của bạn.</string>
+    <string name="auth_reset_button">Lưu mật khẩu mới</string>
+    <string name="auth_error_otp_format">Vui lòng nhập đúng 6 chữ số</string>
+    <string name="auth_error_otp_invalid">Mã xác nhận không đúng</string>
+    <string name="auth_error_otp_expired">Mã không còn hiệu lực. Vui lòng gửi lại.</string>
+    <string name="auth_error_otp_attempts">Đã vượt quá số lần thử mã. Vui lòng bắt đầu lại.</string>
+    <string name="auth_error_reset_expired">Phiên đặt lại mật khẩu đã hết hạn. Vui lòng bắt đầu lại.</string>
+    <string name="auth_error_credentials">Email hoặc mật khẩu không đúng</string>
+    <string name="auth_error_email_exists">Email đã được sử dụng</string>
+    <string name="auth_error_rate_limited">Thao tác quá thường xuyên. Vui lòng thử lại sau.</string>
+    <string name="auth_error_validation">Thông tin chưa hợp lệ. Vui lòng kiểm tra lại.</string>
+    <string name="auth_error_session_expired">Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.</string>
+    <string name="auth_error_network">Không thể kết nối hoặc đọc phản hồi. Vui lòng thử lại.</string>
+    <string name="auth_error_generic">Không thể hoàn tất thao tác. Vui lòng thử lại.</string>
+    <string name="auth_error_logout_remote">Đã đăng xuất trên thiết bị; không thể xác nhận thu hồi phiên trên máy chủ.</string>
 </resources>

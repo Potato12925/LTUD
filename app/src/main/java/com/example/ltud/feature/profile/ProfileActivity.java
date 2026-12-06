@@ -19,6 +19,8 @@ import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.security.AuthSessionStore;
+import com.example.ltud.data.repository.AuthRepository;
+import android.widget.Toast;
 import com.example.ltud.core.security.BiometricAuthHelper;
 import com.example.ltud.core.ui.LocaleHelper;
 import com.example.ltud.core.ui.ThemeModeHelper;
@@ -166,7 +168,7 @@ public class ProfileActivity extends AppCompatActivity {
         String schoolMajor = appPreferences.getProfileSchoolMajor(
                 getString(R.string.profile_default_school_major));
         return ProfileDisplayHelper.formatCompactAffiliation(
-                schoolMajor, getString(R.string.profile_default_short_major));
+                schoolMajor, getString(R.string.profile_affiliation_missing));
     }
 
     private void setupListeners() {
@@ -326,8 +328,12 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void performLogout() {
-        appPreferences.clearSession();
-        authSessionStore.clearSession();
+        AuthRepository repository = AuthRepository.get(getApplicationContext());
+        if (appPreferences.isGuestSelected()) repository.signOutLocal();
+        else repository.logout(result -> {
+            if (!result.isSuccess()) Toast.makeText(getApplicationContext(),
+                    R.string.auth_error_logout_remote, Toast.LENGTH_LONG).show();
+        });
         Intent intent = new Intent(this, LoginActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);

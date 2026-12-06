@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:name=".LearnGraphApplication"
@@ -37,6 +38,10 @@
         <activity
             android:name=".feature.auth.ForgotPasswordActivity"
             android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".feature.auth.OtpActivity" android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".feature.auth.ResetPasswordActivity" android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".feature.scanner.SlideScannerActivity"

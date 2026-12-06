@@ -2,15 +2,15 @@
 
 ## Apply this pattern
 
-Use for adding or changing Android code that calls the current Backend. Read `API_CONTRACT.md`, `ARCHITECTURE.md`, `SECURITY.md`, and `REPOSITORY_PATTERN.md`, then inspect the actual app dependencies and source. `API_CONTRACT.md` is the only source for endpoint and payload facts. The documented API is user-provided; do not inspect an external Backend repository.
+Use for adding or changing Android code that calls the current Backend. Read `API_CONTRACT.md`, `ARCHITECTURE.md`, `SECURITY.md`, and `REPOSITORY_PATTERN.md`, then inspect the actual app dependencies and source. `API_CONTRACT.md` records confirmed endpoint and payload facts. The documented API is user-provided; do not assume an external Backend repository.
 
-No Android API client/networking library is confirmed in the checked-in Gradle files. Reuse an existing shared client and serializer if one exists. Do not add a dependency or choose Retrofit/OkHttp/Gson/Moshi solely because examples mention it; obtain approval when a dependency or app configuration change is required.
+The auth implementation uses a shared Android `HttpURLConnection`/`org.json` client without a Gradle dependency. Reuse it where suitable; do not add another stack solely because examples mention Retrofit/OkHttp/Gson/Moshi.
 
 ## Package responsibilities
 
 - `data/remote/ApiConfig`: one source for the environment's base URL. Emulator development uses `http://10.0.2.2:5000/api/v1`; a physical device uses the Backend computer's reachable IP. Configure/select the value centrally (for example, through the existing build configuration or one local environment override). Do not put hosts in feature code, repositories, or each endpoint. Endpoint paths remain relative to this base and must not repeat `/api/v1`.
 - `data/remote/ApiClient`: owns/reuses one configured HTTP client and JSON serializer, finite timeouts where supported, common envelope parsing, and endpoint service creation. Do not create one client, interceptor, or serializer per screen or request.
-- `data/remote/*Api` (or equivalent service interfaces): declares only contract-backed relative paths, methods, query values, headers, and DTOs. Do not add speculative auth or AI service methods.
+- `data/remote/*Api` (or equivalent service interfaces): declares only contract-backed relative paths, methods, query values, headers, and DTOs. The current auth routes are contracted; do not add speculative AI or other routes.
 - `data/remote/dto`: transport-only request/response types, separate from UI and SQLite/domain models. Define one reusable `ApiResponse<T>` for the six envelope fields, plus nullable `ApiMeta`/`PaginationMeta` types for documented metadata; keep `errors` flexible until its schema is specified. Keep wire names exact (`snake_case`) using explicit serializer field mappings when Java names are camelCase.
 - `data/repository`: owns async use-case calls, maps transport DTOs to domain/local models, decides local/remote coordination, and returns typed success/failure results. Activities, Fragments, adapters, and custom Views call repositories; they never call the HTTP client.
 

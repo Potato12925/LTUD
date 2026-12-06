@@ -1,6 +1,6 @@
 # Backend REST API v1 (current user-provided contract)
 
-This document records the Backend facts supplied by the user on 5 December 2026. It is the source of truth for Android integration until the Backend contract is explicitly updated. The Android integration itself is not verified as implemented. Do not access or assume a separate Backend repository.
+This document combines the 5 December 2026 Flask user-API brief with the auth handoff confirmed by the user on 6 December 2026 as its replacement for the earlier no-auth boundary. Android integration and live Backend availability require separate verification. Do not assume a separate Backend repository.
 
 ## Runtime and base URL
 
@@ -9,7 +9,7 @@ This document records the Backend facts supplied by the user on 5 December 2026.
 - A physical device must use the reachable IP address of the computer running Backend. Configure the URL in one central Android configuration source; never repeat or concatenate a host/base URL separately in endpoint methods.
 - Endpoint paths below are relative to the base URL. Do not add another `/api/v1` prefix.
 - This HTTP URL is for local development. Use HTTPS before exposing the app or Backend beyond the development network; do not weaken TLS validation or enable unrestricted cleartext traffic.
-- The current Backend API does not require JWT and has no login or registration endpoints. Do not attach a fabricated Bearer token or infer an authentication flow.
+- `/auth/me` and `/auth/logout` require an access Bearer token; `/auth/refresh` requires a refresh Bearer token. Public auth operations send no Bearer token.
 - POST and PATCH requests use `Content-Type: application/json`. Responses are JSON. Do not send multipart unless a future endpoint contract explicitly requires it.
 
 ## Current endpoints
@@ -49,6 +49,29 @@ Every current JSON response uses all six envelope fields:
 - On failure, `success` is false, `data` is null, and `meta` is null. The six envelope keys remain part of the response format.
 - Determine failure using both HTTP status and machine-readable `code`, never the human-readable `message`.
 
+## Authentication endpoints (6 December handoff)
+
+The user confirmed this handoff replaces the earlier statement that `/auth/*` and JWT were unavailable. These relative paths use the base URL above; do not duplicate `/api/v1`. Google/OAuth and social login remain outside the contract. Email OTP delivery is handled by Backend, not Android.
+
+| Method/path | Request | Success status/code and data |
+|---|---|---|
+| `POST /auth/register` | `full_name`, normalized `email`, unchanged `password`, nullable `university`, nullable `major` | 202 `OTP_SENT`: `challenge_id`, `expires_in`, `resend_after`; account not yet created |
+| `POST /auth/register/verify` | `challenge_id`, six-digit string `otp` | 201 `REGISTER_SUCCESS`: `user`; no session |
+| `POST /auth/otp/resend` | `challenge_id` | 202 `OTP_SENT`: new `challenge_id`, `expires_in`, `resend_after` |
+| `POST /auth/login` | `email`, `password` | 200 `LOGIN_SUCCESS`: `user`, `access_token`, `refresh_token`, `token_type` (`Bearer`), `expires_in`, `refresh_expires_in` |
+| `GET /auth/me` | access Bearer | 200 `SUCCESS`: `user` |
+| `POST /auth/refresh` | refresh Bearer; no body | 200 `TOKEN_REFRESHED`: new access and refresh token pair with TTLs |
+| `POST /auth/logout` | access Bearer; no body | 200 `LOGOUT_SUCCESS`: null data; revokes current session |
+| `POST /auth/password/forgot` | normalized `email` | 202 `PASSWORD_RESET_REQUESTED`: `challenge_id`, `expires_in`, `resend_after`; does not reveal account existence |
+| `POST /auth/password/verify` | `challenge_id`, six-digit string `otp` | 200 `OTP_VERIFIED`: short-lived single-use `reset_token`, `expires_in` |
+| `POST /auth/password/reset` | `reset_token`, `new_password` | 200 `PASSWORD_RESET_SUCCESS`: null data; revokes sessions |
+
+- The 7 December registration handoff requires `full_name` as before, email trimmed and lowercased, and password unchanged with 8–128 Unicode characters and at most 1024 UTF-8 bytes. No other password complexity rule is specified as a Backend constraint. `university` and `major` are optional nullable strings, each trimmed to at most 255 characters; blank values become JSON null. Unicode is supported. Do not truncate inputs. Send these fields only with the initial registration request; verification and resend continue sending only their documented challenge/OTP fields. Backend retains pending registration data across resend.
+- Login and refresh default TTLs are 900 and 604800 seconds if omitted; use returned positive values when present. Registration and resend challenge TTL/cooldown, and reset grant TTL, come from each response.
+- The safe `user` object returned by registration verification, login, and `/auth/me` uses the user field names in the section above, including nullable or absent `university` and `major`; `id` is opaque. Preserve absent fields when refreshing the account-specific local profile cache; explicit null clears the corresponding cached value. Registration verification does not create an authenticated session.
+- Registration errors include `OTP_INVALID`, `OTP_EXPIRED`, `OTP_ALREADY_USED`, `OTP_ATTEMPTS_EXCEEDED`, `EMAIL_ALREADY_EXISTS`, and `RATE_LIMITED` where applicable. Login uses 401 `INVALID_CREDENTIALS`; 401 protected-session codes include `UNAUTHORIZED`, `TOKEN_EXPIRED`, and `TOKEN_REVOKED`. 422 `VALIDATION_ERROR` may carry a field-to-string-list map. 429 may include `Retry-After`. The handoff does not enumerate reset-token failure codes or all status/code pairs; handle unknown codes generically.
+- Never reuse an old challenge after successful resend or a rotated refresh token. Retry a protected request at most once after eligible refresh; only replay a request known safe to repeat. Clear local session on definitive revocation, but retain it on transient transport failure.
+
 Known error status/code pairs:
 
 | HTTP status | `code` | Handling guidance |
@@ -62,7 +85,7 @@ Other status/code combinations, field-level error schema, successful HTTP status
 
 ## Contract boundaries and documented differences
 
-- This current contract supersedes prior documentation that described Spring Boot, a JWT-protected Backend, `/auth/*`, `/users/me`, PUT profile updates, Gemini proxy routes, multipart upload, camelCase wire fields, and AI-specific error codes. Those routes and behaviors are not available under the information supplied for the current Backend; do not call or implement them without a new explicit contract.
+- The 6 December handoff supersedes the older no-auth statement, while the 5 December user CRUD contract above remains documented. Spring Boot, `/users/me`, PUT profile updates, Gemini proxy routes, multipart upload, camelCase wire fields, and AI-specific error codes remain unconfirmed.
 - Earlier docs recorded SQL Server as the Backend database. The current Backend information confirms Flask but does not specify its database, so SQL Server must not be treated as verified current configuration.
-- Product requirements for login, registration, scanning/AI, diagnostics, tutor, and study remain product/UI designs. Backend endpoints, payloads, response shapes, auth, and retry semantics for those features are unresolved. Do not invent them or present mock results as Backend data.
+- Scanning/AI, diagnostics, tutor, and study remain product/UI designs without Backend contracts. Do not invent their endpoints or present mock results as Backend data.
 - Update this contract and related decisions when the user supplies an approved Backend change. Examples are not permission to create new endpoints or alter database/API schemas.

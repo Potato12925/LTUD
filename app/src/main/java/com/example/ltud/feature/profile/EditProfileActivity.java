@@ -184,7 +184,7 @@ public class EditProfileActivity extends AppCompatActivity {
             tvEditStudentMeta.setText(R.string.profile_edit_student_meta);
         } else {
             tvEditStudentMeta.setText(ProfileDisplayHelper.formatCompactAffiliation(
-                    schoolMajor, getString(R.string.profile_default_short_major)));
+                    schoolMajor, getString(R.string.profile_affiliation_missing)));
         }
     }
 

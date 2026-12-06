@@ -9,6 +9,7 @@ import android.view.View;
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
 import com.example.ltud.core.preferences.AppPreferences;
@@ -17,6 +18,7 @@ import com.example.ltud.core.security.BiometricAuthHelper;
 import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.PasswordVisibilityHelper;
 import com.example.ltud.core.ui.SystemBarInsets;
+import com.example.ltud.data.repository.AuthRepository;
 import com.example.ltud.feature.home.MainActivity;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
@@ -31,6 +33,8 @@ public class LoginActivity extends AppCompatActivity {
     private View btnSubmitLogin;
     private View cardLoginGoogle;
     private AuthSessionStore authSessionStore;
+    private AuthRepository authRepository;
+    private AuthActionViewModel authViewModel;
     private GoogleEduAuthManager googleEduAuthManager;
     private CancellationSignal biometricCancelSignal;
     private boolean isSubmitting;
@@ -41,9 +45,31 @@ public class LoginActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
         authSessionStore = new AuthSessionStore(getApplicationContext());
+        authRepository = AuthRepository.get(getApplicationContext());
+        authViewModel = new ViewModelProvider(this).get(AuthActionViewModel.class);
         googleEduAuthManager = new GoogleEduAuthManager();
         initViews();
         setupListeners();
+        authViewModel.state().observe(this, state -> {
+            if (state.phase == AuthActionViewModel.Phase.LOADING
+                    && state.action == AuthActionViewModel.Action.LOGIN) setSubmitting(true);
+            if (state.phase == AuthActionViewModel.Phase.COOLDOWN
+                    && state.action == AuthActionViewModel.Action.LOGIN) setSubmitting(true);
+            if (state.phase == AuthActionViewModel.Phase.IDLE) setSubmitting(false);
+            if (state.phase != AuthActionViewModel.Phase.FINISHED
+                    || state.action != AuthActionViewModel.Action.LOGIN || state.result == null) return;
+            AuthRepository.Result<?> result = state.result;
+            setSubmitting(false);
+            authViewModel.acknowledge();
+            if (result.isSuccess()) navigateToMainCleared();
+            else {
+                if (result.hasFieldError("email"))
+                    layoutEmail.setError(getString(R.string.auth_error_validation));
+                if (result.hasFieldError("password"))
+                    layoutPassword.setError(getString(R.string.auth_error_validation));
+                showMessage(AuthErrorText.forResult(result));
+            }
+        });
     }
 
     @Override
@@ -95,8 +121,13 @@ public class LoginActivity extends AppCompatActivity {
                 new BiometricAuthHelper.Callback() {
                     @Override
                     public void onSuccess(AuthSessionStore.SessionInfo session) {
-                        new AppPreferences(getApplicationContext()).clearSession();
-                        navigateToMainCleared();
+                        setSubmitting(true);
+                        authRepository.me(result -> {
+                            if (isDestroyed()) return;
+                            setSubmitting(false);
+                            if (result.isSuccess()) navigateToMainCleared();
+                            else showMessage(AuthErrorText.forResult(result));
+                        });
                     }
 
                     @Override
@@ -166,7 +197,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void continueAsGuest() {
-        authSessionStore.clearSession();
+        authRepository.signOutLocal();
         new AppPreferences(getApplicationContext()).selectGuest();
         navigateToMainCleared();
     }
@@ -200,7 +231,6 @@ public class LoginActivity extends AppCompatActivity {
         }
 
         setSubmitting(true);
-        showMessage(R.string.auth_service_unavailable);
-        setSubmitting(false);
+        authViewModel.login(email, password);
     }
 }

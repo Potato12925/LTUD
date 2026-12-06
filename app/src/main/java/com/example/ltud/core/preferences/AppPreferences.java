@@ -15,7 +15,10 @@ public final class AppPreferences {
     private static final String KEY_PROFILE_NAME = "profile_name";
     private static final String KEY_PROFILE_EMAIL = "profile_email";
     private static final String KEY_PROFILE_SCHOOL_MAJOR = "profile_school_major";
+    private static final String KEY_PROFILE_UNIVERSITY = "profile_university";
+    private static final String KEY_PROFILE_MAJOR = "profile_major";
     private static final String KEY_PROFILE_AVATAR_PATH = "profile_avatar_path";
+    private static final String KEY_PROFILE_OWNER = "profile_owner";
     private static final String KEY_GUEST_PROFILE_NAME = "guest_profile_name";
     private static final String KEY_GUEST_PROFILE_SCHOOL_MAJOR = "guest_profile_school_major";
     private static final String KEY_GUEST_PROFILE_AVATAR_PATH = "guest_profile_avatar_path";
@@ -93,7 +96,8 @@ public final class AppPreferences {
         if (isGuestSelected()) {
             return preferences.getString(KEY_GUEST_PROFILE_SCHOOL_MAJOR, fallback);
         }
-        return preferences.getString(KEY_PROFILE_SCHOOL_MAJOR, fallback);
+        return preferences.getString(KEY_PROFILE_SCHOOL_MAJOR,
+                preferences.contains(KEY_PROFILE_OWNER) ? "" : fallback);
     }
 
     @Nullable
@@ -133,12 +137,59 @@ public final class AppPreferences {
         } else {
             editor.putString(KEY_PROFILE_NAME, name)
                     .putString(KEY_PROFILE_EMAIL, email)
-                    .putString(KEY_PROFILE_SCHOOL_MAJOR, schoolMajor);
+                    .putString(KEY_PROFILE_SCHOOL_MAJOR, schoolMajor)
+                    .remove(KEY_PROFILE_UNIVERSITY).remove(KEY_PROFILE_MAJOR);
             if (avatarPath != null) {
                 editor.putString(KEY_PROFILE_AVATAR_PATH, avatarPath);
             }
         }
         editor.apply();
+    }
+
+    /** Keeps authenticated profile cache scoped to the backend user, never the guest profile. */
+    public void syncAuthenticatedProfile(@NonNull String userId, @Nullable String name,
+                                         @Nullable String email, boolean universityPresent,
+                                         @Nullable String university, boolean majorPresent,
+                                         @Nullable String major) {
+        SharedPreferences.Editor editor = preferences.edit();
+        String priorOwner = preferences.getString(KEY_PROFILE_OWNER, null);
+        boolean sameOwner = userId.equals(priorOwner);
+        if (!sameOwner) {
+            editor.remove(KEY_PROFILE_NAME).remove(KEY_PROFILE_EMAIL)
+                    .remove(KEY_PROFILE_SCHOOL_MAJOR).remove(KEY_PROFILE_UNIVERSITY)
+                    .remove(KEY_PROFILE_MAJOR).remove(KEY_PROFILE_AVATAR_PATH);
+        }
+        editor.putString(KEY_PROFILE_OWNER, userId);
+        if (name != null) editor.putString(KEY_PROFILE_NAME, name);
+        if (email != null) editor.putString(KEY_PROFILE_EMAIL, email);
+        String currentUniversity = sameOwner
+                ? preferences.getString(KEY_PROFILE_UNIVERSITY, null) : null;
+        String currentMajor = sameOwner ? preferences.getString(KEY_PROFILE_MAJOR, null) : null;
+        if (universityPresent) {
+            currentUniversity = university;
+            if (university == null) editor.remove(KEY_PROFILE_UNIVERSITY);
+            else editor.putString(KEY_PROFILE_UNIVERSITY, university);
+        }
+        if (majorPresent) {
+            currentMajor = major;
+            if (major == null) editor.remove(KEY_PROFILE_MAJOR);
+            else editor.putString(KEY_PROFILE_MAJOR, major);
+        }
+        if (universityPresent || majorPresent || !sameOwner) {
+            String combined = currentUniversity == null ? currentMajor
+                    : currentMajor == null ? currentUniversity
+                    : currentUniversity + " - " + currentMajor;
+            if (combined == null) editor.remove(KEY_PROFILE_SCHOOL_MAJOR);
+            else editor.putString(KEY_PROFILE_SCHOOL_MAJOR, combined);
+        }
+        editor.apply();
+    }
+
+    public void clearAuthenticatedProfile() {
+        preferences.edit().remove(KEY_PROFILE_OWNER).remove(KEY_PROFILE_NAME)
+                .remove(KEY_PROFILE_EMAIL).remove(KEY_PROFILE_SCHOOL_MAJOR)
+                .remove(KEY_PROFILE_UNIVERSITY).remove(KEY_PROFILE_MAJOR)
+                .remove(KEY_PROFILE_AVATAR_PATH).apply();
     }
 
     public static int normalizeDailyGoalMinutes(int minutes) {
