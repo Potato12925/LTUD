@@ -15,6 +15,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
 import com.example.ltud.core.ui.FormValidator;
@@ -22,6 +23,7 @@ import com.example.ltud.core.ui.PasswordVisibilityHelper;
 import com.example.ltud.core.ui.SimpleTextWatcher;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.core.ui.TextSpanHelper;
+import com.example.ltud.data.repository.AuthRepository;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
@@ -54,11 +56,14 @@ public class RegisterActivity extends AppCompatActivity {
     private View rootRegister;
     private TextInputLayout layoutName;
     private TextInputLayout layoutEmail;
+    private TextInputLayout layoutUniversity;
+    private TextInputLayout layoutMajor;
     private TextInputLayout layoutPassword;
     private TextInputLayout layoutConfirm;
     private TextInputEditText edtName;
     private TextInputEditText edtEmail;
-    private MaterialAutoCompleteTextView actvUniversityMajor;
+    private MaterialAutoCompleteTextView actvUniversity;
+    private TextInputEditText edtMajor;
     private TextInputEditText edtPassword;
     private TextInputEditText edtConfirm;
     private MaterialCheckBox checkTerms;
@@ -69,6 +74,8 @@ public class RegisterActivity extends AppCompatActivity {
     private ChecklistRow[] checklistRows;
     private View[] strengthSegments;
     private GoogleEduAuthManager googleEduAuthManager;
+    private boolean isSubmitting;
+    private AuthActionViewModel authViewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,11 +83,42 @@ public class RegisterActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_register);
         googleEduAuthManager = new GoogleEduAuthManager();
+        authViewModel = new ViewModelProvider(this).get(AuthActionViewModel.class);
         initViews();
         setupUniversityDropdown();
         setupListeners();
         updatePasswordStrength();
         updateConfirmMatchIndicator();
+        authViewModel.state().observe(this, state -> {
+            if (state.phase == AuthActionViewModel.Phase.LOADING
+                    && state.action == AuthActionViewModel.Action.REGISTER) setSubmitting(true);
+            if (state.phase == AuthActionViewModel.Phase.COOLDOWN
+                    && state.action == AuthActionViewModel.Action.REGISTER) setSubmitting(true);
+            if (state.phase == AuthActionViewModel.Phase.IDLE) setSubmitting(false);
+            if (state.phase != AuthActionViewModel.Phase.FINISHED
+                    || state.action != AuthActionViewModel.Action.REGISTER || state.result == null) return;
+            AuthRepository.Result<?> result = state.result;
+            setSubmitting(false);
+            authViewModel.acknowledge();
+            if (result.isSuccess() && result.value instanceof AuthRepository.Challenge) {
+                AuthFlowState.get().begin(AuthFlowState.Purpose.REGISTER,
+                        (AuthRepository.Challenge) result.value);
+                startActivity(OtpActivity.intent(this, AuthFlowState.Purpose.REGISTER));
+            } else {
+                if (result.hasFieldError("full_name"))
+                    layoutName.setError(getString(R.string.auth_error_validation));
+                if (result.hasFieldError("email"))
+                    layoutEmail.setError(getString(R.string.auth_error_validation));
+                if (result.hasFieldError("password"))
+                    layoutPassword.setError(getString(R.string.auth_error_validation));
+                if (result.hasFieldError("university"))
+                    layoutUniversity.setError(getString(R.string.auth_error_validation));
+                if (result.hasFieldError("major"))
+                    layoutMajor.setError(getString(R.string.auth_error_validation));
+                Snackbar.make(rootRegister, AuthErrorText.forResult(result),
+                        Snackbar.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void initViews() {
@@ -88,11 +126,14 @@ public class RegisterActivity extends AppCompatActivity {
         SystemBarInsets.applyToPadding(rootRegister);
         layoutName = findViewById(R.id.layoutRegisterName);
         layoutEmail = findViewById(R.id.layoutRegisterEmail);
+        layoutUniversity = findViewById(R.id.layoutRegisterUniversity);
+        layoutMajor = findViewById(R.id.layoutRegisterMajor);
         layoutPassword = findViewById(R.id.layoutRegisterPassword);
         layoutConfirm = findViewById(R.id.layoutRegisterConfirm);
         edtName = findViewById(R.id.edtRegisterName);
         edtEmail = findViewById(R.id.edtRegisterEmail);
-        actvUniversityMajor = findViewById(R.id.actvRegisterUniversityMajor);
+        actvUniversity = findViewById(R.id.actvRegisterUniversity);
+        edtMajor = findViewById(R.id.edtRegisterMajor);
         edtPassword = findViewById(R.id.edtRegisterPassword);
         edtConfirm = findViewById(R.id.edtRegisterConfirm);
         checkTerms = findViewById(R.id.checkRegisterTerms);
@@ -127,14 +168,14 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void setupUniversityDropdown() {
-        String[] options = getResources().getStringArray(R.array.auth_university_major_options);
+        String[] options = getResources().getStringArray(R.array.auth_university_options);
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_dropdown_item_1line, options);
-        actvUniversityMajor.setAdapter(adapter);
-        actvUniversityMajor.setOnItemClickListener((parent, view, position, id) -> {
+        actvUniversity.setAdapter(adapter);
+        actvUniversity.setOnItemClickListener((parent, view, position, id) -> {
             if (isCustomInputOption(position, options.length)) {
-                actvUniversityMajor.setText("", false);
-                actvUniversityMajor.requestFocus();
+                actvUniversity.setText("", false);
+                actvUniversity.requestFocus();
             }
         });
     }
@@ -254,11 +295,16 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void submitRegistration() {
+        if (isSubmitting) return;
         clearValidationErrors();
         String name = FormValidator.getTrimmedText(edtName);
         String email = FormValidator.getTrimmedText(edtEmail);
         String password = FormValidator.getRawText(edtPassword);
         String confirmation = FormValidator.getRawText(edtConfirm);
+        String university = AuthFormValidator.normalizeOptionalProfileField(
+                FormValidator.getRawText(actvUniversity));
+        String major = AuthFormValidator.normalizeOptionalProfileField(
+                FormValidator.getRawText(edtMajor));
 
         if (TextUtils.isEmpty(name)) {
             layoutName.setError(getString(R.string.auth_error_name_required));
@@ -286,18 +332,34 @@ public class RegisterActivity extends AppCompatActivity {
             edtConfirm.requestFocus();
             return;
         }
+        if (!AuthFormValidator.isValidOptionalProfileField(university)) {
+            layoutUniversity.setError(getString(R.string.auth_error_profile_field_too_long));
+            actvUniversity.requestFocus();
+            return;
+        }
+        if (!AuthFormValidator.isValidOptionalProfileField(major)) {
+            layoutMajor.setError(getString(R.string.auth_error_profile_field_too_long));
+            edtMajor.requestFocus();
+            return;
+        }
         if (!checkTerms.isChecked()) {
             tvTermsError.setVisibility(View.VISIBLE);
             checkTerms.requestFocus();
             return;
         }
-        Snackbar.make(rootRegister, R.string.auth_service_unavailable,
-                Snackbar.LENGTH_LONG).show();
+        authViewModel.register(name, email, password, university, major);
+    }
+
+    private void setSubmitting(boolean submitting) {
+        isSubmitting = submitting;
+        findViewById(R.id.btnSubmitRegister).setEnabled(!submitting);
     }
 
     private void clearValidationErrors() {
         layoutName.setError(null);
         layoutEmail.setError(null);
+        layoutUniversity.setError(null);
+        layoutMajor.setError(null);
         layoutPassword.setError(null);
         layoutConfirm.setError(null);
         tvTermsError.setVisibility(View.GONE);

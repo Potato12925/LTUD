@@ -1,5 +1,25 @@
 # Project status
 
+## Registration contract update — 7 December 2026 (local implementation verified)
+
+- Split the former combined register input into a university dropdown/free-text field and a separate major text field with the existing auth field styling. Both fields are optional, trimmed, checked to 255 Unicode characters, and sent as distinct nullable JSON fields on the initial registration request. Email normalization remains in `AuthRepository`; password acceptance now counts Unicode code points and enforces the 1024-byte UTF-8 limit without changing password content. Server `VALIDATION_ERROR` field keys map to the corresponding form inputs.
+- Login and `/auth/me` update the account-scoped profile cache from safe user `university` and `major` fields, preserving missing values and clearing explicit nulls. The profile display no longer substitutes sample school/major data for an authenticated account with no affiliation. Registration verification and OTP resend still send only challenge/OTP data and do not create a session.
+- `:app:compileDebugJavaWithJavac`, `:app:testDebugUnitTest` (47 tests, 0 failures), and `:app:compileDebugAndroidTestJavaWithJavac` passed offline. Instrumented fake-server tests were compiled but not run, and real Backend registration/OTP/profile behavior and device UI remain for manual testing.
+
+## Android 17 local Backend connection — 6 December 2026
+
+- Diagnosed the login timeout on the Pixel_7 Android 17 emulator: the app targets SDK 37 and lacked runtime `ACCESS_LOCAL_NETWORK`. A live `ApiClient` GET `/health` timed out at TCP connect before permission; the same test returned HTTP 200 and healthy data after granting it. The host's GET health and POST login validation responses were reachable, and the emulator app had INTERNET with no global proxy.
+- Declared `ACCESS_LOCAL_NETWORK` for debug builds and request it once when an Activity resumes for the configured local Backend. Added phase and elapsed-time Logcat diagnostics in `ApiClient` without logging request bodies, credentials, or tokens. Kept base URL and timeouts unchanged.
+- Verified debug install, four focused transport instrumented tests, permission prompt after revoke, and a successful app-UID TCP connection after granting through the prompt. A real login with an account was not tested. Automatic session restoration can start before the permission prompt on a cold launch; a transient failure then routes to login without clearing the stored session.
+
+## Auth API integration — 6 December 2026 (partial, live behavior unverified)
+
+- User confirmed that the supplied ten-endpoint auth handoff replaces the earlier no-auth boundary and corrected the password minimum to 8 characters (maximum 128). `API_CONTRACT.md` and ADR-011 now record this; existing user CRUD remains documented. Local Backend health returned HTTP 200; OPTIONS returned the documented method for all ten auth routes, and unauthenticated `GET /auth/me` returned 401 `UNAUTHORIZED`. Success payloads and unlisted error codes were not verified.
+- Added shared platform HTTP/JSON transport, async `AuthRepository`, Keystore-encrypted access/refresh token pair, single-flight refresh for `/auth/me`, guarded session restoration, local-first logout cleanup, and account-scoped profile cache. Public auth requests omit Bearer tokens; the refresh token is used only for refresh.
+- Connected manual registration, registration OTP verification/resend, login, forgot-password OTP, reset-password, current-user retrieval, refresh, and logout. Added minimal OTP and reset screens; preserved Google controls, guest entry, and unrelated screens. Registration's university/major field remains visible but is not sent by the documented register API.
+- Adjusted only auth-related copy needed for actual OTP behavior (recovery CTA, server-driven expiry note, password error) and disabled saved UI state for password/OTP inputs. Emulator HTTP is scoped to debug network security; release needs an HTTPS endpoint before deployment.
+- `:app:compileDebugJavaWithJavac`, `:app:assembleDebug`, `:app:testDebugUnitTest`, and `:app:lintDebug` passed with Android Studio JDK 25 and offline Gradle. The first lint run found a missing `includeSubdomains` attribute in the new debug network config; it was fixed and lint reran successfully. On Pixel_7 AVD, 14 new focused instrumentation tests passed for transport, OTP state, repository flows/concurrency, secure token-pair storage, and OTP/reset screen launch. A full device run before the last auth test addition had 3 unrelated pre-existing test failures (`CoreBaseAdapterTest` theme context, `SharedNavigationUiTest` assertion, `WelcomeActivityTest` missing `FLAG_ACTIVITY_NEW_TASK`); the auth tests passed. Real account/OTP delivery, server-side rotation/revocation, and complete manual UI navigation were not tested.
+
 ## Resource Directory Reorganization & Cleanup — 6 December 2026
 
 - Audited and reorganized `app/src/main/res/` without changing UI appearance or application logic:

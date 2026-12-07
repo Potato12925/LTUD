@@ -90,13 +90,16 @@
     <string name="auth_register_subtitle">Start mastering your courses with your AI Tutor.</string>
     <string name="auth_name_label">Full Name</string>
     <string name="auth_name_hint">Enter your full name</string>
-    <string name="auth_university_major_label">University &amp; Major</string>
-    <string name="auth_university_major_hint">Select university &amp; major (optional)</string>
-    <string-array name="auth_university_major_options">
-        <item>HUST - Computer Science</item>
-        <item>UET - Information Technology</item>
-        <item>HCMUS - Artificial Intelligence</item>
-        <item>NEU - Information Systems</item>
+    <string name="auth_university_label">University</string>
+    <string name="auth_university_hint">Select or enter university (optional)</string>
+    <string name="auth_major_label">Major</string>
+    <string name="auth_major_hint">Enter major (optional)</string>
+    <string name="auth_error_profile_field_too_long">Maximum 255 characters</string>
+    <string-array name="auth_university_options">
+        <item>HUST</item>
+        <item>UET</item>
+        <item>HCMUS</item>
+        <item>NEU</item>
         <item>Other (Custom)</item>
     </string-array>
     <string name="auth_confirm_password_label">Confirm Password</string>
@@ -109,7 +112,7 @@
     <string name="auth_req_lowercase">At least 1 lowercase letter (a–z)</string>
     <string name="auth_req_digit">At least 1 numeric digit (0–9)</string>
     <string name="auth_req_special">At least 1 special character (!@#$%^&amp;*)</string>
-    <string name="auth_error_password_requirements">Password does not meet all security requirements</string>
+    <string name="auth_error_password_requirements">Password must be 8–128 characters and at most 1024 UTF-8 bytes</string>
     <string name="auth_strength_default">Enter at least 8 characters</string>
     <string name="auth_strength_weak">Strength: Needs to be stronger</string>
     <string name="auth_strength_medium">Strength: Medium</string>
@@ -128,8 +131,8 @@
     <string name="auth_recovery_email_label">Registered or Student Email (.edu)</string>
     <string name="auth_recovery_email_note">We will send a verification code to this inbox.</string>
     <string name="auth_security_title">Information Security</string>
-    <string name="auth_security_note">The verification code is valid for 10 minutes. Check your Spam or Promotions folder if you don\'t see the email.</string>
-    <string name="auth_recovery_button">Send recovery link →</string>
+    <string name="auth_security_note">The code expiry will appear after sending. Check your Spam or Promotions folder if the email does not arrive.</string>
+    <string name="auth_recovery_button">Send verification code →</string>
     <string name="auth_support_link">Lost access to this email? Contact academic support</string>
     <string name="auth_remember_password">Remembered your password? </string>
     <string name="auth_back_to_login">Back to Sign In</string>
@@ -590,6 +593,7 @@
     <string name="profile_default_email">tri.nm@ptit.edu.vn</string>
     <string name="profile_default_school_major">PTIT - Information Technology</string>
     <string name="profile_default_short_major">IT • PTIT</string>
+    <string name="profile_affiliation_missing">University or major not provided</string>
     <string name="profile_edit_action">Edit</string>
     <plurals name="profile_stat_streak_days">
         <item quantity="one">%1$d day</item>
@@ -649,4 +653,31 @@
     <string name="profile_edit_error_school_required">Please enter university and major</string>
     <string name="profile_edit_avatar_updated">New avatar selected. Tap Save to apply.</string>
     <string name="profile_edit_avatar_error">Could not load selected avatar. Please try another image.</string>
+    <string name="auth_otp_title">Verify email</string>
+    <string name="auth_otp_description">Enter the six-digit code sent to your email.</string>
+    <string name="auth_otp_register_description">Enter the six-digit code to finish registration.</string>
+    <string name="auth_otp_recovery_description">If eligible, a six-digit code was sent to this email.</string>
+    <string name="auth_otp_hint">Verification code</string>
+    <string name="auth_otp_timer_initial">Checking code expiry</string>
+    <string name="auth_otp_remaining">Code expires in %1$02d:%2$02d</string>
+    <string name="auth_otp_expired">Code expired. Request a new one.</string>
+    <string name="auth_otp_verify">Verify code</string>
+    <string name="auth_otp_resend">Resend code</string>
+    <plurals name="auth_otp_resend_after"><item quantity="one">Resend in %1$d second</item><item quantity="other">Resend in %1$d seconds</item></plurals>
+    <string name="auth_reset_title">Reset password</string>
+    <string name="auth_reset_description">Enter a new password for your account.</string>
+    <string name="auth_reset_button">Save new password</string>
+    <string name="auth_error_otp_format">Enter exactly six digits</string>
+    <string name="auth_error_otp_invalid">Incorrect verification code</string>
+    <string name="auth_error_otp_expired">Code is no longer valid. Request a new one.</string>
+    <string name="auth_error_otp_attempts">Too many code attempts. Start again.</string>
+    <string name="auth_error_reset_expired">Password reset expired. Start again.</string>
+    <string name="auth_error_credentials">Incorrect email or password</string>
+    <string name="auth_error_email_exists">Email is already in use</string>
+    <string name="auth_error_rate_limited">Too many requests. Please try again later.</string>
+    <string name="auth_error_validation">Check the information and try again.</string>
+    <string name="auth_error_session_expired">Session expired. Please sign in again.</string>
+    <string name="auth_error_network">Could not connect or read the response. Try again.</string>
+    <string name="auth_error_generic">Could not complete the request. Try again.</string>
+    <string name="auth_error_logout_remote">Signed out on this device; server revocation could not be confirmed.</string>
 </resources>

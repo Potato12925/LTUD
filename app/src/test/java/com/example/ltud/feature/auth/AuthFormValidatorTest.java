@@ -64,13 +64,27 @@ public class AuthFormValidatorTest {
     }
 
     @Test
-    public void isValidNewPassword_enforcesAllChecklistRequirements() {
+    public void isValidNewPassword_acceptsEightTo128Characters() {
         assertFalse(AuthFormValidator.isValidNewPassword(null));
         assertFalse(AuthFormValidator.isValidNewPassword(""));
         assertFalse(AuthFormValidator.isValidNewPassword("1234567"));
-        assertFalse(AuthFormValidator.isValidNewPassword("12345678"));
-        assertFalse(AuthFormValidator.isValidNewPassword("Abcdefg1"));
+        assertTrue(AuthFormValidator.isValidNewPassword("12345678"));
+        assertTrue(AuthFormValidator.isValidNewPassword("Abcdefg1"));
         assertTrue(AuthFormValidator.isValidNewPassword("Abcdefg1!"));
+        assertFalse(AuthFormValidator.isValidNewPassword("a".repeat(129)));
+        assertTrue(AuthFormValidator.isValidNewPassword("😀".repeat(8)));
+        assertTrue(AuthFormValidator.isValidNewPassword(" aaaaaa "));
+        assertFalse(AuthFormValidator.isValidNewPassword("😀".repeat(129)));
+    }
+
+    @Test
+    public void optionalProfileFields_trimBlankAndCountUnicodeCodePoints() {
+        assertNull(AuthFormValidator.normalizeOptionalProfileField("  "));
+        assertEquals("Đại học Bách Khoa",
+                AuthFormValidator.normalizeOptionalProfileField("  Đại học Bách Khoa  "));
+        assertTrue(AuthFormValidator.isValidOptionalProfileField(null));
+        assertTrue(AuthFormValidator.isValidOptionalProfileField("😀".repeat(255)));
+        assertFalse(AuthFormValidator.isValidOptionalProfileField("😀".repeat(256)));
     }
 
     @Test

@@ -3,8 +3,8 @@
 This file defines the local security and permission rules.
 
 ## Backend authentication and transport
-- The current Backend contract in `docs/project/API_CONTRACT.md` is Flask REST/JSON and has no JWT requirement or login/registration endpoints. Do not attach Authorization headers, fabricate tokens, or wire auth UI to user CRUD as a substitute for authentication.
-- Auth, OTP, token refresh, logout, and session storage instructions apply only after an explicit Backend contract for those features exists. Until then, keep auth actions clearly unavailable; do not claim real login, OTP delivery, or secured sessions.
+- The confirmed Backend auth handoff in `docs/project/API_CONTRACT.md` specifies ten auth/OTP/JWT endpoints. Attach the access token only to protected requests and the refresh token only to refresh; never wire auth UI to user CRUD as a substitute.
+- Handle auth, OTP, refresh, logout, and session state per the exact contract. A compiled client alone does not prove Backend reachability, OTP delivery, or secured sessions.
 - The current emulator base URL is local-development HTTP. Keep it confined to local development. Before production or exposure beyond the development network, use HTTPS and normal certificate validation; never disable TLS checks or enable unrestricted cleartext traffic.
 - If Android's cleartext policy blocks the local development URL, allow only the necessary development host in debug configuration. Do not enable cleartext globally for release builds.
 - Keep the base URL in one central environment configuration. Never hardcode hosts per endpoint. Device builds use the Backend computer's reachable IP, configured centrally; do not commit a developer-specific LAN address as a shared setting.
@@ -12,9 +12,9 @@ This file defines the local security and permission rules.
 - Do not log authorization headers, passwords, OTPs, selected slide images, or personal prompts. Never commit local.properties, keys, tokens, or signing secrets.
 - No current Gemini/AI Backend endpoint is defined. Never ship Gemini keys in the APK; do not call direct Gemini or claim AI output is Backend data without an approved contract and credential design.
 
-## Authentication and secrets for a future secured API
-- If a future approved API introduces HTTPS Bearer tokens, follow its exact auth/refresh/revocation contract. Store tokens using approved Android Keystore-backed protection; inspect existing code/dependencies and do not add an outdated dependency automatically.
-- Refresh on 401 at most once only if the real refresh contract defines it; prevent loops. If refresh fails, route according to the approved session behavior while preserving correctly scoped offline data.
+## Authentication and secrets
+- Store current access/refresh tokens using the existing Android Keystore-backed protection. Do not add an outdated dependency automatically.
+- Refresh eligible protected requests at most once for `TOKEN_EXPIRED`; prevent loops. Clear on definitive revocation, but preserve the session on transient transport failure.
 - Guest is local/offline where the product uses that mode; do not fake cloud credentials or bypass future authorization. Guest-to-account migration needs an approved ownership/merge policy.
 - For APIs not implemented by Backend, use clearly labeled fakes only in tests/debug; never present them as live service results.
 

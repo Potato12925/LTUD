@@ -5,11 +5,13 @@ import android.text.TextUtils;
 import android.view.LayoutInflater;
 
 import androidx.annotation.NonNull;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.example.ltud.R;
 import com.example.ltud.core.base.BaseActivity;
 import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.SystemBarInsets;
+import com.example.ltud.data.repository.AuthRepository;
 import com.example.ltud.databinding.ActivityForgotPasswordBinding;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
@@ -20,6 +22,8 @@ public class ForgotPasswordActivity extends BaseActivity<ActivityForgotPasswordB
 
     private TextInputLayout layoutEmail;
     private TextInputEditText edtEmail;
+    private boolean isSubmitting;
+    private AuthActionViewModel authViewModel;
 
     @NonNull
     @Override
@@ -32,6 +36,32 @@ public class ForgotPasswordActivity extends BaseActivity<ActivityForgotPasswordB
         SystemBarInsets.applyToPadding(getBinding().rootForgotPassword);
         layoutEmail = getBinding().layoutRecoveryEmail;
         edtEmail = getBinding().edtRecoveryEmail;
+        authViewModel = new ViewModelProvider(this).get(AuthActionViewModel.class);
+    }
+
+    @Override protected void observeData() {
+        authViewModel.state().observe(this, state -> {
+            if (state.phase == AuthActionViewModel.Phase.LOADING
+                    && state.action == AuthActionViewModel.Action.FORGOT) setSubmitting(true);
+            if (state.phase == AuthActionViewModel.Phase.COOLDOWN
+                    && state.action == AuthActionViewModel.Action.FORGOT) setSubmitting(true);
+            if (state.phase == AuthActionViewModel.Phase.IDLE) setSubmitting(false);
+            if (state.phase != AuthActionViewModel.Phase.FINISHED
+                    || state.action != AuthActionViewModel.Action.FORGOT || state.result == null) return;
+            AuthRepository.Result<?> result = state.result;
+            setSubmitting(false);
+            authViewModel.acknowledge();
+            if (result.isSuccess() && result.value instanceof AuthRepository.Challenge) {
+                AuthFlowState.get().begin(AuthFlowState.Purpose.RECOVERY,
+                        (AuthRepository.Challenge) result.value);
+                startActivity(OtpActivity.intent(this, AuthFlowState.Purpose.RECOVERY));
+            } else {
+                if (result.hasFieldError("email"))
+                    layoutEmail.setError(getString(R.string.auth_error_validation));
+                Snackbar.make(getBinding().rootForgotPassword,
+                        AuthErrorText.forResult(result), Snackbar.LENGTH_LONG).show();
+            }
+        });
     }
 
     @Override
@@ -62,6 +92,7 @@ public class ForgotPasswordActivity extends BaseActivity<ActivityForgotPasswordB
     }
 
     private void submitRecovery() {
+        if (isSubmitting) return;
         layoutEmail.setError(null);
         String email = FormValidator.getTrimmedText(edtEmail);
         Integer emailError = AuthFormValidator.validateEmail(email);
@@ -70,7 +101,11 @@ public class ForgotPasswordActivity extends BaseActivity<ActivityForgotPasswordB
             edtEmail.requestFocus();
             return;
         }
-        Snackbar.make(getBinding().rootForgotPassword, R.string.auth_service_unavailable,
-                Snackbar.LENGTH_LONG).show();
+        authViewModel.forgot(email);
+    }
+
+    private void setSubmitting(boolean submitting) {
+        isSubmitting = submitting;
+        getBinding().btnSubmitRecovery.setEnabled(!submitting);
     }
 }

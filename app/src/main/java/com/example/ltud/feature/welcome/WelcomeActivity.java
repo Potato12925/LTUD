@@ -19,6 +19,7 @@ import androidx.core.view.ViewCompat;
 import com.example.ltud.R;
 import com.example.ltud.core.components.KnowledgeGraphData;
 import com.example.ltud.core.preferences.AppPreferences;
+import com.example.ltud.data.repository.AuthRepository;
 import com.example.ltud.core.ui.SystemBarInsets;
 import com.example.ltud.core.ui.TextSpanHelper;
 import com.example.ltud.databinding.ActivityWelcomeBinding;
@@ -129,6 +130,15 @@ public class WelcomeActivity extends AppCompatActivity {
             return true;
         }
         if (destination == EntryDestination.LOGIN) {
+            AuthRepository repository = AuthRepository.get(getApplicationContext());
+            if (repository.hasSession()) {
+                repository.me(result -> {
+                    if (isDestroyed()) return;
+                    if (result.isSuccess()) openGuestHome();
+                    else openLogin(true);
+                });
+                return true;
+            }
             openLogin(true);
             return true;
         }

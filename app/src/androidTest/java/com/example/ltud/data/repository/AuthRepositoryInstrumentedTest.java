@@ -1,0 +1,376 @@
+package com.example.ltud.data.repository;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.SharedPreferences;
+
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+
+import com.example.ltud.core.preferences.AppPreferences;
+import com.example.ltud.core.security.AuthSessionStore;
+import com.example.ltud.data.remote.ApiClient;
+import com.example.ltud.feature.auth.AuthFlowState;
+
+import org.json.JSONObject;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
+
+@RunWith(AndroidJUnit4.class)
+public class AuthRepositoryInstrumentedTest {
+    private static final String USER = "{\"id\":\"user-1\",\"full_name\":\"Student\","
+            + "\"email\":\"student@example.com\",\"auth_provider\":\"LOCAL\"}";
+    private static final String LOGIN = "{\"user\":" + USER + ",\"access_token\":\"old-access\","
+            + "\"refresh_token\":\"old-refresh\",\"token_type\":\"Bearer\","
+            + "\"expires_in\":900,\"refresh_expires_in\":604800}";
+    private static final String ROTATED = "{\"access_token\":\"new-access\","
+            + "\"refresh_token\":\"new-refresh\",\"expires_in\":900,"
+            + "\"refresh_expires_in\":604800}";
+
+    @Test public void registrationSerializesOptionalUnicodeFieldsAndNulls() throws Exception {
+        TestContext context = new TestContext();
+        AuthSessionStore store = new AuthSessionStore(context);
+        AtomicReference<JSONObject> sent = new AtomicReference<>();
+        AuthRepository repository = repository(context, store, connection -> {
+            try {
+                sent.set(new JSONObject(connection.written.toString("UTF-8")));
+            } catch (Exception error) { throw new AssertionError(error); }
+            return reply(202, "OTP_SENT",
+                    "{\"challenge_id\":\"challenge\",\"expires_in\":300,\"resend_after\":60}");
+        });
+        try {
+            assertTrue(AuthRepositoryInstrumentedTest.<AuthRepository.Challenge>await(callback ->
+                    repository.register("Student", " STUDENT@EXAMPLE.COM ", " pass word ",
+                            "  Đại học Bách Khoa  ", "  Công nghệ thông tin  ", callback)).isSuccess());
+            assertEquals("student@example.com", sent.get().getString("email"));
+            assertEquals(" pass word ", sent.get().getString("password"));
+            assertEquals("Đại học Bách Khoa", sent.get().getString("university"));
+            assertEquals("Công nghệ thông tin", sent.get().getString("major"));
+
+            assertTrue(AuthRepositoryInstrumentedTest.<AuthRepository.Challenge>await(callback ->
+                    repository.register("Student", "student@example.com", "password8",
+                            "  PTIT  ", " ", callback)).isSuccess());
+            assertEquals("PTIT", sent.get().getString("university"));
+            assertTrue(sent.get().isNull("major"));
+
+            assertTrue(AuthRepositoryInstrumentedTest.<AuthRepository.Challenge>await(callback ->
+                    repository.register("Student", "student@example.com", "password8",
+                            " ", " CNTT ", callback)).isSuccess());
+            assertTrue(sent.get().isNull("university"));
+            assertEquals("CNTT", sent.get().getString("major"));
+
+            assertTrue(AuthRepositoryInstrumentedTest.<AuthRepository.Challenge>await(callback ->
+                    repository.register("Student", "student@example.com", "password8",
+                            null, null, callback)).isSuccess());
+            assertTrue(sent.get().isNull("university"));
+            assertTrue(sent.get().isNull("major"));
+            assertNull(store.getTokenPair());
+        } finally { store.clearSession(); }
+    }
+
+    @Test public void loginAndMeKeepProfileFieldsScopedAndRespectNullAndMissing() throws Exception {
+        TestContext context = new TestContext();
+        AuthSessionStore store = new AuthSessionStore(context);
+        AppPreferences preferences = new AppPreferences(context);
+        AtomicInteger loginCount = new AtomicInteger();
+        AtomicInteger meCount = new AtomicInteger();
+        AuthRepository repository = repository(context, store, connection -> {
+            String path = connection.getURL().getPath();
+            if (path.endsWith("/login")) {
+                int index = loginCount.incrementAndGet();
+                String user = index == 1
+                        ? "{\"id\":\"user-1\",\"full_name\":\"Student\","
+                        + "\"university\":\"Đại học Bách Khoa\",\"major\":\"CNTT\"}"
+                        : "{\"id\":\"user-2\",\"full_name\":\"Other\"}";
+                return reply(200, "LOGIN_SUCCESS", "{\"user\":" + user
+                        + ",\"access_token\":\"access\",\"refresh_token\":\"refresh\","
+                        + "\"token_type\":\"Bearer\",\"expires_in\":900,"
+                        + "\"refresh_expires_in\":604800}");
+            }
+            if (meCount.incrementAndGet() == 1) {
+                return reply(200, "SUCCESS", "{\"user\":{\"id\":\"user-1\","
+                        + "\"university\":null}}");
+            }
+            return reply(200, "SUCCESS", "{\"user\":{\"id\":\"user-1\"}}");
+        });
+        try {
+            assertTrue(AuthRepositoryInstrumentedTest.<Void>await(callback ->
+                    repository.login("first@example.com", "password8", callback)).isSuccess());
+            assertEquals("CNTT • Đại học Bách Khoa",
+                    com.example.ltud.feature.profile.ProfileDisplayHelper.formatCompactAffiliation(
+                            preferences.getProfileSchoolMajor(""), ""));
+            assertTrue(AuthRepositoryInstrumentedTest.<Void>await(repository::me).isSuccess());
+            assertEquals("CNTT", preferences.getProfileSchoolMajor(""));
+            assertTrue(AuthRepositoryInstrumentedTest.<Void>await(repository::me).isSuccess());
+            assertEquals("CNTT", preferences.getProfileSchoolMajor(""));
+            assertTrue(AuthRepositoryInstrumentedTest.<Void>await(callback ->
+                    repository.login("second@example.com", "password8", callback)).isSuccess());
+            assertEquals("", preferences.getProfileSchoolMajor(""));
+        } finally { store.clearSession(); preferences.clearAuthenticatedProfile(); }
+    }
+
+    @Test public void registrationNeedsOtpAndDoesNotCreateSession() throws Exception {
+        TestContext context = new TestContext();
+        AuthSessionStore store = new AuthSessionStore(context);
+        AuthRepository repository = repository(context, store, connection -> {
+            String path = connection.getURL().getPath();
+            if (path.endsWith("/register")) return reply(202, "OTP_SENT",
+                    "{\"challenge_id\":\"challenge\",\"expires_in\":60,\"resend_after\":5}");
+            if (path.endsWith("/otp/resend")) return reply(202, "OTP_SENT",
+                    "{\"challenge_id\":\"new-challenge\",\"expires_in\":60,\"resend_after\":5}");
+            if (!connection.written.toString().contains("new-challenge"))
+                return reply(400, "OTP_INVALID", "null");
+            return reply(201, "REGISTER_SUCCESS", "{\"user\":" + USER + "}");
+        });
+        try {
+            AuthRepository.Result<AuthRepository.Challenge> start = await(callback ->
+                    repository.register("Student", "STUDENT@EXAMPLE.COM", "password8",
+                            null, null, callback));
+            assertTrue(start.isSuccess());
+            assertEquals("challenge", start.value.id);
+            assertNull(store.getTokenPair());
+            AuthFlowState flow = AuthFlowState.get();
+            flow.begin(AuthFlowState.Purpose.REGISTER, start.value);
+            AuthRepository.Result<Void> invalid = await(callback ->
+                    repository.verifyRegistration(flow.challengeId(), "000000", callback));
+            assertFalse(invalid.isSuccess());
+            assertEquals("OTP_INVALID", invalid.code);
+            AuthRepository.Result<AuthRepository.Challenge> resent = await(callback ->
+                    repository.resend(flow.challengeId(), callback));
+            assertTrue(resent.isSuccess());
+            flow.replaceChallenge(resent.value);
+            assertEquals("new-challenge", flow.challengeId());
+            AuthRepository.Result<Void> verified = await(callback ->
+                    repository.verifyRegistration(flow.challengeId(), "001234", callback));
+            assertTrue(verified.isSuccess());
+            assertNull(store.getTokenPair());
+        } finally { AuthFlowState.get().clear(); store.clearSession(); }
+    }
+
+    @Test public void failedLoginDoesNotBindCredential() throws Exception {
+        TestContext context = new TestContext();
+        AuthSessionStore store = new AuthSessionStore(context);
+        AuthRepository repository = repository(context, store, connection ->
+                reply(401, "INVALID_CREDENTIALS", "null"));
+        try {
+            AuthRepository.Result<Void> result = await(callback ->
+                    repository.login("student@example.com", "wrong-password", callback));
+            assertFalse(result.isSuccess());
+            assertEquals(401, result.status);
+            assertEquals("INVALID_CREDENTIALS", result.code);
+            assertNull(store.getTokenPair());
+        } finally { store.clearSession(); }
+    }
+
+    @Test public void concurrentExpiredMeCallsRotateOnceAndLogoutClearsBothTokens() throws Exception {
+        TestContext context = new TestContext();
+        AuthSessionStore store = new AuthSessionStore(context);
+        AtomicInteger refreshCount = new AtomicInteger();
+        AuthRepository repository = repository(context, store, connection -> {
+            String path = connection.getURL().getPath();
+            if (path.endsWith("/login")) return reply(200, "LOGIN_SUCCESS", LOGIN);
+            if (path.endsWith("/refresh")) {
+                refreshCount.incrementAndGet();
+                try { Thread.sleep(150); } catch (InterruptedException error) {
+                    Thread.currentThread().interrupt();
+                }
+                return reply(200, "TOKEN_REFRESHED", ROTATED);
+            }
+            if (path.endsWith("/me")) {
+                return "Bearer old-access".equals(connection.getRequestProperty("Authorization"))
+                        ? reply(401, "TOKEN_EXPIRED", "null")
+                        : reply(200, "SUCCESS", "{\"user\":" + USER + "}");
+            }
+            return reply(200, "LOGOUT_SUCCESS", "null");
+        });
+        try {
+            assertTrue(AuthRepositoryInstrumentedTest.<Void>await(callback ->
+                    repository.login("student@example.com", "password8",
+                    callback)).isSuccess());
+            CountDownLatch done = new CountDownLatch(2);
+            AtomicReference<AuthRepository.Result<Void>> first = new AtomicReference<>();
+            AtomicReference<AuthRepository.Result<Void>> second = new AtomicReference<>();
+            repository.me(result -> { first.set(result); done.countDown(); });
+            repository.me(result -> { second.set(result); done.countDown(); });
+            assertTrue(done.await(10, TimeUnit.SECONDS));
+            assertTrue(first.get().isSuccess());
+            assertTrue(second.get().isSuccess());
+            assertEquals(1, refreshCount.get());
+            assertEquals("new-access", store.getTokenPair().accessToken);
+            assertEquals("new-refresh", store.getTokenPair().refreshToken);
+            assertTrue(await(repository::logout).isSuccess());
+            assertNull(store.getTokenPair());
+        } finally { store.clearSession(); }
+    }
+
+    @Test public void recoveryRequiresVerifiedGrantAndClearsPriorSession() throws Exception {
+        TestContext context = new TestContext();
+        AuthSessionStore store = new AuthSessionStore(context);
+        AuthRepository repository = repository(context, store, connection -> {
+            String path = connection.getURL().getPath();
+            if (path.endsWith("/login")) return reply(200, "LOGIN_SUCCESS", LOGIN);
+            if (path.endsWith("/forgot")) return reply(202, "PASSWORD_RESET_REQUESTED",
+                    "{\"challenge_id\":\"recovery\",\"expires_in\":60,\"resend_after\":5}");
+            if (path.endsWith("/verify")) return reply(200, "OTP_VERIFIED",
+                    "{\"reset_token\":\"grant\",\"expires_in\":600}");
+            return reply(200, "PASSWORD_RESET_SUCCESS", "null");
+        });
+        try {
+            assertTrue(AuthRepositoryInstrumentedTest.<Void>await(callback ->
+                    repository.login("student@example.com", "password8",
+                    callback)).isSuccess());
+            assertNotNull(store.getTokenPair());
+            AuthRepository.Result<AuthRepository.Challenge> start = await(callback ->
+                    repository.forgot("student@example.com", callback));
+            assertEquals("recovery", start.value.id);
+            AuthRepository.Result<AuthRepository.ResetGrant> grant = await(callback ->
+                    repository.verifyRecovery(start.value.id, "001234", callback));
+            assertEquals("grant", grant.value.token);
+            assertTrue(AuthRepositoryInstrumentedTest.<Void>await(callback ->
+                    repository.reset(grant.value.token, "password8",
+                    callback)).isSuccess());
+            assertNull(store.getTokenPair());
+        } finally { store.clearSession(); }
+    }
+
+    @Test public void logoutDuringRefreshPreventsStaleSessionRestore() throws Exception {
+        TestContext context = new TestContext();
+        AuthSessionStore store = new AuthSessionStore(context);
+        CountDownLatch refreshStarted = new CountDownLatch(1);
+        CountDownLatch releaseRefresh = new CountDownLatch(1);
+        AuthRepository repository = repository(context, store, connection -> {
+            String path = connection.getURL().getPath();
+            if (path.endsWith("/login")) return reply(200, "LOGIN_SUCCESS", LOGIN);
+            if (path.endsWith("/refresh")) {
+                refreshStarted.countDown();
+                try { releaseRefresh.await(5, TimeUnit.SECONDS); }
+                catch (InterruptedException error) { Thread.currentThread().interrupt(); }
+                return reply(200, "TOKEN_REFRESHED", ROTATED);
+            }
+            if (path.endsWith("/me")) return reply(401, "TOKEN_EXPIRED", "null");
+            return reply(200, "LOGOUT_SUCCESS", "null");
+        });
+        try {
+            assertTrue(AuthRepositoryInstrumentedTest.<Void>await(callback ->
+                    repository.login("student@example.com", "password8", callback)).isSuccess());
+            CountDownLatch meDone = new CountDownLatch(1);
+            repository.me(result -> meDone.countDown());
+            assertTrue(refreshStarted.await(5, TimeUnit.SECONDS));
+            assertTrue(await(repository::logout).isSuccess());
+            assertNull(store.getTokenPair());
+            releaseRefresh.countDown();
+            assertTrue(meDone.await(5, TimeUnit.SECONDS));
+            assertNull(store.getTokenPair());
+        } finally {
+            releaseRefresh.countDown();
+            store.clearSession();
+        }
+    }
+
+    @Test public void refreshRateLimitKeepsSessionAndPreventsImmediateRetry() throws Exception {
+        TestContext context = new TestContext();
+        AuthSessionStore store = new AuthSessionStore(context);
+        AtomicInteger refreshCount = new AtomicInteger();
+        AuthRepository repository = repository(context, store, connection -> {
+            String path = connection.getURL().getPath();
+            if (path.endsWith("/login")) return reply(200, "LOGIN_SUCCESS", LOGIN);
+            if (path.endsWith("/me")) return reply(401, "TOKEN_EXPIRED", "null");
+            refreshCount.incrementAndGet();
+            return reply(429, "RATE_LIMITED", "null", "2");
+        });
+        try {
+            assertTrue(AuthRepositoryInstrumentedTest.<Void>await(callback ->
+                    repository.login("student@example.com", "password8", callback)).isSuccess());
+            assertFalse(AuthRepositoryInstrumentedTest.<Void>await(repository::me).isSuccess());
+            assertFalse(AuthRepositoryInstrumentedTest.<Void>await(repository::me).isSuccess());
+            assertEquals(1, refreshCount.get());
+            assertNotNull(store.getTokenPair());
+        } finally { store.clearSession(); }
+    }
+
+    private interface Invocation<T> { void invoke(AuthRepository.Callback<T> callback); }
+    private static <T> AuthRepository.Result<T> await(Invocation<T> invocation) throws Exception {
+        CountDownLatch done = new CountDownLatch(1);
+        AtomicReference<AuthRepository.Result<T>> result = new AtomicReference<>();
+        invocation.invoke(value -> { result.set(value); done.countDown(); });
+        assertTrue(done.await(10, TimeUnit.SECONDS));
+        return result.get();
+    }
+
+    private interface Responder { Reply respond(FakeConnection connection); }
+    private static AuthRepository repository(TestContext context, AuthSessionStore store,
+                                             Responder responder) {
+        ApiClient client = new ApiClient(url -> new FakeConnection(url, responder));
+        return new AuthRepository(client, store, new AppPreferences(context));
+    }
+
+    private static Reply reply(int status, String code, String data) {
+        return reply(status, code, data, null);
+    }
+    private static Reply reply(int status, String code, String data, String retryAfter) {
+        return new Reply(status, "{\"success\":" + (status < 400) + ",\"code\":\""
+                + code + "\",\"message\":\"test\",\"data\":" + data
+                + ",\"errors\":null,\"meta\":null}", retryAfter);
+    }
+    private static final class Reply {
+        final int status;
+        final byte[] body;
+        final String retryAfter;
+        Reply(int status, String body, String retryAfter) {
+            this.status = status;
+            this.body = body.getBytes(StandardCharsets.UTF_8);
+            this.retryAfter = retryAfter;
+        }
+    }
+    private static final class FakeConnection extends HttpURLConnection {
+        private final Responder responder;
+        private Reply reply;
+        private final ByteArrayOutputStream written = new ByteArrayOutputStream();
+        FakeConnection(URL url, Responder responder) { super(url); this.responder = responder; }
+        private Reply response() {
+            if (reply == null) reply = responder.respond(this);
+            return reply;
+        }
+        @Override public void disconnect() { }
+        @Override public boolean usingProxy() { return false; }
+        @Override public void connect() { }
+        @Override public int getResponseCode() { return response().status; }
+        @Override public InputStream getInputStream() {
+            return new ByteArrayInputStream(response().body);
+        }
+        @Override public InputStream getErrorStream() {
+            return new ByteArrayInputStream(response().body);
+        }
+        @Override public OutputStream getOutputStream() { return written; }
+        @Override public String getHeaderField(String name) {
+            return "Retry-After".equals(name) ? response().retryAfter : null;
+        }
+    }
+
+    private static final class TestContext extends ContextWrapper {
+        private final String suffix = "auth_api_test_" + System.nanoTime();
+        TestContext() { super(InstrumentationRegistry.getInstrumentation().getTargetContext()); }
+        @Override public Context getApplicationContext() { return this; }
+        @Override public SharedPreferences getSharedPreferences(String name, int mode) {
+            return super.getSharedPreferences(suffix + name, mode);
+        }
+    }
+}

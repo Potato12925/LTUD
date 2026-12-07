@@ -11,6 +11,8 @@ import androidx.annotation.Nullable;
 
 import java.nio.charset.StandardCharsets;
 import java.security.KeyStore;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import javax.crypto.Cipher;
 import javax.crypto.KeyGenerator;
@@ -38,6 +40,23 @@ public final class AuthSessionStore {
     private static final String KEY_ENCRYPTED_TOKEN = "auth_encrypted_token";
     private static final String KEY_TOKEN_IV = "auth_token_iv";
     private static final String KEY_BIOMETRIC_ENABLED = "auth_biometric_enabled";
+    private static final String KEY_ENCRYPTED_PAIR = "auth_encrypted_pair";
+    private static final String KEY_PAIR_IV = "auth_pair_iv";
+
+    public static final class TokenPair {
+        @NonNull public final String accessToken;
+        @NonNull public final String refreshToken;
+        public final long accessExpiresAt;
+        public final long refreshExpiresAt;
+
+        public TokenPair(@NonNull String accessToken, @NonNull String refreshToken,
+                         long accessExpiresAt, long refreshExpiresAt) {
+            this.accessToken = accessToken;
+            this.refreshToken = refreshToken;
+            this.accessExpiresAt = accessExpiresAt;
+            this.refreshExpiresAt = refreshExpiresAt;
+        }
+    }
 
     public static final class SessionInfo {
         @NonNull
@@ -69,6 +88,11 @@ public final class AuthSessionStore {
         void putString(@NonNull String key, @Nullable String value);
         void putBoolean(@NonNull String key, boolean value);
         void removeAll();
+        default boolean putPair(String iv, String cipher) {
+            putString(KEY_PAIR_IV, iv);
+            putString(KEY_ENCRYPTED_PAIR, cipher);
+            return true;
+        }
     }
 
     public interface TokenProtector {
@@ -129,7 +153,66 @@ public final class AuthSessionStore {
         return true;
     }
 
+    public synchronized boolean saveTokenPair(@NonNull SessionInfo user,
+                                              @NonNull TokenPair pair) {
+        if (user.userId.isEmpty() || pair.accessToken.isEmpty() || pair.refreshToken.isEmpty()) {
+            return false;
+        }
+        try {
+            JSONObject payload = new JSONObject()
+                    .put("user_id", user.userId)
+                    .put("access", pair.accessToken)
+                    .put("refresh", pair.refreshToken)
+                    .put("access_expires_at", pair.accessExpiresAt)
+                    .put("refresh_expires_at", pair.refreshExpiresAt);
+            ProtectedPayload encrypted = protector.protect(payload.toString());
+            if (encrypted == null) return false;
+            store.putString(KEY_USER_ID, user.userId);
+            store.putString(KEY_EMAIL, user.email);
+            store.putString(KEY_DISPLAY_NAME, user.displayName);
+            store.putString(KEY_PROVIDER, user.provider);
+            return store.putPair(encrypted.ivBase64, encrypted.cipherBase64);
+        } catch (JSONException ignored) {
+            return false;
+        }
+    }
+
+    @Nullable
+    public synchronized TokenPair getTokenPair() {
+        String iv = store.getString(KEY_PAIR_IV);
+        String cipher = store.getString(KEY_ENCRYPTED_PAIR);
+        if (iv == null || cipher == null) return null;
+        String raw = protector.unprotect(new ProtectedPayload(iv, cipher));
+        if (raw == null) return null;
+        try {
+            JSONObject payload = new JSONObject(raw);
+            if (!payload.optString("user_id").equals(store.getString(KEY_USER_ID))) return null;
+            String access = payload.optString("access");
+            String refresh = payload.optString("refresh");
+            if (access.isEmpty() || refresh.isEmpty()) return null;
+            return new TokenPair(access, refresh,
+                    payload.optLong("access_expires_at"), payload.optLong("refresh_expires_at"));
+        } catch (JSONException ignored) {
+            return null;
+        }
+    }
+
+    @Nullable
+    public synchronized SessionInfo getTokenUser() {
+        if (getTokenPair() == null) return null;
+        return new SessionInfo(store.getString(KEY_USER_ID),
+                valueOrEmpty(store.getString(KEY_EMAIL)),
+                valueOrEmpty(store.getString(KEY_DISPLAY_NAME)),
+                valueOrEmpty(store.getString(KEY_PROVIDER)));
+    }
+
+    private static String valueOrEmpty(@Nullable String value) {
+        return value == null ? "" : value;
+    }
+
     public boolean hasBoundCredential() {
+        if (store.getString(KEY_ENCRYPTED_PAIR) != null) return getTokenPair() != null;
+        if (getTokenPair() != null) return true;
         String userId = store.getString(KEY_USER_ID);
         String iv = store.getString(KEY_TOKEN_IV);
         String cipher = store.getString(KEY_ENCRYPTED_TOKEN);
@@ -140,6 +223,9 @@ public final class AuthSessionStore {
 
     @Nullable
     public SessionInfo getActiveSession() {
+        if (store.getString(KEY_ENCRYPTED_PAIR) != null) return getTokenUser();
+        SessionInfo tokenUser = getTokenUser();
+        if (tokenUser != null) return tokenUser;
         if (!hasBoundCredential()) {
             return null;
         }
@@ -172,7 +258,7 @@ public final class AuthSessionStore {
         store.putBoolean(KEY_BIOMETRIC_ENABLED, enabled);
     }
 
-    public void clearSession() {
+    public synchronized void clearSession() {
         store.removeAll();
     }
 
@@ -207,6 +293,12 @@ public final class AuthSessionStore {
         @Override
         public void removeAll() {
             prefs.edit().clear().apply();
+        }
+
+        @Override
+        public boolean putPair(String iv, String cipher) {
+            return prefs.edit().putString(KEY_PAIR_IV, iv)
+                    .putString(KEY_ENCRYPTED_PAIR, cipher).commit();
         }
     }
 
