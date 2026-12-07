@@ -34,6 +34,9 @@ import java.util.concurrent.ExecutionException;
 public final class AuthRepository {
     private static final String TAG = "LearnGraphAuth";
     public interface Callback<T> { void onResult(Result<T> result); }
+    public interface AuthorizedMapper<T> {
+        Result<T> map(ApiResponse<Object> response) throws JSONException;
+    }
 
     public static final class Result<T> {
         @Nullable public final T value;
@@ -52,10 +55,10 @@ public final class AuthRepository {
         }
         public boolean isSuccess() { return code == null; }
         public boolean hasFieldError(String field) { return fields.contains(field); }
-        static <T> Result<T> ok(@Nullable T value) {
+        public static <T> Result<T> ok(@Nullable T value) {
             return new Result<>(value, null, 0, 0, Collections.emptySet());
         }
-        static <T> Result<T> fail(String code, int status, int retryAfter) {
+        public static <T> Result<T> fail(String code, int status, int retryAfter) {
             return new Result<>(null, code, status, retryAfter, Collections.emptySet());
         }
     }
@@ -137,7 +140,7 @@ public final class AuthRepository {
     private static JSONObject body(String key, String value) throws JSONException {
         return new JSONObject().put(key, value);
     }
-    private static <T> Result<T> unexpected(ApiResponse<Object> response) {
+    public static <T> Result<T> unexpected(ApiResponse<Object> response) {
         Set<String> fields = new HashSet<>();
         if (response.status == 422 && "VALIDATION_ERROR".equals(response.code)
                 && response.errors instanceof JSONObject) {
@@ -368,33 +371,53 @@ public final class AuthRepository {
         }, callback);
     }
 
-    public void me(Callback<Void> callback) {
-        execute(() -> {
-            AuthSessionStore.TokenPair pair = session.getTokenPair();
+    public <T> void executeAuthorized(@NonNull String method, @NonNull String path,
+                                      @Nullable JSONObject body, @NonNull AuthorizedMapper<T> mapper,
+                                      @NonNull Callback<T> callback) {
+        execute(() -> callAuthorized(method, path, body, mapper), callback);
+    }
+
+    private <T> Result<T> callAuthorized(@NonNull String method, @NonNull String path,
+                                         @Nullable JSONObject body, @NonNull AuthorizedMapper<T> mapper)
+            throws IOException, JSONException {
+        AuthSessionStore.TokenPair pair = session.getTokenPair();
+        if (pair == null) return Result.fail("UNAUTHORIZED", 401, 0);
+        boolean refreshed = false;
+        if (System.currentTimeMillis() >= pair.accessExpiresAt) {
+            if (!refreshIfCurrent(pair.accessToken))
+                return Result.fail("REFRESH_FAILED", 0, 0);
+            refreshed = true;
+            pair = session.getTokenPair();
             if (pair == null) return Result.fail("UNAUTHORIZED", 401, 0);
-            boolean refreshed = false;
-            if (System.currentTimeMillis() >= pair.accessExpiresAt) {
-                if (!refreshIfCurrent(pair.accessToken))
-                    return Result.fail("REFRESH_FAILED", 0, 0);
-                refreshed = true;
-                pair = session.getTokenPair();
-                if (pair == null) return Result.fail("UNAUTHORIZED", 401, 0);
+        }
+        ApiResponse<Object> response = client.call(method, path, body, pair.accessToken);
+        if (!refreshed && response.status == 401 && "TOKEN_EXPIRED".equals(response.code)
+                && refreshIfCurrent(pair.accessToken)) {
+            pair = session.getTokenPair();
+            if (pair == null) return Result.fail("UNAUTHORIZED", 401, 0);
+            response = client.call(method, path, body, pair.accessToken);
+        }
+        if (response.status == 401 && ("TOKEN_REVOKED".equals(response.code)
+                || "UNAUTHORIZED".equals(response.code))) {
+            synchronized (sessionLock) {
+                AuthSessionStore.TokenPair current = session.getTokenPair();
+                if (current != null && current.accessToken.equals(pair.accessToken))
+                    signOutLocalLocked();
             }
-            ApiResponse<Object> response = client.call("GET", "/auth/me", null, pair.accessToken);
-            if (!refreshed && response.status == 401 && "TOKEN_EXPIRED".equals(response.code)
-                    && refreshIfCurrent(pair.accessToken)) {
-                pair = session.getTokenPair();
-                if (pair == null) return Result.fail("UNAUTHORIZED", 401, 0);
-                response = client.call("GET", "/auth/me", null, pair.accessToken);
-            }
-            if (response.status == 401 && ("TOKEN_REVOKED".equals(response.code)
-                    || "UNAUTHORIZED".equals(response.code))) {
-                synchronized (sessionLock) {
-                    AuthSessionStore.TokenPair current = session.getTokenPair();
-                    if (current != null && current.accessToken.equals(pair.accessToken))
-                        signOutLocalLocked();
-                }
-            }
+        }
+        return mapper.map(response);
+    }
+
+    public Object getSessionLock() { return sessionLock; }
+
+    @Nullable
+    public String getCurrentAccessUserId() {
+        AuthSessionStore.SessionInfo info = session.getTokenUser();
+        return info == null ? null : info.userId;
+    }
+
+    public void me(Callback<Void> callback) {
+        executeAuthorized("GET", "/auth/me", null, response -> {
             if (!response.is(200, "SUCCESS")) return unexpected(response);
             JSONObject data = response.objectData();
             JSONObject user = data == null ? null : data.optJSONObject("user");

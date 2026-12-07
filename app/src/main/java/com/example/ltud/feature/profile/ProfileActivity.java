@@ -19,7 +19,10 @@ import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.security.AuthSessionStore;
+import com.example.ltud.data.repository.AnalyticsRepository;
 import com.example.ltud.data.repository.AuthRepository;
+import com.example.ltud.data.repository.ProfileRepository;
+import com.example.ltud.feature.auth.AuthErrorText;
 import android.widget.Toast;
 import com.example.ltud.core.security.BiometricAuthHelper;
 import com.example.ltud.core.ui.LocaleHelper;
@@ -63,6 +66,12 @@ public class ProfileActivity extends AppCompatActivity {
 
     private AppPreferences appPreferences;
     private AuthSessionStore authSessionStore;
+    private AuthRepository authRepository;
+    private ProfileRepository profileRepository;
+    private AnalyticsRepository analyticsRepository;
+    private int currentStreakDays = SAMPLE_STREAK_DAYS;
+    private int currentMasteryPercent = SAMPLE_MASTERY_PERCENT;
+    private int currentConceptsCount = SAMPLE_CONCEPTS_COUNT;
     private boolean suppressSwitchCallbacks;
 
     private final ActivityResultLauncher<Intent> editProfileLauncher =
@@ -81,10 +90,20 @@ public class ProfileActivity extends AppCompatActivity {
         setContentView(R.layout.activity_profile);
         appPreferences = new AppPreferences(getApplicationContext());
         authSessionStore = new AuthSessionStore(getApplicationContext());
+        authRepository = AuthRepository.get(getApplicationContext());
+        profileRepository = new ProfileRepository(getApplicationContext());
+        analyticsRepository = new AnalyticsRepository(getApplicationContext());
         initViews();
         headerProfile.applyTopBarInsets();
         setupData();
         setupListeners();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        renderProfileHeader();
+        syncRemoteProfileAndStats();
     }
 
     private void initViews() {
@@ -134,11 +153,36 @@ public class ProfileActivity extends AppCompatActivity {
         );
 
         tvProfileStreakValue.setText(getResources().getQuantityString(
-                R.plurals.profile_stat_streak_days, SAMPLE_STREAK_DAYS, SAMPLE_STREAK_DAYS));
+                R.plurals.profile_stat_streak_days, currentStreakDays, currentStreakDays));
         tvProfileMasteryValue.setText(
-                getString(R.string.profile_stat_mastery_value, SAMPLE_MASTERY_PERCENT));
+                getString(R.string.profile_stat_mastery_value, currentMasteryPercent));
         tvProfileConceptsValue.setText(
-                getString(R.string.profile_stat_concepts_value, SAMPLE_CONCEPTS_COUNT));
+                getString(R.string.profile_stat_concepts_value, currentConceptsCount));
+    }
+
+    private void syncRemoteProfileAndStats() {
+        if (appPreferences.isGuestSelected() || !authRepository.hasSession()) {
+            return;
+        }
+        profileRepository.fetchProfile(result -> {
+            if (isFinishing() || isDestroyed()) {
+                return;
+            }
+            if (result.isSuccess()) {
+                renderProfileHeader();
+            } else {
+                Toast.makeText(this, R.string.profile_load_failed, Toast.LENGTH_SHORT).show();
+            }
+        });
+        analyticsRepository.fetchOverview(null, result -> {
+            if (isFinishing() || isDestroyed() || !result.isSuccess() || result.value == null) {
+                return;
+            }
+            currentStreakDays = result.value.currentStreakDays;
+            currentMasteryPercent = (int) Math.round(result.value.averageRetentionPercent);
+            currentConceptsCount = result.value.reviewedConceptsCount;
+            renderProfileHeader();
+        });
     }
 
     private void renderDailyGoalBadge() {
@@ -245,14 +289,14 @@ public class ProfileActivity extends AppCompatActivity {
     private void shareProfileSummary() {
         String name = appPreferences.getProfileName(getString(R.string.profile_default_name));
         String streakText = getResources().getQuantityString(
-                R.plurals.profile_stat_streak_days, SAMPLE_STREAK_DAYS, SAMPLE_STREAK_DAYS);
+                R.plurals.profile_stat_streak_days, currentStreakDays, currentStreakDays);
         String summary = getString(
                 R.string.profile_share_text_format,
                 name,
                 loadCompactAffiliation(),
                 streakText,
-                SAMPLE_MASTERY_PERCENT,
-                SAMPLE_CONCEPTS_COUNT
+                currentMasteryPercent,
+                currentConceptsCount
         );
 
         Intent sendIntent = new Intent(Intent.ACTION_SEND);
