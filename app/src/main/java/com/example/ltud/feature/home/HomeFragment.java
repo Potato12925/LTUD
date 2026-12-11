@@ -14,9 +14,14 @@ import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
+import com.example.ltud.core.components.GlobalSearchDialog;
 import com.example.ltud.core.components.KnowledgeGraph2DView;
 import com.example.ltud.core.components.KnowledgeGraphData;
 import com.example.ltud.core.components.KnowledgeGraphFullscreenDialog;
+import com.example.ltud.core.preferences.AppPreferences;
+import com.example.ltud.data.remote.dto.SubjectDto;
+import com.example.ltud.data.repository.AuthRepository;
+import com.example.ltud.data.repository.SubjectRepository;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
 import com.example.ltud.feature.scanner.SlideScannerActivity;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
@@ -38,6 +43,9 @@ public final class HomeFragment extends Fragment {
     private View fabScanSlide;
     private KnowledgeGraphData.GraphData currentGraphData;
     private Dialog fullscreenGraphDialog;
+    private AppPreferences appPreferences;
+    private AuthRepository authRepository;
+    private SubjectRepository subjectRepository;
 
     public HomeFragment() {
         super(R.layout.fragment_home);
@@ -46,6 +54,9 @@ public final class HomeFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        appPreferences = new AppPreferences(requireContext().getApplicationContext());
+        authRepository = AuthRepository.get(requireContext().getApplicationContext());
+        subjectRepository = new SubjectRepository(requireContext().getApplicationContext());
         initViews(view);
         setupData();
         setupListeners();
@@ -66,7 +77,33 @@ public final class HomeFragment extends Fragment {
         fabScanSlide = view.findViewById(R.id.fabScanSlide);
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (isRemoteSessionActive()) {
+            loadRemoteDashboardSubjects();
+        }
+    }
+
     private void setupData() {
+        currentGraphData = MockHomeMiniGraphData.getDefaultGraph(requireContext());
+        miniGraphView.setGraphData(currentGraphData);
+        if (isRemoteSessionActive()) {
+            renderEmptyRemoteSubjects();
+            loadRemoteDashboardSubjects();
+            return;
+        }
+        renderSampleSubjects();
+    }
+
+    private boolean isRemoteSessionActive() {
+        return appPreferences != null
+                && authRepository != null
+                && !appPreferences.isGuestSelected()
+                && authRepository.hasSession();
+    }
+
+    private void renderSampleSubjects() {
         String[] titles = getResources().getStringArray(R.array.home_subject_titles);
         String[] gpas = getResources().getStringArray(R.array.home_subject_gpas);
         int[] coverages = getResources().getIntArray(R.array.home_subject_coverages);
@@ -77,19 +114,49 @@ public final class HomeFragment extends Fragment {
         layoutSubjects.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (int i = 0; i < count; i++) {
-            layoutSubjects.addView(createSubjectCard(inflater, titles[i], gpas[i], coverages[i]));
+            layoutSubjects.addView(createSubjectCard(
+                    inflater, titles[i], getString(R.string.home_subject_gpa_format, gpas[i]), coverages[i]));
         }
+    }
 
-        // Temporary mock payload; replace with mapped backend MiniGraphData response when API is wired.
-        currentGraphData = MockHomeMiniGraphData.getDefaultGraph(requireContext());
-        miniGraphView.setGraphData(currentGraphData);
+    private void renderEmptyRemoteSubjects() {
+        btnManageSubjects.setText(getString(R.string.home_subjects_manage, 0));
+        layoutSubjects.removeAllViews();
+    }
+
+    private void loadRemoteDashboardSubjects() {
+        if (subjectRepository == null) {
+            return;
+        }
+        subjectRepository.listSubjects(1, 5, null, "updated_at_desc", result -> {
+            if (!isAdded() || layoutSubjects == null || btnManageSubjects == null) {
+                return;
+            }
+            if (!result.isSuccess() || result.value == null) {
+                return;
+            }
+            int total = result.value.summary != null
+                    ? result.value.summary.totalSubjects
+                    : result.value.subjects.size();
+            btnManageSubjects.setText(getString(R.string.home_subjects_manage, total));
+            layoutSubjects.removeAllViews();
+            LayoutInflater inflater = LayoutInflater.from(requireContext());
+            for (SubjectDto subject : result.value.subjects) {
+                String subtitle = subject.code != null && !subject.code.trim().isEmpty()
+                        ? subject.code.trim()
+                        : getString(R.string.subject_meta_summary,
+                                subject.documentCount, subject.gapCount);
+                layoutSubjects.addView(createSubjectCard(
+                        inflater, subject.name, subtitle, subject.coveragePercent));
+            }
+        });
     }
 
     @NonNull
     private View createSubjectCard(
             @NonNull LayoutInflater inflater,
             @NonNull String subjectTitle,
-            @NonNull String gpa,
+            @NonNull String subtitle,
             int coverage
     ) {
         View itemView = inflater.inflate(R.layout.item_home_subject, layoutSubjects, false);
@@ -99,7 +166,7 @@ public final class HomeFragment extends Fragment {
         LinearProgressIndicator progressBar = itemView.findViewById(R.id.progressSubjectCoverage);
 
         tvTitle.setText(subjectTitle);
-        tvGpa.setText(getString(R.string.home_subject_gpa_format, gpa));
+        tvGpa.setText(subtitle);
         tvPercent.setText(getString(R.string.home_subject_percent_format, coverage));
         progressBar.setProgress(coverage);
 
@@ -122,7 +189,11 @@ public final class HomeFragment extends Fragment {
                 MainActivity.withHost(this, MainActivity::openMicroSession));
 
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerHome);
-        headerHome.setOnActionClickListener(v -> showInDevelopmentMessage());
+        headerHome.setOnActionClickListener(v -> GlobalSearchDialog.show(
+                requireContext(),
+                (subjectId, subjectName) -> MainActivity.withHost(
+                        this, host -> host.openKnowledgeGraph(subjectName))
+        ));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerHome);
 
         miniGraphView.setOnNodeSelectedListener(node -> {

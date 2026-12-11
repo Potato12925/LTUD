@@ -680,4 +680,62 @@
     <string name="auth_error_network">Could not connect or read the response. Try again.</string>
     <string name="auth_error_generic">Could not complete the request. Try again.</string>
     <string name="auth_error_logout_remote">Signed out on this device; server revocation could not be confirmed.</string>
+    <string name="auth_error_forbidden">You do not have permission for this action.</string>
+    <string name="auth_error_not_found">The requested item was not found.</string>
+    <string name="auth_error_duplicate_code">This subject code already exists.</string>
+
+    <!-- Profile Sync & Analytics -->
+    <string name="profile_load_failed">Could not load your profile from the server.</string>
+    <string name="profile_save_failed">Could not save profile updates to the server.</string>
+    <string name="analytics_retention_percent">%1$d%%</string>
+    <string name="analytics_weak_accuracy">%1$s • Accuracy %2$d%% (%3$d/%4$d)</string>
+    <string name="analytics_weak_empty">No weak concepts detected yet.</string>
+    <string name="analytics_streak_summary">%1$d-day streak • Best %2$d days</string>
+
+    <!-- Subjects CRUD -->
+    <string name="subject_create_title">Add new subject</string>
+    <string name="subject_edit_title">Edit subject</string>
+    <string name="subject_field_name">Subject name *</string>
+    <string name="subject_field_code">Subject code (optional)</string>
+    <string name="subject_field_description">Description (optional)</string>
+    <string name="subject_name_required">Please enter a subject name.</string>
+    <string name="subject_save_action">Save</string>
+    <string name="subject_delete_action">Delete</string>
+    <string name="subject_delete_confirm_title">Delete subject?</string>
+    <string name="subject_delete_confirm_message">Are you sure you want to delete \"%1$s\" and its related data?</string>
+    <string name="subject_created_toast">Subject created.</string>
+    <string name="subject_updated_toast">Subject updated.</string>
+    <string name="subject_deleted_toast">Subject deleted.</string>
+    <string name="subject_empty_state">No subjects yet. Tap + to create your first subject.</string>
+    <string name="subject_load_failed">Could not load subjects.</string>
+    <string name="subject_meta_summary">%1$d docs • %2$d gaps</string>
+    <string name="subject_action_edit">Edit</string>
+    <string name="subject_action_delete">Delete subject</string>
+
+    <!-- Flashcards & Spaced Repetition -->
+    <string name="flashcard_subject_required">Please select or create a subject first.</string>
+    <string name="flashcard_saved_next">Flashcard saved to the server.</string>
+    <string name="spaced_due_empty">No flashcards due for review right now.</string>
+    <string name="spaced_session_title">SM-2 Review (%1$d/%2$d)</string>
+    <string name="spaced_tap_to_reveal">Tap Show Answer to test your recall</string>
+    <string name="spaced_show_answer">Show Answer</string>
+    <string name="spaced_rate_again">Again (1)</string>
+    <string name="spaced_rate_hard">Hard (3)</string>
+    <string name="spaced_rate_good">Good (4)</string>
+    <string name="spaced_rate_easy">Easy (5)</string>
+    <string name="spaced_session_complete">Completed review of %1$d card(s)!</string>
+    <string name="spaced_load_failed">Could not load due flashcards.</string>
+    <string name="spaced_due_schedule_summary">%1$d card(s) ready</string>
+    <string name="spaced_schedule_clear">All clear</string>
+
+    <!-- Global Search -->
+    <string name="search_dialog_title">Global Search</string>
+    <string name="search_dialog_hint">Search subjects, documents, concepts...</string>
+    <string name="search_action_button">Search</string>
+    <string name="search_empty_prompt">Enter keywords to search across your workspace.</string>
+    <string name="search_no_results">No matching results for \"%1$s\".</string>
+    <string name="search_guest_unavailable">Sign in to search synced workspace items.</string>
+    <string name="search_section_subjects">Subjects</string>
+    <string name="search_section_documents">Documents</string>
+    <string name="search_section_concepts">Concepts</string>
 </resources>

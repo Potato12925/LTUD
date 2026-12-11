@@ -1,5 +1,11 @@
 # Project status
 
+## Feature API integration (Profile, Subjects, Flashcards, SM-2, Analytics, Search) — 7 December 2026 (compile/unit/lint verified)
+
+- Connected authenticated Flask APIs under `/api/v1` via shared `AuthRepository.executeAuthorized(...)` (single-flight refresh + retry on `TOKEN_EXPIRED`), DTOs in `data/remote/dto/`, and four repositories (`ProfileRepository`, `SubjectRepository`, `FlashcardRepository`, `AnalyticsRepository`).
+- Wired `GET/PUT /users/me` into `ProfileActivity` and `EditProfileActivity`; `GET/POST/PUT/DELETE /subjects` into `HomeFragment`, `SubjectsFragment`, and `SubjectFormDialog`; `POST/GET /flashcards`, `GET /reviews/due`, and `POST /reviews/{id}/submit` into `CreateFlashcardFragment`, `SpacedRepetitionFragment`, and `SpacedReviewSessionDialog`; and `GET /analytics/overview` + `GET /search` into `ReviewAnalyticsFragment`, `ProfileActivity`, and `GlobalSearchDialog`. Guest Mode and offline preview data remain intact when no session is active.
+- `:app:assembleDebug`, `:app:testDebugUnitTest` (49/49 tests passed across suites including `RemoteSubjectsFilterTest` and `AuthErrorTextTest`), `:app:lintDebug` (0 errors, 0 new warnings), and `:app:assembleDebugAndroidTest` (including `BackendDtoAndSyncInstrumentedTest`) passed offline. Live emulator/backend end-to-end flows remain for manual/device execution.
+
 ## Registration contract update — 7 December 2026 (local implementation verified)
 
 - Split the former combined register input into a university dropdown/free-text field and a separate major text field with the existing auth field styling. Both fields are optional, trimmed, checked to 255 Unicode characters, and sent as distinct nullable JSON fields on the initial registration request. Email normalization remains in `AuthRepository`; password acceptance now counts Unicode code points and enforces the 1024-byte UTF-8 limit without changing password content. Server `VALIDATION_ERROR` field keys map to the corresponding form inputs.

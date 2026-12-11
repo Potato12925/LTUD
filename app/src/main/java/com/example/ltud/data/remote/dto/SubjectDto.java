@@ -1,0 +1,129 @@
+package com.example.ltud.data.remote.dto;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/** Transport DTOs for /subjects CRUD and dashboard summary metadata. */
+public final class SubjectDto {
+    public final long id;
+    @NonNull public final String userId;
+    @NonNull public final String name;
+    @Nullable public final String code;
+    @Nullable public final String description;
+    @NonNull public final String colorHex;
+    public final int coveragePercent;
+    public final int documentCount;
+    public final int gapCount;
+    public final long createdAt;
+    public final long updatedAt;
+
+    public SubjectDto(
+            long id,
+            @NonNull String userId,
+            @NonNull String name,
+            @Nullable String code,
+            @Nullable String description,
+            @NonNull String colorHex,
+            int coveragePercent,
+            int documentCount,
+            int gapCount,
+            long createdAt,
+            long updatedAt
+    ) {
+        this.id = id;
+        this.userId = userId;
+        this.name = name;
+        this.code = code;
+        this.description = description;
+        this.colorHex = colorHex;
+        this.coveragePercent = coveragePercent;
+        this.documentCount = documentCount;
+        this.gapCount = gapCount;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
+
+    @NonNull
+    public static SubjectDto fromJson(@NonNull JSONObject json) throws JSONException {
+        if (!json.has("id")) {
+            throw new JSONException("Missing subject id");
+        }
+        String name = JsonHelper.optNullableString(json, "name");
+        if (name == null || name.trim().isEmpty()) {
+            throw new JSONException("Missing subject name");
+        }
+        String userId = JsonHelper.optNullableString(json, "user_id");
+        String colorHex = JsonHelper.optNullableString(json, "color_hex");
+        return new SubjectDto(
+                json.getLong("id"),
+                userId != null ? userId : "",
+                name,
+                JsonHelper.optNullableString(json, "code"),
+                JsonHelper.optNullableString(json, "description"),
+                colorHex != null ? colorHex : "#4F46E5",
+                json.optInt("coverage_percent", 0),
+                json.optInt("document_count", 0),
+                json.optInt("gap_count", 0),
+                json.optLong("created_at", 0L),
+                json.optLong("updated_at", 0L)
+        );
+    }
+
+    public static final class DashboardSummaryDto {
+        public final int totalSubjects;
+        public final int totalDocuments;
+        public final int totalGaps;
+        public final double averageCoveragePercent;
+
+        public DashboardSummaryDto(int totalSubjects, int totalDocuments, int totalGaps, double averageCoveragePercent) {
+            this.totalSubjects = totalSubjects;
+            this.totalDocuments = totalDocuments;
+            this.totalGaps = totalGaps;
+            this.averageCoveragePercent = averageCoveragePercent;
+        }
+
+        @NonNull
+        public static DashboardSummaryDto fromJson(@NonNull JSONObject json) {
+            return new DashboardSummaryDto(
+                    json.optInt("total_subjects", 0),
+                    json.optInt("total_documents", 0),
+                    json.optInt("total_gaps", 0),
+                    json.optDouble("average_coverage_percent", 0.0)
+            );
+        }
+    }
+
+    public static final class SubjectsPageDto {
+        @NonNull public final List<SubjectDto> subjects;
+        @Nullable public final DashboardSummaryDto summary;
+
+        public SubjectsPageDto(@NonNull List<SubjectDto> subjects, @Nullable DashboardSummaryDto summary) {
+            this.subjects = Collections.unmodifiableList(new ArrayList<>(subjects));
+            this.summary = summary;
+        }
+
+        @NonNull
+        public static SubjectsPageDto fromResponse(
+                @NonNull JSONArray array,
+                @Nullable JSONObject meta
+        ) throws JSONException {
+            List<SubjectDto> items = new ArrayList<>(array.length());
+            for (int i = 0; i < array.length(); i++) {
+                items.add(SubjectDto.fromJson(array.getJSONObject(i)));
+            }
+            DashboardSummaryDto summary = null;
+            if (meta != null && meta.optJSONObject("summary") != null) {
+                summary = DashboardSummaryDto.fromJson(meta.getJSONObject("summary"));
+            }
+            return new SubjectsPageDto(items, summary);
+        }
+    }
+}

@@ -20,6 +20,10 @@ public abstract class BaseFragment<VB extends ViewBinding> extends Fragment {
         return Objects.requireNonNull(binding, "Fragment view binding is unavailable");
     }
 
+    protected final boolean hasBinding() {
+        return binding != null;
+    }
+
     @Nullable @Override public View onCreateView(@NonNull LayoutInflater inflater,
             @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         binding = Objects.requireNonNull(createBinding(inflater, container), "createBinding returned null");

@@ -1,0 +1,158 @@
+package com.example.ltud.data.repository;
+
+import android.content.Context;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import com.example.ltud.data.remote.ApiResponse;
+import com.example.ltud.data.remote.dto.FlashcardDto;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.util.List;
+
+/** Repository for flashcard creation, due queue listing, and SM-2 review submission. */
+public final class FlashcardRepository {
+    public static final class ReviewOutcome {
+        @NonNull public final FlashcardDto flashcard;
+        public final int quality;
+        public final int previousIntervalDays;
+        public final int newIntervalDays;
+        public final double easeFactor;
+        public final int repetitions;
+        public final long nextReviewAt;
+
+        public ReviewOutcome(@NonNull FlashcardDto flashcard,
+                             int quality,
+                             int previousIntervalDays,
+                             int newIntervalDays,
+                             double easeFactor,
+                             int repetitions,
+                             long nextReviewAt) {
+            this.flashcard = flashcard;
+            this.quality = quality;
+            this.previousIntervalDays = previousIntervalDays;
+            this.newIntervalDays = newIntervalDays;
+            this.easeFactor = easeFactor;
+            this.repetitions = repetitions;
+            this.nextReviewAt = nextReviewAt;
+        }
+    }
+
+    private final AuthRepository authRepository;
+
+    public FlashcardRepository(@NonNull Context context) {
+        this.authRepository = AuthRepository.get(context);
+    }
+
+    public FlashcardRepository(@NonNull AuthRepository authRepository) {
+        this.authRepository = authRepository;
+    }
+
+    public void createFlashcard(long subjectId,
+                                @Nullable Long nodeId,
+                                @NonNull String front,
+                                @NonNull String back,
+                                int difficulty,
+                                boolean isSuspended,
+                                @NonNull AuthRepository.Callback<FlashcardDto> callback) {
+        JSONObject payload = new JSONObject();
+        try {
+            payload.put("subject_id", subjectId);
+            payload.put("node_id", nodeId != null ? nodeId : JSONObject.NULL);
+            payload.put("front", front.trim());
+            payload.put("back", back.trim());
+            payload.put("difficulty", Math.max(1, Math.min(3, difficulty)));
+            payload.put("is_suspended", isSuspended);
+        } catch (JSONException error) {
+            callback.onResult(AuthRepository.Result.fail("INVALID_INPUT", 0, 0));
+            return;
+        }
+        authRepository.executeAuthorized("POST", "/flashcards", payload, response -> {
+            if (!response.is(201, "SUCCESS")) {
+                return AuthRepository.unexpected(response);
+            }
+            JSONObject data = response.objectData();
+            if (data == null) {
+                return AuthRepository.Result.fail("UNEXPECTED_RESPONSE", response.status, 0);
+            }
+            return AuthRepository.Result.ok(FlashcardDto.fromJson(data));
+        }, callback);
+    }
+
+    public void listFlashcards(@Nullable Long subjectId,
+                               int page,
+                               int limit,
+                               @NonNull AuthRepository.Callback<List<FlashcardDto>> callback) {
+        StringBuilder path = new StringBuilder("/flashcards?page=").append(Math.max(1, page))
+                .append("&limit=").append(Math.max(1, limit));
+        if (subjectId != null && subjectId > 0) {
+            path.append("&subject_id=").append(subjectId);
+        }
+        authRepository.executeAuthorized("GET", path.toString(), null,
+                FlashcardRepository::mapFlashcardList, callback);
+    }
+
+    public void listDueReviews(@Nullable Long subjectId,
+                               int limit,
+                               @NonNull AuthRepository.Callback<List<FlashcardDto>> callback) {
+        StringBuilder path = new StringBuilder("/reviews/due?limit=").append(Math.max(1, limit));
+        if (subjectId != null && subjectId > 0) {
+            path.append("&subject_id=").append(subjectId);
+        }
+        authRepository.executeAuthorized("GET", path.toString(), null,
+                FlashcardRepository::mapFlashcardList, callback);
+    }
+
+    public void submitReview(long flashcardId,
+                             int quality,
+                             @NonNull AuthRepository.Callback<ReviewOutcome> callback) {
+        JSONObject payload = new JSONObject();
+        try {
+            payload.put("quality", Math.max(0, Math.min(5, quality)));
+        } catch (JSONException error) {
+            callback.onResult(AuthRepository.Result.fail("INVALID_INPUT", 0, 0));
+            return;
+        }
+        authRepository.executeAuthorized("POST", "/reviews/" + flashcardId + "/submit", payload,
+                response -> {
+                    if (!response.is(200, "SUCCESS")) {
+                        return AuthRepository.unexpected(response);
+                    }
+                    JSONObject data = response.objectData();
+                    if (data == null || data.optJSONObject("flashcard") == null
+                            || data.optJSONObject("review") == null) {
+                        return AuthRepository.Result.fail(
+                                "UNEXPECTED_RESPONSE", response.status, 0);
+                    }
+                    FlashcardDto flashcard = FlashcardDto.fromJson(data.getJSONObject("flashcard"));
+                    JSONObject review = data.getJSONObject("review");
+                    return AuthRepository.Result.ok(new ReviewOutcome(
+                            flashcard,
+                            review.optInt("quality", quality),
+                            review.optInt("previous_interval_days", 0),
+                            review.optInt("new_interval_days", flashcard.intervalDays),
+                            review.optDouble("ease_factor", flashcard.easeFactor),
+                            review.optInt("repetitions", flashcard.repetitions),
+                            review.optLong("next_review_at", flashcard.nextReviewAt)
+                    ));
+                }, callback);
+    }
+
+    private static AuthRepository.Result<List<FlashcardDto>> mapFlashcardList(
+            @NonNull ApiResponse<Object> response) throws JSONException {
+        if (!response.is(200, "SUCCESS")) {
+            return AuthRepository.unexpected(response);
+        }
+        JSONArray array = response.data instanceof JSONArray
+                ? (JSONArray) response.data
+                : null;
+        if (array == null) {
+            return AuthRepository.Result.fail("UNEXPECTED_RESPONSE", response.status, 0);
+        }
+        return AuthRepository.Result.ok(FlashcardDto.listFromJson(array));
+    }
+}

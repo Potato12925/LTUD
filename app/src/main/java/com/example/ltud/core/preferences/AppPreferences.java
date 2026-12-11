@@ -18,6 +18,7 @@ public final class AppPreferences {
     private static final String KEY_PROFILE_UNIVERSITY = "profile_university";
     private static final String KEY_PROFILE_MAJOR = "profile_major";
     private static final String KEY_PROFILE_AVATAR_PATH = "profile_avatar_path";
+    private static final String KEY_PROFILE_AVATAR_URL = "profile_avatar_url";
     private static final String KEY_PROFILE_OWNER = "profile_owner";
     private static final String KEY_GUEST_PROFILE_NAME = "guest_profile_name";
     private static final String KEY_GUEST_PROFILE_SCHOOL_MAJOR = "guest_profile_school_major";
@@ -108,6 +109,21 @@ public final class AppPreferences {
         return preferences.getString(KEY_PROFILE_AVATAR_PATH, null);
     }
 
+    @Nullable
+    public String getProfileAvatarUrl() {
+        return isGuestSelected() ? null : preferences.getString(KEY_PROFILE_AVATAR_URL, null);
+    }
+
+    @Nullable
+    public String getProfileUniversity() {
+        return isGuestSelected() ? null : preferences.getString(KEY_PROFILE_UNIVERSITY, null);
+    }
+
+    @Nullable
+    public String getProfileMajor() {
+        return isGuestSelected() ? null : preferences.getString(KEY_PROFILE_MAJOR, null);
+    }
+
     public int getDailyGoalMinutes() {
         return normalizeDailyGoalMinutes(
                 preferences.getInt(KEY_DAILY_GOAL_MINUTES, DEFAULT_DAILY_GOAL_MINUTES));
@@ -157,7 +173,8 @@ public final class AppPreferences {
         if (!sameOwner) {
             editor.remove(KEY_PROFILE_NAME).remove(KEY_PROFILE_EMAIL)
                     .remove(KEY_PROFILE_SCHOOL_MAJOR).remove(KEY_PROFILE_UNIVERSITY)
-                    .remove(KEY_PROFILE_MAJOR).remove(KEY_PROFILE_AVATAR_PATH);
+                    .remove(KEY_PROFILE_MAJOR).remove(KEY_PROFILE_AVATAR_PATH)
+                    .remove(KEY_PROFILE_AVATAR_URL);
         }
         editor.putString(KEY_PROFILE_OWNER, userId);
         if (name != null) editor.putString(KEY_PROFILE_NAME, name);
@@ -185,11 +202,24 @@ public final class AppPreferences {
         editor.apply();
     }
 
+    public void syncAuthenticatedAvatarUrl(boolean present, @Nullable String avatarUrl) {
+        if (!present) {
+            return;
+        }
+        SharedPreferences.Editor editor = preferences.edit();
+        if (avatarUrl == null || avatarUrl.trim().isEmpty()) {
+            editor.remove(KEY_PROFILE_AVATAR_URL);
+        } else {
+            editor.putString(KEY_PROFILE_AVATAR_URL, avatarUrl.trim());
+        }
+        editor.apply();
+    }
+
     public void clearAuthenticatedProfile() {
         preferences.edit().remove(KEY_PROFILE_OWNER).remove(KEY_PROFILE_NAME)
                 .remove(KEY_PROFILE_EMAIL).remove(KEY_PROFILE_SCHOOL_MAJOR)
                 .remove(KEY_PROFILE_UNIVERSITY).remove(KEY_PROFILE_MAJOR)
-                .remove(KEY_PROFILE_AVATAR_PATH).apply();
+                .remove(KEY_PROFILE_AVATAR_PATH).remove(KEY_PROFILE_AVATAR_URL).apply();
     }
 
     public static int normalizeDailyGoalMinutes(int minutes) {

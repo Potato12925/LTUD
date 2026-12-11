@@ -85,7 +85,6 @@ Other status/code combinations, field-level error schema, successful HTTP status
 
 ## Contract boundaries and documented differences
 
-- The 6 December handoff supersedes the older no-auth statement, while the 5 December user CRUD contract above remains documented. Spring Boot, `/users/me`, PUT profile updates, Gemini proxy routes, multipart upload, camelCase wire fields, and AI-specific error codes remain unconfirmed.
-- Earlier docs recorded SQL Server as the Backend database. The current Backend information confirms Flask but does not specify its database, so SQL Server must not be treated as verified current configuration.
-- Scanning/AI, diagnostics, tutor, and study remain product/UI designs without Backend contracts. Do not invent their endpoints or present mock results as Backend data.
+- Integrated authenticated Flask endpoints (`GET/PUT /users/me`, `GET/POST/PUT/DELETE /subjects`, `POST/GET /flashcards`, `GET /reviews/due`, `POST /reviews/{id}/submit`, `GET /analytics/overview`, and `GET /search`) under `/api/v1` via `AuthRepository.executeAuthorized(...)`, `ProfileRepository`, `SubjectRepository`, `FlashcardRepository`, `AnalyticsRepository`, and `data/remote/dto/*`. All wired screens keep Guest Mode / offline fallback behavior intact when no authenticated session is active.
+- Scanning/AI document extraction, knowledge-graph persistence, diagnostics, tutor chat, and micro-session routes remain UI-only until Backend endpoints are supplied and verified.
 - Update this contract and related decisions when the user supplies an approved Backend change. Examples are not permission to create new endpoints or alter database/API schemas.

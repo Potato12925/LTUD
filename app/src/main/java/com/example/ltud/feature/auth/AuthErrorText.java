@@ -25,6 +25,12 @@ public final class AuthErrorText {
             case "RATE_LIMITED": return R.string.auth_error_rate_limited;
             case "TOKEN_EXPIRED": case "TOKEN_REVOKED": case "UNAUTHORIZED":
                 return R.string.auth_error_session_expired;
+            case "FORBIDDEN":
+                return R.string.auth_error_forbidden;
+            case "NOT_FOUND": case "SUBJECT_NOT_FOUND": case "FLASHCARD_NOT_FOUND":
+                return R.string.auth_error_not_found;
+            case "DUPLICATE_CODE":
+                return R.string.auth_error_duplicate_code;
             case "NETWORK_ERROR": case "MALFORMED_RESPONSE":
                 return R.string.auth_error_network;
             default: return R.string.auth_error_generic;

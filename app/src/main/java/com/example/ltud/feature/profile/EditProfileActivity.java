@@ -20,12 +20,17 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.res.ResourcesCompat;
 
+import android.widget.Toast;
+
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
 import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.SimpleTextWatcher;
 import com.example.ltud.core.ui.SystemBarInsets;
+import com.example.ltud.data.repository.AuthRepository;
+import com.example.ltud.data.repository.ProfileRepository;
+import com.example.ltud.feature.auth.AuthErrorText;
 import com.example.ltud.feature.auth.AuthFormValidator;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.imageview.ShapeableImageView;
@@ -53,6 +58,8 @@ public class EditProfileActivity extends AppCompatActivity {
     private View btnCancelEdit;
 
     private AppPreferences appPreferences;
+    private AuthRepository authRepository;
+    private ProfileRepository profileRepository;
     private int selectedGoalMinutes;
     @Nullable
     private String stagedAvatarPath;
@@ -70,6 +77,8 @@ public class EditProfileActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_edit_profile);
         appPreferences = new AppPreferences(getApplicationContext());
+        authRepository = AuthRepository.get(getApplicationContext());
+        profileRepository = new ProfileRepository(getApplicationContext());
         initViews();
         headerEditProfile.applyTopBarInsets();
         SystemBarInsets.applyBottomAndImePadding(scrollEditProfile);
@@ -123,6 +132,8 @@ public class EditProfileActivity extends AppCompatActivity {
             goalButtons[i].setText(getString(R.string.profile_goal_minutes_format, options[i]));
         }
 
+        boolean authenticated = !appPreferences.isGuestSelected() && authRepository.hasSession();
+        edtStudentEmail.setEnabled(!authenticated);
         String defaultSchoolMajor = getString(R.string.profile_default_school_major);
         String savedSchoolMajor = appPreferences.getProfileSchoolMajor(defaultSchoolMajor);
         if (savedInstanceState == null) {
@@ -131,6 +142,21 @@ public class EditProfileActivity extends AppCompatActivity {
             edtStudentEmail.setText(
                     appPreferences.getProfileEmail(getString(R.string.profile_default_email)));
             edtSchoolMajor.setText(savedSchoolMajor);
+            if (authenticated) {
+                profileRepository.fetchProfile(result -> {
+                    if (isFinishing() || isDestroyed() || !result.isSuccess()
+                            || result.value == null) {
+                        return;
+                    }
+                    edtFullName.setText(result.value.fullName);
+                    if (result.value.email != null) {
+                        edtStudentEmail.setText(result.value.email);
+                    }
+                    String combined = combineAffiliation(
+                            result.value.university, result.value.major);
+                    edtSchoolMajor.setText(combined.isEmpty() ? defaultSchoolMajor : combined);
+                });
+            }
             selectedGoalMinutes = appPreferences.getDailyGoalMinutes();
             stagedAvatarPath = null;
         } else {
@@ -326,6 +352,41 @@ public class EditProfileActivity extends AppCompatActivity {
             @NonNull String schoolMajor,
             @Nullable String committedAvatarPath
     ) {
+        if (appPreferences.isGuestSelected() || !authRepository.hasSession()) {
+            finishLocalProfileSave(fullName, email, schoolMajor, committedAvatarPath);
+            return;
+        }
+        String[] parts = splitAffiliation(schoolMajor);
+        profileRepository.updateProfile(
+                fullName,
+                parts[0],
+                parts[1],
+                appPreferences.getProfileAvatarUrl(),
+                result -> {
+                    if (isFinishing() || isDestroyed()) {
+                        return;
+                    }
+                    if (result.isSuccess()) {
+                        finishLocalProfileSave(fullName, email, schoolMajor, committedAvatarPath);
+                        return;
+                    }
+                    setSaveEnabled(true);
+                    Toast.makeText(
+                            this,
+                            getString(R.string.profile_save_failed) + " "
+                                    + getString(AuthErrorText.forResult(result)),
+                            Toast.LENGTH_LONG
+                    ).show();
+                }
+        );
+    }
+
+    private void finishLocalProfileSave(
+            @NonNull String fullName,
+            @NonNull String email,
+            @NonNull String schoolMajor,
+            @Nullable String committedAvatarPath
+    ) {
         appPreferences.saveProfile(
                 fullName,
                 email,
@@ -336,6 +397,34 @@ public class EditProfileActivity extends AppCompatActivity {
         savedSuccessfully = true;
         setResult(RESULT_OK);
         finish();
+    }
+
+    @NonNull
+    private static String combineAffiliation(@Nullable String university, @Nullable String major) {
+        String uni = university == null ? "" : university.trim();
+        String maj = major == null ? "" : major.trim();
+        if (!uni.isEmpty() && !maj.isEmpty()) {
+            return uni + " - " + maj;
+        }
+        return !uni.isEmpty() ? uni : maj;
+    }
+
+    @NonNull
+    private static String[] splitAffiliation(@NonNull String combined) {
+        String trimmed = combined.trim();
+        if (trimmed.isEmpty()) {
+            return new String[]{null, null};
+        }
+        int separatorIndex = trimmed.indexOf(" - ");
+        if (separatorIndex < 0) {
+            return new String[]{trimmed, null};
+        }
+        String university = trimmed.substring(0, separatorIndex).trim();
+        String major = trimmed.substring(separatorIndex + 3).trim();
+        return new String[]{
+                university.isEmpty() ? null : university,
+                major.isEmpty() ? null : major
+        };
     }
 
     private void setSaveEnabled(boolean enabled) {

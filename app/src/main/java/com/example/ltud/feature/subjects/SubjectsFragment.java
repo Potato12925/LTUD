@@ -7,6 +7,7 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.ColorRes;
 import androidx.annotation.DrawableRes;
@@ -18,11 +19,18 @@ import androidx.fragment.app.Fragment;
 
 import com.example.ltud.R;
 import com.example.ltud.core.components.AppHeaderView;
+import com.example.ltud.core.components.GlobalSearchDialog;
+import com.example.ltud.core.preferences.AppPreferences;
 import com.example.ltud.core.ui.FormValidator;
 import com.example.ltud.core.ui.SimpleTextWatcher;
+import com.example.ltud.data.remote.dto.SubjectDto;
+import com.example.ltud.data.repository.AuthRepository;
+import com.example.ltud.data.repository.SubjectRepository;
+import com.example.ltud.feature.auth.AuthErrorText;
 import com.example.ltud.feature.home.BottomNavHelper;
 import com.example.ltud.feature.home.MainActivity;
 import com.example.ltud.feature.profile.ProfileAvatarStorage;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.ArrayList;
@@ -149,9 +157,14 @@ public final class SubjectsFragment extends Fragment {
     private View layoutTabHistory;
 
     private final List<SubjectItem> allSubjects = new ArrayList<>();
+    private final List<SubjectDto> remoteSubjects = new ArrayList<>();
     private String selectedSubjectCode = DEFAULT_SUBJECT_CODE;
+    private long selectedRemoteSubjectId = -1L;
     private boolean sortByCoverage = false;
     private int detailTabIndex = TAB_SLIDES;
+    private AppPreferences appPreferences;
+    private AuthRepository authRepository;
+    private SubjectRepository subjectRepository;
 
     public SubjectsFragment() {
         super(R.layout.fragment_subjects);
@@ -167,12 +180,26 @@ public final class SubjectsFragment extends Fragment {
             detailTabIndex = savedInstanceState.getInt(STATE_DETAIL_TAB, TAB_SLIDES);
         }
 
+        appPreferences = new AppPreferences(requireContext().getApplicationContext());
+        authRepository = AuthRepository.get(requireContext().getApplicationContext());
+        subjectRepository = new SubjectRepository(requireContext().getApplicationContext());
+
         initSubjectsData();
         bindViews(view);
         setupListeners(view);
         renderSubjects();
         renderSlides();
         selectDetailTab(detailTabIndex);
+        if (isRemoteSessionActive()) {
+            loadRemoteSubjects();
+        }
+    }
+
+    private boolean isRemoteSessionActive() {
+        return appPreferences != null
+                && authRepository != null
+                && !appPreferences.isGuestSelected()
+                && authRepository.hasSession();
     }
 
     private void initSubjectsData() {
@@ -205,7 +232,11 @@ public final class SubjectsFragment extends Fragment {
 
     private void setupListeners(@NonNull View view) {
         ProfileAvatarStorage.bindHeaderOnResume(getViewLifecycleOwner(), headerTopBar);
-        headerTopBar.setOnActionClickListener(v -> edtSubjectSearch.requestFocus());
+        headerTopBar.setOnActionClickListener(v -> GlobalSearchDialog.show(
+                requireContext(),
+                (subjectId, subjectName) -> MainActivity.withHost(
+                        this, host -> host.openKnowledgeGraph(subjectName))
+        ));
         BottomNavHelper.bindFragmentProfileAvatar(this, headerTopBar);
 
         View.OnClickListener previewNoticeListener = v -> MainActivity.showPreviewNotice(this, v);
@@ -213,7 +244,13 @@ public final class SubjectsFragment extends Fragment {
         view.findViewById(R.id.btnSubjectFilter).setOnClickListener(previewNoticeListener);
         view.findViewById(R.id.btnSyncAi).setOnClickListener(previewNoticeListener);
         view.findViewById(R.id.btnUploadSlide).setOnClickListener(previewNoticeListener);
-        view.findViewById(R.id.fabAddSubject).setOnClickListener(previewNoticeListener);
+        view.findViewById(R.id.fabAddSubject).setOnClickListener(v -> {
+            if (isRemoteSessionActive()) {
+                openCreateSubjectDialog();
+            } else {
+                MainActivity.showPreviewNotice(this, v);
+            }
+        });
 
         view.findViewById(R.id.btnOpenFullGraph).setOnClickListener(v -> openGraph());
         view.findViewById(R.id.btnOpenGraphFromTab).setOnClickListener(v -> openGraph());
@@ -265,6 +302,10 @@ public final class SubjectsFragment extends Fragment {
         if (layoutSubjectsList == null) {
             return;
         }
+        if (isRemoteSessionActive()) {
+            renderRemoteSubjects();
+            return;
+        }
         List<SubjectItem> filtered = filterAndSortSubjects(
                 allSubjects,
                 FormValidator.getTrimmedText(edtSubjectSearch),
@@ -290,6 +331,206 @@ public final class SubjectsFragment extends Fragment {
             });
             layoutSubjectsList.addView(card);
         }
+    }
+
+    static List<SubjectDto> filterAndSortRemoteSubjects(
+            @NonNull List<SubjectDto> source,
+            @NonNull String query,
+            boolean sortByCoverage
+    ) {
+        String normalized = query.trim().toLowerCase(Locale.ROOT);
+        List<SubjectDto> filtered = new ArrayList<>();
+        for (SubjectDto item : source) {
+            String code = item.code == null ? "" : item.code.toLowerCase(Locale.ROOT);
+            String desc = item.description == null ? "" : item.description.toLowerCase(Locale.ROOT);
+            if (normalized.isEmpty()
+                    || item.name.toLowerCase(Locale.ROOT).contains(normalized)
+                    || code.contains(normalized)
+                    || desc.contains(normalized)) {
+                filtered.add(item);
+            }
+        }
+        if (sortByCoverage) {
+            Collections.sort(filtered,
+                    (a, b) -> Integer.compare(b.coveragePercent, a.coveragePercent));
+        }
+        return filtered;
+    }
+
+    private void loadRemoteSubjects() {
+        if (subjectRepository == null) {
+            return;
+        }
+        subjectRepository.listSubjects(1, 50, null, "updated_at_desc", result -> {
+            if (!isAdded() || layoutSubjectsList == null) {
+                return;
+            }
+            if (!result.isSuccess() || result.value == null) {
+                Toast.makeText(requireContext(), R.string.subject_load_failed, Toast.LENGTH_SHORT)
+                        .show();
+                return;
+            }
+            remoteSubjects.clear();
+            remoteSubjects.addAll(result.value.subjects);
+            if (selectedRemoteSubjectId <= 0 && !remoteSubjects.isEmpty()) {
+                selectedRemoteSubjectId = remoteSubjects.get(0).id;
+                tvSelectedSubjectName.setText(remoteSubjects.get(0).name);
+            }
+            renderSubjects();
+        });
+    }
+
+    private void renderRemoteSubjects() {
+        List<SubjectDto> filtered = filterAndSortRemoteSubjects(
+                remoteSubjects,
+                FormValidator.getTrimmedText(edtSubjectSearch),
+                sortByCoverage
+        );
+        tvSubjectCountBadge.setText(String.valueOf(filtered.size()));
+        layoutSubjectsList.removeAllViews();
+        tvSubjectsEmpty.setText(R.string.subject_empty_state);
+        tvSubjectsEmpty.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
+
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+        for (SubjectDto item : filtered) {
+            View card = inflater.inflate(R.layout.item_subject_card, layoutSubjectsList, false);
+            boolean isSelected = item.id == selectedRemoteSubjectId;
+            card.setBackgroundResource(isSelected ? R.drawable.bg_card_selected : R.drawable.bg_card_outlined);
+            bindRemoteSubjectCard(card, item);
+            card.setOnClickListener(v -> {
+                selectedRemoteSubjectId = item.id;
+                tvSelectedSubjectName.setText(item.name);
+                renderSubjects();
+            });
+            card.setOnLongClickListener(v -> {
+                showRemoteSubjectActions(item);
+                return true;
+            });
+            layoutSubjectsList.addView(card);
+        }
+    }
+
+    private void bindRemoteSubjectCard(@NonNull View card, @NonNull SubjectDto item) {
+        View iconBox = card.findViewById(R.id.boxSubjectIcon);
+        ImageView ivIcon = card.findViewById(R.id.ivSubjectIcon);
+        TextView tvCode = card.findViewById(R.id.tvSubjectCode);
+        TextView tvCredits = card.findViewById(R.id.tvSubjectCredits);
+        TextView tvTitle = card.findViewById(R.id.tvSubjectTitle);
+        TextView tvGaps = card.findViewById(R.id.tvSubjectGaps);
+        TextView tvLectures = card.findViewById(R.id.tvSubjectLectures);
+        ImageView ivCoverage = card.findViewById(R.id.ivCoverageIcon);
+        TextView tvCoverage = card.findViewById(R.id.tvSubjectCoverage);
+        LinearProgressIndicator progress = card.findViewById(R.id.progressSubjectCoverage);
+
+        boolean mastered = item.coveragePercent >= 80;
+        iconBox.setBackgroundResource(
+                mastered ? R.drawable.bg_icon_box_mastered : R.drawable.bg_icon_box_blue);
+        ivIcon.setImageResource(mastered ? R.drawable.ic_check_circle : R.drawable.ic_subject_dsa);
+        String codeText = item.code != null && !item.code.trim().isEmpty()
+                ? item.code.trim()
+                : "#" + item.id;
+        tvCode.setText(codeText);
+        tvCode.setTextColor(ContextCompat.getColor(requireContext(),
+                mastered ? R.color.lg_mastered : R.color.lg_primary_accent));
+        tvCredits.setText(getString(R.string.subject_meta_summary, item.documentCount, item.gapCount));
+        tvTitle.setText(item.name);
+        tvGaps.setText(getString(R.string.subjects_gaps_format, item.gapCount));
+        tvLectures.setText(getString(R.string.subjects_lectures_format, item.documentCount));
+        tvCoverage.setText(getString(R.string.subjects_coverage_format, item.coveragePercent));
+
+        int progressColor = ContextCompat.getColor(requireContext(),
+                mastered ? R.color.lg_mastered : R.color.lg_primary_accent);
+        tvCoverage.setTextColor(progressColor);
+        ivCoverage.setImageResource(mastered ? R.drawable.ic_check_circle : R.drawable.ic_chart_bar);
+        progress.setIndicatorColor(progressColor);
+        progress.setTrackColor(ContextCompat.getColor(requireContext(), R.color.lg_surface_pill_info));
+        progress.setProgress(Math.max(0, Math.min(100, item.coveragePercent)));
+    }
+
+    private void openCreateSubjectDialog() {
+        SubjectFormDialog.show(requireContext(), null, (name, code, description, dialog) ->
+                subjectRepository.createSubject(name, code, description, "#4F46E5", 0, result -> {
+                    if (!isAdded()) {
+                        return;
+                    }
+                    if (!result.isSuccess()) {
+                        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setEnabled(true);
+                        Toast.makeText(requireContext(), AuthErrorText.forResult(result),
+                                Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    dialog.dismiss();
+                    Toast.makeText(requireContext(), R.string.subject_created_toast, Toast.LENGTH_SHORT)
+                            .show();
+                    if (result.value != null) {
+                        selectedRemoteSubjectId = result.value.id;
+                        tvSelectedSubjectName.setText(result.value.name);
+                    }
+                    loadRemoteSubjects();
+                }));
+    }
+
+    private void showRemoteSubjectActions(@NonNull SubjectDto item) {
+        CharSequence[] options = new CharSequence[]{
+                getString(R.string.subject_action_edit),
+                getString(R.string.subject_action_delete)
+        };
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(item.name)
+                .setItems(options, (d, which) -> {
+                    if (which == 0) {
+                        openEditSubjectDialog(item);
+                    } else {
+                        confirmDeleteSubject(item);
+                    }
+                })
+                .show();
+    }
+
+    private void openEditSubjectDialog(@NonNull SubjectDto item) {
+        SubjectFormDialog.show(requireContext(), item, (name, code, description, dialog) ->
+                subjectRepository.updateSubject(
+                        item.id, name, code, description, null, null, result -> {
+                            if (!isAdded()) {
+                                return;
+                            }
+                            if (!result.isSuccess()) {
+                                dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
+                                        .setEnabled(true);
+                                Toast.makeText(requireContext(), AuthErrorText.forResult(result),
+                                        Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                            dialog.dismiss();
+                            Toast.makeText(requireContext(), R.string.subject_updated_toast,
+                                    Toast.LENGTH_SHORT).show();
+                            loadRemoteSubjects();
+                        }));
+    }
+
+    private void confirmDeleteSubject(@NonNull SubjectDto item) {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.subject_delete_confirm_title)
+                .setMessage(getString(R.string.subject_delete_confirm_message, item.name))
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.subject_delete_action, (d, w) ->
+                        subjectRepository.deleteSubject(item.id, result -> {
+                            if (!isAdded()) {
+                                return;
+                            }
+                            if (!result.isSuccess()) {
+                                Toast.makeText(requireContext(), AuthErrorText.forResult(result),
+                                        Toast.LENGTH_SHORT).show();
+                                return;
+                            }
+                            if (selectedRemoteSubjectId == item.id) {
+                                selectedRemoteSubjectId = -1L;
+                            }
+                            Toast.makeText(requireContext(), R.string.subject_deleted_toast,
+                                    Toast.LENGTH_SHORT).show();
+                            loadRemoteSubjects();
+                        }))
+                .show();
     }
 
     private void renderSlides() {
